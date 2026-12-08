@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Archaeocyatha (Loại 3: Đĩa Mấu Bọt Gai) - Florr.io Mob</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    overflow: auto;
+    background-color: #0f181c;
+    background-image:
+      linear-gradient(45deg, #14232a 25%, transparent 25%),
+      linear-gradient(-45deg, #14232a 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #14232a 75%),
+      linear-gradient(-45deg, transparent 75%, #14232a 75%);
+    background-size: 24px 24px;
+    background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+  }
+  body.theme-transparent { background: transparent; }
+  body.theme-dark { background: #080f13; }
+  body.theme-game {
+    background-color: #1ea761;
+    background-image:
+      linear-gradient(rgba(0,0,0,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,0,0,0.06) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+  body.theme-ocean {
+    background-color: #0b252e;
+    background-image:
+      radial-gradient(circle at 50% 50%, #133a47 0%, #07171d 100%);
+  }
+  #vp {
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+  canvas {
+    display: block;
+    max-width: 95vw;
+    max-height: 76vh;
+    object-fit: contain;
+  }
+  .mob-info-bar {
+    margin-top: 10px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .mob-badge {
+    font-size: 13.5px;
+    color: #7ef5be;
+    background: rgba(14, 30, 24, 0.92);
+    padding: 6px 16px;
+    border-radius: 20px;
+    border: 1px solid #327555;
+    font-weight: bold;
+    backdrop-filter: blur(6px);
+  }
+  .hitbox-badge {
+    font-size: 13px;
+    color: #ff8c8c;
+    background: rgba(38, 16, 16, 0.90);
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid #7a2d2d;
+    font-weight: bold;
+  }
+  .toolbar {
+    margin-top: 12px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .btn {
+    background: rgba(19, 43, 34, 0.88);
+    color: #7ef5be;
+    border: 1px solid #2f694d;
+    padding: 7px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: bold;
+    backdrop-filter: blur(8px);
+    transition: all 0.2s ease;
+  }
+  .btn:hover {
+    background: #285e44;
+    color: #ffffff;
+    border-color: #7ef5be;
+    transform: translateY(-1px);
+  }
+  .btn-random {
+    background: #502868;
+    color: #ebb8ff;
+    border-color: #9244be;
+  }
+  .btn-random:hover {
+    background: #6a348c;
+    color: #ffffff;
+    border-color: #ffd36b;
+  }
+  .btn-hitbox {
+    background: #4a1f1f;
+    color: #ff9e9e;
+    border-color: #8c3838;
+  }
+  .btn-hitbox:hover {
+    background: #692828;
+    color: #ffffff;
+    border-color: #ff9e9e;
+  }
+  .btn-export {
+    background: #1c5738;
+    color: #ffd36b;
+    border-color: #3b8e60;
+  }
+  .btn-export:hover {
+    background: #25754b;
+    color: #ffffff;
+    border-color: #ffd36b;
+  }
+</style>
+</head>
+<body>
+
+<div id="vp">
+  <canvas id="c" width="1200" height="700"></canvas>
+  <div class="mob-info-bar">
+    <div class="mob-badge" id="mobInfo">Archaeocyatha: Loại 3 - Đĩa Mấu Bọt Gai (Cụm 3 Cốc)</div>
+    <div class="hitbox-badge" id="hitboxInfo">Hitbox (Giảm 30%): R = 130px</div>
+  </div>
+</div>
+
+<div class="toolbar">
+  <button class="btn btn-export" id="btnExport">💾 Tải ảnh PNG trong suốt</button>
+  <button class="btn btn-random" id="btnRandomAll">🎲 Random Số Cốc & Màu (Phím C)</button>
+  <button class="btn" id="btnCupCount">Số cốc: 3 cốc (Phím 1-5)</button>
+  <button class="btn btn-hitbox" id="btnHitbox">Vòng Hitbox: Bật (Phím H)</button>
+  <button class="btn" id="btnPores">Lỗ lọc: Bật (Phím P)</button>
+  <button class="btn" id="btnBg">Đổi nền xem thử</button>
+</div>
+
+<script>
+const cv = document.getElementById("c"), ctx = cv.getContext("2d");
+const mobInfo        = document.getElementById("mobInfo");
+const hitboxInfo     = document.getElementById("hitboxInfo");
+const btnRandomAll   = document.getElementById("btnRandomAll");
+const btnCupCount    = document.getElementById("btnCupCount");
+const btnHitbox      = document.getElementById("btnHitbox");
+const btnPores       = document.getElementById("btnPores");
+const btnBg          = document.getElementById("btnBg");
+const btnExport      = document.getElementById("btnExport");
+
+// Bảng màu đã hạ độ chói một chút (đậm đà, tự nhiên, không bị neon hay quá tối)
+const PALETTE_POOL = [
+  { name: "Vàng hổ phách biển",   base: "#CBB562", border: "#786624", osculum: "#473A10", pore: "#998433", septa: "#786624" },
+  { name: "Hồng san hô đậm",      base: "#C7587E", border: "#782742", osculum: "#4C1427", pore: "#993B5C", septa: "#782742" },
+  { name: "Xanh ngọc biển sâu",   base: "#32A890", border: "#156353", osculum: "#0C4035", pore: "#217D6B", septa: "#156353" },
+  { name: "Cam san hô ấm",        base: "#D16B45", border: "#823418", osculum: "#521D0C", pore: "#A34C2B", septa: "#823418" },
+  { name: "Xanh rêu ngọc trầm",   base: "#44A876", border: "#225E3E", osculum: "#14422A", pore: "#307D55", septa: "#225E3E" },
+  { name: "Xanh lam biển sâu",    base: "#369EBF", border: "#195C73", osculum: "#0E3D4D", pore: "#267690", septa: "#195C73" },
+  { name: "Tím san hô trầm",      base: "#9D61AC", border: "#5C3166", osculum: "#3C1A43", pore: "#7A4587", septa: "#5C3166" },
+  { name: "Vàng rêu ô-liu",       base: "#BDB23B", border: "#6E6615", osculum: "#453F0A", pore: "#8F8420", septa: "#6E6615" }
+];
+
+let NUM_CUPS = 3;
+let SHOW_HITBOX = true;
+let SHOW_PORES = true;
+let activeCups = [];
+let calculatedHitbox = { x: 0, y: 0, r: 130 };
+
+const CLUSTER_LAYOUTS = {
+  1: [{ x: 0, y: 0, rBase: 115, rIn: 44, septa: 22 }],
+  2: [
+    { x: -55, y: -5, rBase: 100, rIn: 38, septa: 20 },
+    { x: 65,  y: 10, rBase: 82,  rIn: 32, septa: 16 }
+  ],
+  3: [
+    { x: 8,   y: -30, rBase: 106, rIn: 42, septa: 20 },
+    { x: -105, y: 55, rBase: 82,  rIn: 32, septa: 16 },
+    { x: 100,  y: 52, rBase: 78,  rIn: 30, septa: 16 }
+  ],
+  4: [
+    { x: 0,    y: -40, rBase: 100, rIn: 40, septa: 20 },
+    { x: -108, y: -20, rBase: 75,  rIn: 28, septa: 16 },
+    { x: 108,  y: -15, rBase: 76,  rIn: 29, septa: 16 },
+    { x: 0,    y: 75,  rBase: 80,  rIn: 31, septa: 16 }
+  ],
+  5: [
+    { x: 0,    y: -10, rBase: 96,  rIn: 38, septa: 20 },
+    { x: -115, y: -65, rBase: 70,  rIn: 26, septa: 14 },
+    { x: 110,  y: -58, rBase: 72,  rIn: 27, septa: 14 },
+    { x: -85,  y: 78,  rBase: 68,  rIn: 26, septa: 14 },
+    { x: 85,   y: 82,  rBase: 66,  rIn: 25, septa: 14 }
+  ]
+};
+
+function getNodularOuterRadius(th, rBase, amp, phi) {
+  return rBase * (1 + amp * 0.8 * Math.sin(3 * th + phi));
+}
+
+function getNodularInnerRadius(th, rIn, amp, phi) {
+  return rIn * (1 + amp * 0.5 * Math.sin(3 * th + phi));
+}
+
+function generateColony(count = NUM_CUPS) {
+  NUM_CUPS = Math.max(1, Math.min(5, count));
+  const layout = CLUSTER_LAYOUTS[NUM_CUPS];
+  const shuffledPal = [...PALETTE_POOL].sort(() => 0.5 - Math.random());
+
+  activeCups = layout.map((pt, idx) => {
+    return {
+      id: idx,
+      cx: pt.x,
+      cy: pt.y,
+      rOuter: pt.rBase,
+      rInner: pt.rIn,
+      septa: pt.septa,
+      pal: shuffledPal[idx % shuffledPal.length],
+      amp: 0.08 + (idx * 0.02),
+      phi: idx * 1.3
+    };
+  });
+
+  computeHitbox();
+  updateUI();
+  render();
+}
+
+function computeHitbox() {
+  if (!activeCups.length) return;
+  let minX = Infinity, maxX = -Infinity;
+  let minY = Infinity, maxY = -Infinity;
+
+  for (const c of activeCups) {
+    const ext = c.rOuter + 16;
+    if (c.cx - ext < minX) minX = c.cx - ext;
+    if (c.cx + ext > maxX) maxX = c.cx + ext;
+    if (c.cy - ext < minY) minY = c.cy - ext;
+    if (c.cy + ext > maxY) maxY = c.cy + ext;
+  }
+
+  const hx = (minX + maxX) / 2;
+  const hy = (minY + maxY) / 2;
+  let maxDist = 0;
+  for (const c of activeCups) {
+    const d = Math.hypot(c.cx - hx, c.cy - hy) + c.rOuter + 20;
+    if (d > maxDist) maxDist = d;
+  }
+
+  // Giảm 30% bán kính Hitbox (giữ 70%)
+  const reducedRadius = Math.round(maxDist * 0.70);
+
+  calculatedHitbox = {
+    x: Math.round(hx),
+    y: Math.round(hy),
+    r: reducedRadius
+  };
+}
+
+function drawNodularCup(c, cup) {
+  c.save();
+  c.lineCap = "round";
+  c.lineJoin = "round";
+
+  const n = 160;
+  const thetas = [];
+  const rOutArr = [];
+  const rInArr = [];
+  const outerPts = [];
+  const innerPts = [];
+
+  for (let i = 0; i < n; i++) {
+    const th = 2 * Math.PI * i / n;
+    const ro = getNodularOuterRadius(th, cup.rOuter, cup.amp, cup.phi);
+    const ri = getNodularInnerRadius(th, cup.rInner, cup.amp, cup.phi);
+    thetas.push(th);
+    rOutArr.push(ro);
+    rInArr.push(ri);
+    outerPts.push({ x: cup.cx + ro * Math.cos(th), y: cup.cy + ro * Math.sin(th) });
+    innerPts.push({ x: cup.cx + ri * Math.cos(th), y: cup.cy + ri * Math.sin(th) });
+  }
+
+  // 1. Chuỗi mấu bọt gai tròn bao quanh viền ngoài
+  const nNodules = 16;
+  for (let i = 0; i < nNodules; i++) {
+    const nth = 2 * Math.PI * i / nNodules + cup.phi;
+    const nro = getNodularOuterRadius(nth, cup.rOuter, cup.amp, cup.phi);
+    const nx = cup.cx + (nro + 4) * Math.cos(nth);
+    const ny = cup.cy + (nro + 4) * Math.sin(nth);
+
+    c.fillStyle = cup.pal.base;
+    c.strokeStyle = cup.pal.border;
+    c.lineWidth = 4.5;
+    c.beginPath();
+    c.arc(nx, ny, 8.5, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+  }
+
+  // 2. Thân đĩa tròn ngoài
+  c.beginPath();
+  outerPts.forEach((p, i) => { if (i) c.lineTo(p.x, p.y); else c.moveTo(p.x, p.y); });
+  c.closePath();
+
+  c.fillStyle = cup.pal.base;
+  c.strokeStyle = cup.pal.border;
+  c.lineWidth = 9.5;
+  c.fill();
+  c.stroke();
+
+  // Khóa clip để nan hoa không lọt ra ngoài viền
+  c.save();
+  c.beginPath();
+  outerPts.forEach((p, i) => { if (i) c.lineTo(p.x, p.y); else c.moveTo(p.x, p.y); });
+  c.closePath();
+  c.clip();
+
+  // 3. Vách ngăn nan hoa hướng tâm (Radial Septa)
+  c.strokeStyle = cup.pal.septa;
+  c.lineWidth = 4.2;
+  const nSepta = cup.septa;
+  for (let i = 0; i < nSepta; i++) {
+    const ang = 2 * Math.PI * i / nSepta;
+    const idx = Math.floor(i * n / nSepta);
+
+    const rStart = rInArr[idx] + 4;
+    const rEnd = rOutArr[idx] - 12;
+
+    const x1 = cup.cx + rStart * Math.cos(ang);
+    const y1 = cup.cy + rStart * Math.sin(ang);
+    const x2 = cup.cx + rEnd * Math.cos(ang);
+    const y2 = cup.cy + rEnd * Math.sin(ang);
+
+    c.beginPath();
+    c.moveTo(x1, y1);
+    c.lineTo(x2, y2);
+    c.stroke();
+
+    // 4. Lỗ lọc vi mô (Micropores)
+    if (SHOW_PORES) {
+      const rMid = (rStart + rEnd) / 2;
+      const pAng = ang + Math.PI / nSepta;
+      const px = cup.cx + rMid * Math.cos(pAng);
+      const py = cup.cy + rMid * Math.sin(pAng);
+
+      c.fillStyle = cup.pal.pore;
+      c.beginPath();
+      c.arc(px, py, 3.8, 0, Math.PI * 2);
+      c.fill();
+    }
+  }
+  c.restore();
+
+  // 5. Miệng khoang trung tâm (Osculum)
+  c.beginPath();
+  innerPts.forEach((p, i) => { if (i) c.lineTo(p.x, p.y); else c.moveTo(p.x, p.y); });
+  c.closePath();
+
+  c.fillStyle = cup.pal.osculum;
+  c.strokeStyle = cup.pal.border;
+  c.lineWidth = 6.5;
+  c.fill();
+  c.stroke();
+
+  // Đáy khoang trung tâm
+  c.fillStyle = "rgba(0,0,0,0.30)";
+  c.beginPath();
+  for (let i = 0; i < n; i++) {
+    const th = thetas[i];
+    const rDeep = rInArr[i] * 0.65;
+    const x = cup.cx + rDeep * Math.cos(th);
+    const y = cup.cy + rDeep * Math.sin(th);
+    if (i) c.lineTo(x, y); else c.moveTo(x, y);
+  }
+  c.closePath();
+  c.fill();
+
+  c.restore();
+}
+
+function drawHitbox(c) {
+  if (!SHOW_HITBOX) return;
+  c.save();
+  const hb = calculatedHitbox;
+
+  c.fillStyle = "rgba(255, 80, 80, 0.08)";
+  c.beginPath();
+  c.arc(hb.x, hb.y, hb.r, 0, Math.PI * 2);
+  c.fill();
+
+  c.setLineDash([10, 8]);
+  c.strokeStyle = "rgba(255, 90, 90, 0.85)";
+  c.lineWidth = 2.8;
+  c.beginPath();
+  c.arc(hb.x, hb.y, hb.r, 0, Math.PI * 2);
+  c.stroke();
+  c.setLineDash([]);
+
+  c.strokeStyle = "#ff7575";
+  c.lineWidth = 2;
+  c.beginPath();
+  c.arc(hb.x, hb.y, 5, 0, Math.PI * 2);
+  c.stroke();
+  c.beginPath();
+  c.moveTo(hb.x - 10, hb.y); c.lineTo(hb.x + 10, hb.y);
+  c.moveTo(hb.x, hb.y - 10); c.lineTo(hb.x + 10, hb.y);
+  c.stroke();
+
+  c.font = "bold 13px Arial, sans-serif";
+  c.fillStyle = "#ff9999";
+  c.textAlign = "left";
+  c.textBaseline = "middle";
+  c.fillText(`Hitbox (-30%): R = ${hb.r}px`, hb.x + hb.r + 12, hb.y);
+
+  c.restore();
+}
+
+function drawColony(c, x, y, sc) {
+  c.save();
+  c.translate(x, y);
+  c.scale(sc, sc);
+  c.translate(-calculatedHitbox.x, -calculatedHitbox.y);
+
+  for (const cup of activeCups) {
+    drawNodularCup(c, cup);
+  }
+
+  drawHitbox(c);
+  c.restore();
+}
+
+function render() {
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  const cx = cv.width / 2;
+  const cy = cv.height / 2;
+  const SC = (NUM_CUPS >= 4) ? 1.40 : (NUM_CUPS === 1) ? 1.80 : 1.60;
+  drawColony(ctx, cx, cy, SC);
+}
+
+function updateUI() {
+  mobInfo.textContent = `Archaeocyatha: Loại 3 - Đĩa Mấu Bọt Gai (Cụm ${NUM_CUPS} Cốc)`;
+  hitboxInfo.textContent = `Hitbox (Giảm 30%): R = ${calculatedHitbox.r}px (Tâm [${calculatedHitbox.x}, ${calculatedHitbox.y}])`;
+  btnCupCount.textContent = `Số cốc: ${NUM_CUPS} cốc (Phím 1-5)`;
+  btnHitbox.textContent = `Vòng Hitbox: ${SHOW_HITBOX ? "Bật" : "Tắt"} (Phím H)`;
+}
+
+// Bắt đầu khởi tạo
+generateColony(3);
+
+function randomAll() {
+  const randCount = Math.floor(Math.random() * 5) + 1;
+  generateColony(randCount);
+}
+
+btnRandomAll.addEventListener("click", randomAll);
+
+btnCupCount.addEventListener("click", () => {
+  const nextCount = (NUM_CUPS % 5) + 1;
+  generateColony(nextCount);
+});
+
+btnHitbox.addEventListener("click", () => {
+  SHOW_HITBOX = !SHOW_HITBOX;
+  updateUI();
+  render();
+});
+
+btnPores.addEventListener("click", () => {
+  SHOW_PORES = !SHOW_PORES;
+  btnPores.textContent = `Lỗ lọc: ${SHOW_PORES ? "Bật" : "Tắt"} (Phím P)`;
+  render();
+});
+
+const BG_THEMES = ["", "theme-ocean", "theme-dark", "theme-game", "theme-transparent"];
+let bgIdx = 0;
+btnBg.addEventListener("click", () => {
+  bgIdx = (bgIdx + 1) % BG_THEMES.length;
+  document.body.className = BG_THEMES[bgIdx];
+});
+
+btnExport.addEventListener("click", () => {
+  const wasHitbox = SHOW_HITBOX;
+  SHOW_HITBOX = false;
+  render();
+
+  const link = document.createElement("a");
+  link.download = `archaeocyatha_nodular_${NUM_CUPS}cups.png`;
+  link.href = cv.toDataURL("image/png");
+  link.click();
+
+  SHOW_HITBOX = wasHitbox;
+  render();
+});
+
+addEventListener("keydown", e => {
+  const k = e.key.toLowerCase();
+  if (k === "c") randomAll();
+  if (k === "h") { SHOW_HITBOX = !SHOW_HITBOX; updateUI(); render(); }
+  if (k === "p") { SHOW_PORES = !SHOW_PORES; btnPores.textContent = `Lỗ lọc: ${SHOW_PORES ? "Bật" : "Tắt"} (Phím P)`; render(); }
+  if (["1", "2", "3", "4", "5"].includes(k)) generateColony(parseInt(k, 10));
+});
+</script>
+</body>
+</html>

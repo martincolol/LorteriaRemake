@@ -1,0 +1,180 @@
+florr-mob-renderer
+
+Design, construct, and render 2D top-down flat vector mobs, monsters, and creatures in the florr.io visual style using Canvas 2D API, SVG, or game asset configs. Includes image research, strict pre-creation clarification protocol, taxonomic grouping rules (marine vs birds/beasts vs sponges/plants), florr eye discipline, and heavy harmonic borders.
+
+
+
+Instructions
+
+Florr Mob Renderer
+
+A comprehensive guide for designing and rendering 2D top-down flat vector mobs, bosses, and creatures adhering strictly to the florr.io visual identity and community art standards.
+
+
+
+Core Philosophy
+
+florr.io art is defined by bold geometric simplicity, clean harmonic palettes, and instant silhouette readability:
+
+
+
+Strict top-down 2D perspective (dorsal bird-eye view).
+
+Heavy tinted borders (never pitch black #000000).
+
+Pure flat colors (never linear/radial gradients or drop shadows).
+
+Rounded extremities (lineCap = "round", lineJoin = "round").
+
+Characteristic florr.io eye marks (solid marks, never cartoon eyes with pupils or whites).
+
+Phase 0: Clarification \& Image Research (Mandatory First Steps)
+
+1\. Mandatory Image Research
+
+Before writing any rendering code, conduct thorough visual research on the target creature:
+
+
+
+Search for and examine scientific illustrations, anatomical diagrams, fossil reconstructions, and reference photos.
+
+Identify the creature's defining biological anchors (e.g. Archaeocyatha's porous double-walled inverted cone, Mosasaur's broad crocodile jaws and crescent tail, Dodo's hooked culmen and fluffy tail).
+
+Translate these real-world anchors into clean, minimalist 2D flat vector shapes.
+
+2\. Strict Pre-Creation Clarification Protocol
+
+Always ask tight, structured clarifying questions to confirm the user's intent before drafting:
+
+
+
+Species \& Archetype: Name of creature and thematic role (common mob, elite, boss).
+
+Anatomical Grouping (Taxonomic Structure):
+
+Marine Reptiles \& Sea Predators: Single unified body hull from snout to tail.
+
+Birds \& Land Beasts: Separate head block/oval distinctly overlapping the body.
+
+Ancient Benthic / Sessile Organisms (Archaeocyatha, Sponges, Corals): Radial or concentric double-walled structure, porous septa, central cavity.
+
+Insects \& Arthropods: Segmented thorax, abdomen, antennae, distinct carapace dividers.
+
+Color Palette: Primary body hue, border tint, and accent colors.
+
+Distinctive Features \& Appendages: Horns, wings, scutes, flippers, tentacles, dorsal patterns.
+
+Animation Requirement: Pure static render vs. subtle procedural idle animation.
+
+Anatomical Grouping Rules
+
+1\. Birds \& Land Animals (Đầu tách riêng thành khối)
+
+Head as Distinct Overlapping Block: The head must be drawn as an independent geometric block (circle, oval, or rounded shield) that cleanly overlaps the front of the body with its own outer border (like the Dodo). Never melt the head into a single continuous blob with the torso.
+
+Limbs \& Wings: Wings and legs must be actual vector shapes with both fill and stroke, never mere lines scratched on the coat. Wings hug the flanks with subtle layered feather contours.
+
+Tail: Fluffy curly tail tufts composed of overlapping rounded cloud rosettes.
+
+2\. Marine Reptiles \& Large Aquatic Predators (Thân liền khối)
+
+Unified Outer Hull: The snout, skull, neck, torso, and tail form one continuous Bézier path (bodyPath).
+
+Neck Constriction: A subtle nuchal indentation between skull and chest ensures the head is prominent and does not sink into the body.
+
+Hydrodynamic Appendages: Multi-ray paddle flippers (front flippers larger than rear) and crescent caudal fin blades.
+
+3\. Sponges \& Ancient Benthic Organisms (Archaeocyatha / Porifera)
+
+Concentric \& Porous Architecture: Archaeocyaths are primitive sponge-like Cambrian calcified reef-builders shaped like inverted cones or cups:
+
+Central cavity (inner wall / osculum).
+
+Outer wall with radial septa (vách ngăn phóng xạ) and porous perforations (lỗ lọc).
+
+Viewed top-down: nested concentric rings with radial ribs/septa and perimeter micropores.
+
+Eye Mark Rules (The Florr Eye Discipline)
+
+Strictly No Cartoon Eyes:
+
+Never draw cartoon or anime eyes (no white sclera, no black pupil, no glossy specular highlights).
+
+Eyes in florr.io are strictly 2 solid eye marks (vết mắt) - small, sleek ellipses, slits, or almonds.
+
+Harmonic Contrast Based on Mob Color:
+
+Light-colored head/skin: Eye marks are dark harmonic tint (#222834, #38322A) without pupils.
+
+Dark-colored head/skin: Eye marks are contrasting vibrant accent fills (amber-gold #F2B824, jade #3CB6F0) with a thin dark stroke.
+
+Natural Slanted Alignment:
+
+Eyes must follow the contour of the skull or rostral ridge, angling slightly inward toward the front (-d \* 0.18 to -d \* 0.24 rad). Never splay outward like dead fish eyes.
+
+No Facial Speckles:
+
+Never place random dots, freckles, or circular nostrils on the snout or face.
+
+Line Weight \& Border Rules
+
+Heavy Outer Border:
+
+Outer silhouette stroke width must be 8% to 12% of creature radius/diameter (typically 8px to 9.5px at 1200px canvas scale).
+
+Harmonic Darker Tint:
+
+Never use pure black (#000000) for body outlines. Always use a darker tint (35% to 50% darker) of the primary fill hue.
+
+Unified Silhouette (No Chopped Interior Lines):
+
+The body contour should have only ONE continuous outer border. Avoid stray internal divider lines or straight ruler lines slicing through parts.
+
+Rounded Joins Everywhere:
+
+Always enforce ctx.lineCap = "round" and ctx.lineJoin = "round".
+
+Dorsal Patterns \& Markings
+
+Characteristic Motifs:
+
+Hydrodynamic Chevrons (Sọc chữ V): Forward-sweeping aerodynamic V-arcs hugging the torso.
+
+Plumage Scallops (Vảy lông vũ bán nguyệt): Gentle overlapping curved scales on bird bodies.
+
+Smooth Arcs (Cung tròn mềm mại): Proportional circular arcs across segments.
+
+Seamless Distribution:
+
+Dorsal patterns must flow continuously across the entire spine with uniform spacing (no sudden 60px+ bare gaps between neck and torso).
+
+Layering Order (Z-Index on Canvas)
+
+Render strictly from bottom to top:
+
+
+
+Sub-layer (Underneath): Feet, claws, rear flippers, under-tail tufts.
+
+Main Hull (Torso): Primary body contour (fill then stroke).
+
+Appendages (Flanks): Wings, front flippers, antennae roots.
+
+Dorsal Patterns (Over-layer): Scallops, chevron stripes, scutes, or radial septa.
+
+Head \& Facial Structures (Top-layer): Head block (for birds/beasts), beak, and the 2 solid eye marks.
+
+Procedural Animation (When Requested)
+
+When the user asks for a static render, do NOT use requestAnimationFrame. Execute a clean, single render().
+
+When subtle idle animation is requested, use sinusoidal formulas:
+
+Wing flutter: Angular oscillation around shoulder pivot (0.085 \* Math.sin(T \* 4.4)).
+
+Breathing: Gentle squash-and-stretch scale (1 + 0.02 \* Math.sin(T \* 2.8)).
+
+Tail wave: Phase-delayed lateral undulation.
+
+Always provide UI buttons and shortcut keys to toggle animation, toggle patterns, switch background themes, and export high-resolution transparent PNG sprites.
+

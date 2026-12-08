@@ -1,0 +1,18 @@
+Client/Assets/Tile/CustomWall.c:12: *         if (cw_biome_uses_custom(arena->biome)) { render_custom_map(...); }
+Client/Renderer/RenderArena.c:218:        switch (arena->biome)
+Client/Renderer/RenderArena.c:232:        switch (arena->biome)
+Client/Renderer/RenderArena.c:245:        uint8_t target_biome = (arena && arena->biome != 0) ? arena->biome : this->selected_biome;
+Client/Renderer/RenderArena.c:252:        render_map_features(renderer, arena->biome, maze_dim, grid_size, leftX,
+Client/Renderer/RenderArena.c:256:        ((arena && arena->biome == rr_biome_id_desert) || this->selected_biome == rr_biome_id_desert))
+Client/Renderer/RenderArena.c:262:             !this->cache.hide_custom_walls && cw_biome_uses_custom(arena->biome))
+Client/Renderer/RenderArena.c:264:        render_custom_map(renderer, arena->biome, grid, maze_dim, grid_size,
+Client/Renderer/RenderArena.c:321:        rr_renderer_set_fill(renderer, rr_wave_outside_color(arena->biome));
+Client/Ui/InGame/Minimap.c:36:    if (arena->biome != previous_biome ||                                      \
+Client/Ui/InGame/Minimap.c:42:        previous_biome = arena->biome;                                         \
+Client/Ui/InGame/Minimap.c:119:                                     rr_wave_outside_color(arena->biome));     \
+Client/Ui/InGame/Minimap.c:146:        switch (arena->biome)
+Client/Ui/InGame/Minimap.c:161:        switch (arena->biome)
+Client/Ui/InGame/Minimap.c:175:        grid_size = RR_MAZES[arena->biome].grid_size;
+Client/Ui/InGame/Minimap.c:176:        maze_dim = RR_MAZES[arena->biome].maze_dim;
+Client/Ui/InGame/Minimap.c:177:        grid = RR_MAZES[arena->biome].maze;
+Client/Ui/InGame/Minimap.c:178:        maze = &RR_MAZES[arena->biome];

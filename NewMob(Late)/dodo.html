@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dodo Mob - Florr.io Mob</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    overflow: auto;
+    /* Nền ca-rô trong suốt mặc định */
+    background-color: #121622;
+    background-image:
+      linear-gradient(45deg, #181d2c 25%, transparent 25%),
+      linear-gradient(-45deg, #181d2c 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #181d2c 75%),
+      linear-gradient(-45deg, transparent 75%, #181d2c 75%);
+    background-size: 24px 24px;
+    background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+  }
+  body.theme-transparent { background: transparent; }
+  body.theme-dark { background: #080c14; }
+  body.theme-game {
+    background-color: #1ea761;
+    background-image:
+      linear-gradient(rgba(0,0,0,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,0,0,0.06) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+  body.theme-island {
+    background-color: #1a5c43;
+    background-image:
+      radial-gradient(circle at 50% 50%, #247556 0%, #124431 100%);
+  }
+  #vp {
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+  canvas {
+    display: block;
+    max-width: 95vw;
+    max-height: 78vh;
+    object-fit: contain;
+  }
+  .mob-badge {
+    margin-top: 10px;
+    font-size: 14px;
+    color: #ffd36b;
+    background: rgba(18, 24, 38, 0.88);
+    padding: 6px 18px;
+    border-radius: 20px;
+    border: 1px solid #4a5c8a;
+    font-weight: bold;
+    backdrop-filter: blur(6px);
+  }
+  .toolbar {
+    margin-top: 14px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .btn {
+    background: rgba(22, 28, 48, 0.85);
+    color: #ffd36b;
+    border: 1px solid #4a5c8a;
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: bold;
+    backdrop-filter: blur(8px);
+    transition: all 0.2s ease;
+  }
+  .btn:hover {
+    background: #2a3860;
+    color: #ffffff;
+    border-color: #ffd36b;
+    transform: translateY(-1px);
+  }
+  .btn-export {
+    background: #235238;
+    color: #79f5a3;
+    border-color: #388a59;
+  }
+  .btn-export:hover {
+    background: #2f6f4c;
+    color: #ffffff;
+    border-color: #79f5a3;
+  }
+</style>
+</head>
+<body>
+
+<div id="vp">
+  <!-- Canvas trong suốt, render Dodo Mob với hoạt ảnh lắc nhẹ 2 cánh -->
+  <canvas id="c" width="1200" height="650"></canvas>
+  <div class="mob-badge" id="mobInfo">Dodo Mob (Hoạt ảnh lắc nhẹ hai cánh)</div>
+</div>
+
+<div class="toolbar">
+  <button class="btn btn-export" id="btnExport">💾 Tải ảnh PNG trong suốt</button>
+  <button class="btn" id="btnAnim">Cánh vỗ nhẹ: Bật (Phím W)</button>
+  <button class="btn" id="btnAngle">Góc xoay: Thẳng ngang (Phím R)</button>
+  <button class="btn" id="btnPat">Hoa văn lông: Bật (Phím S)</button>
+  <button class="btn" id="btnEye">Vết mắt: Bật (Phím E)</button>
+  <button class="btn" id="btnBg">Đổi nền xem thử</button>
+</div>
+
+<script>
+const cv = document.getElementById("c"), ctx = cv.getContext("2d");
+
+// ========================================================
+// BẢNG MÀU ĐỒNG BỘ CHUẨN FLORR.IO
+// ========================================================
+const PAL = {
+  BODY: "#E2CAAE",         // Thân: be cát ấm áp
+  BODY_BORDER: "#B5A089",  // Viền thân: be nâu sẫm
+  FEATHER: "#C2AB92",      // Hoa văn vảy lông vũ trên lưng
+  WING: "#D6BDA1",         // Hai cánh to rõ hơn ôm mạn sườn
+  WING_BORDER: "#A8937C",  // Viền cánh: nâu be đồng điệu
+  TAIL: "#EBE3D7",         // Chùm lông đuôi xoăn sau mông
+  TAIL_BORDER: "#B5A089",
+  HEAD: "#827B6D",         // Đầu: oval xám nâu trơn tru (không có cục tròn)
+  HEAD_BORDER: "#575146",  // Viền đầu: xám đen sẫm
+  BEAK: "#C79541",         // Mỏ: vàng cam sừng tự nhiên (không đường thẳng)
+  BEAK_BORDER: "#876223",  // Viền mỏ: nâu hổ phách
+  EYE_MARK: "#38322A"      // Vết mắt: vết tối màu đơn sắc, không lòng trắng/đen
+};
+
+let TILT_45 = false;       // Góc xoay: ngang hoặc nghiêng 45°
+let SHOW_EYES = true;      // 2 vết mắt không lòng
+let SHOW_FEATHERS = true;  // Hoa văn lớp lông trên thân
+let WING_ANIM = true;      // Hoạt ảnh lắc nhẹ cho hai cánh
+let T = 0, lastMs = 0, tAcc = 0;
+
+// ========================================================
+// 1. ĐƯỜNG BIÊN THÂN THU NHỎ 20%
+// ========================================================
+const BODY_START = [28, 0];
+const BODY_SEGS = [
+  // 1. Cổ trước thu gọn
+  [28, 21,   16, 38,   -4, 50],
+  // 2. Thân sườn thon gọn vừa vặn
+  [-24, 58,  -52, 56,  -74, 43],
+  // 3. Mông thuôn về đuôi
+  [-86, 32,  -94, 16,  -96, 0]
+];
+
+function bodyPath(c) {
+  c.beginPath();
+  c.moveTo(BODY_START[0], -BODY_START[1]);
+  for (const s of BODY_SEGS) c.bezierCurveTo(s[0], -s[1], s[2], -s[3], s[4], -s[5]);
+  for (let i = BODY_SEGS.length - 1; i >= 0; i--) {
+    const s = BODY_SEGS[i], p = i ? BODY_SEGS[i - 1] : [0, 0, 0, 0, BODY_START[0], BODY_START[1]];
+    c.bezierCurveTo(s[2], s[3], s[0], s[1], p[4], p[5]);
+  }
+  c.closePath();
+}
+
+// ========================================================
+// 2. ĐÔI CÁNH LẮC NHẸ DỄ THƯƠNG (GENTLE WING FLUTTER)
+// ========================================================
+function drawWings(c) {
+  c.save();
+  c.lineCap = "round";
+  c.lineJoin = "round";
+
+  // Góc lắc nhẹ mềm mại của hai cánh quanh khớp vai
+  const wingFlutter = WING_ANIM ? 0.085 * Math.sin(T * 4.4) : 0;
+
+  for (const d of [-1, 1]) {
+    c.save();
+    // Đặt tâm xoay tại khớp vai của cánh (x = 5, y = d * 40)
+    c.translate(5, d * 40);
+    c.scale(1, d);
+    c.rotate(wingFlutter);
+    c.translate(-5, -40);
+
+    // 1. Khối cánh chính hình chiếc lá rộng ôm sát mạn sườn
+    c.beginPath();
+    c.moveTo(5, 40);
+    c.bezierCurveTo(-15, 68, -55, 66, -80, 44);
+    c.bezierCurveTo(-65, 30, -30, 34, 5, 40);
+    c.closePath();
+
+    c.fillStyle = PAL.WING;
+    c.strokeStyle = PAL.WING_BORDER;
+    c.lineWidth = 5.5;
+    c.fill();
+    c.stroke();
+
+    // 2. Nét lông cánh tầng 1 bên trong
+    c.beginPath();
+    c.moveTo(-10, 44);
+    c.bezierCurveTo(-32, 56, -58, 52, -72, 40);
+    c.strokeStyle = PAL.WING_BORDER;
+    c.lineWidth = 3.0;
+    c.stroke();
+
+    // 3. Nét lông cánh tầng 2 bên trong
+    c.beginPath();
+    c.moveTo(-25, 38);
+    c.bezierCurveTo(-44, 46, -62, 42, -70, 35);
+    c.lineWidth = 2.2;
+    c.stroke();
+
+    c.restore();
+  }
+  c.restore();
+}
+
+// ========================================================
+// 3. HOA VĂN LỚP LÔNG VŨ TRÊN THÂN
+// ========================================================
+const SCALLOP_ROWS = [
+  { x: 12,  ys: [0],           w: 15, h: 9 },
+  { x: -8,  ys: [-14, 14],     w: 16, h: 10 },
+  { x: -28, ys: [-24, 0, 24],  w: 18, h: 11 },
+  { x: -48, ys: [-22, 0, 22],  w: 18, h: 11 },
+  { x: -68, ys: [-14, 14],     w: 16, h: 9 },
+  { x: -82, ys: [0],           w: 14, h: 8 }
+];
+
+function drawFeatherPatterns(c) {
+  if (!SHOW_FEATHERS) return;
+
+  c.save();
+  c.strokeStyle = PAL.FEATHER;
+  c.lineWidth = 2.8;
+  c.lineCap = "round";
+
+  for (const r of SCALLOP_ROWS) {
+    for (const y of r.ys) {
+      c.beginPath();
+      c.ellipse(r.x, y, r.w * 0.5, r.h * 0.5, 0, Math.PI * 0.12, Math.PI * 0.88);
+      c.stroke();
+    }
+  }
+  c.restore();
+}
+
+// ========================================================
+// 4. CHÙM LÔNG ĐUÔI XOĂN SAU MÔNG
+// ========================================================
+const TAIL_TUFTS = [
+  { x: -93,  y: 0,   rx: 15, ry: 13 },
+  { x: -102, y: 11,  rx: 12, ry: 10 },
+  { x: -102, y: -11, rx: 12, ry: 10 },
+  { x: -110, y: 5,   rx: 10, ry: 9 },
+  { x: -110, y: -5,  rx: 10, ry: 9 }
+];
+
+function drawTail(c) {
+  c.save();
+  c.fillStyle = PAL.TAIL;
+  c.strokeStyle = PAL.TAIL_BORDER;
+  c.lineWidth = 4.0;
+
+  for (const t of TAIL_TUFTS) {
+    c.beginPath();
+    c.ellipse(t.x, t.y, t.rx, t.ry, 0, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+  }
+  c.restore();
+}
+
+// ========================================================
+// 5. MỎ TỰ NHIÊN: KHÔNG ĐƯỜNG THẲNG
+// ========================================================
+function drawBeak(c) {
+  c.save();
+  c.lineCap = "round";
+  c.lineJoin = "round";
+
+  c.beginPath();
+  c.moveTo(65, -14);
+  c.bezierCurveTo(86, -14, 108, -9, 118, 0);
+  c.bezierCurveTo(108, 9, 86, 14, 65, 14);
+  c.closePath();
+
+  c.fillStyle = PAL.BEAK;
+  c.strokeStyle = PAL.BEAK_BORDER;
+  c.lineWidth = 5.5;
+  c.fill();
+  c.stroke();
+
+  c.restore();
+}
+
+// ========================================================
+// 6. ĐẦU OVAL TRƠN TRỤI DUY NHẤT
+// ========================================================
+function drawHead(c) {
+  c.save();
+  c.fillStyle = PAL.HEAD;
+  c.strokeStyle = PAL.HEAD_BORDER;
+  c.lineWidth = 8.5;
+
+  c.beginPath();
+  c.ellipse(40, 0, 36, 31, 0, 0, Math.PI * 2);
+  c.fill();
+  c.stroke();
+
+  c.restore();
+}
+
+// ========================================================
+// 7. MẮT: 2 VẾT TỐI MÀU ĐƠN SẮC VỪA VẶN TINH TẾ
+// ========================================================
+function drawEyeMarks(c) {
+  if (!SHOW_EYES) return;
+
+  c.save();
+  c.fillStyle = PAL.EYE_MARK;
+  for (const d of [-1, 1]) {
+    c.save();
+    c.translate(42, d * 20);
+    c.rotate(-d * 0.22);
+    c.beginPath();
+    c.ellipse(0, 0, 7.2, 3.7, 0, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+  }
+  c.restore();
+}
+
+// ========================================================
+// 8. RENDER TOÀN BỘ DODO MOB
+// ========================================================
+function drawDodo(c, x, y, sc, rot) {
+  c.save();
+  c.translate(x, y);
+  c.rotate(rot);
+  c.scale(sc, sc);
+
+  // Căn tâm trọng tâm mob vào giữa màn hình
+  c.translate(15, 0);
+
+  c.lineCap = "round";
+  c.lineJoin = "round";
+
+  // 1. Chùm đuôi sau mông (lớp đáy)
+  drawTail(c);
+
+  // 2. Thân chính thon gọn (-20% kích thước)
+  c.fillStyle = PAL.BODY;
+  c.strokeStyle = PAL.BODY_BORDER;
+  c.lineWidth = 8.5;
+  bodyPath(c);
+  c.fill();
+
+  // 3. Hoa văn vảy lông vũ trên lớp lông thân
+  drawFeatherPatterns(c);
+
+  // Viền thân ngoài
+  bodyPath(c);
+  c.stroke();
+
+  // 4. Hai cánh lắc nhẹ mềm mại ôm mạn sườn
+  drawWings(c);
+
+  // 5. Mỏ tự nhiên (không đường thẳng)
+  drawBeak(c);
+
+  // 6. Đầu oval trơn tru duy nhất (không có cục tròn)
+  drawHead(c);
+
+  // 7. Hai vết mắt đơn sắc vừa vặn
+  drawEyeMarks(c);
+
+  c.restore();
+}
+
+function render() {
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  const cx = cv.width / 2;
+  const cy = cv.height / 2;
+  const SC = 2.8;
+  const angle = TILT_45 ? -Math.PI / 4 : 0; // Nghiêng 45° hoặc ngang
+
+  drawDodo(ctx, cx, cy, SC, angle);
+}
+
+// Vòng lặp hoạt ảnh lắc nhẹ hai cánh (Animation Frame)
+function frame(ms) {
+  if (WING_ANIM) tAcc += (ms - lastMs) / 1000;
+  lastMs = ms;
+  T = tAcc;
+  render();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(ms => { lastMs = ms; frame(ms); });
+
+// ========================================================
+// TƯƠNG TÁC GIAO DIỆN
+// ========================================================
+const btnAnim   = document.getElementById("btnAnim");
+const btnAngle  = document.getElementById("btnAngle");
+const btnPat    = document.getElementById("btnPat");
+const btnEye    = document.getElementById("btnEye");
+const btnBg     = document.getElementById("btnBg");
+const btnExport = document.getElementById("btnExport");
+
+btnAnim.addEventListener("click", () => {
+  WING_ANIM = !WING_ANIM;
+  btnAnim.textContent = "Cánh vỗ nhẹ: " + (WING_ANIM ? "Bật" : "Tắt") + " (Phím W)";
+  render();
+});
+
+btnAngle.addEventListener("click", () => {
+  TILT_45 = !TILT_45;
+  btnAngle.textContent = "Góc xoay: " + (TILT_45 ? "Nghiêng 45° (Theo ảnh)" : "Thẳng ngang") + " (Phím R)";
+  render();
+});
+
+btnPat.addEventListener("click", () => {
+  SHOW_FEATHERS = !SHOW_FEATHERS;
+  btnPat.textContent = "Hoa văn lông: " + (SHOW_FEATHERS ? "Bật" : "Tắt") + " (Phím S)";
+  render();
+});
+
+btnEye.addEventListener("click", () => {
+  SHOW_EYES = !SHOW_EYES;
+  btnEye.textContent = "Vết mắt: " + (SHOW_EYES ? "Bật" : "Tắt") + " (Phím E)";
+  render();
+});
+
+const BG_THEMES = ["", "theme-island", "theme-dark", "theme-game", "theme-transparent"];
+let bgIdx = 0;
+btnBg.addEventListener("click", () => {
+  bgIdx = (bgIdx + 1) % BG_THEMES.length;
+  document.body.className = BG_THEMES[bgIdx];
+});
+
+// Tải ảnh PNG trong suốt
+btnExport.addEventListener("click", () => {
+  const link = document.createElement("a");
+  link.download = "dodo_florr_sprite.png";
+  link.href = cv.toDataURL("image/png");
+  link.click();
+});
+
+addEventListener("keydown", e => {
+  if (e.key.toLowerCase() === "w") {
+    WING_ANIM = !WING_ANIM;
+    btnAnim.textContent = "Cánh vỗ nhẹ: " + (WING_ANIM ? "Bật" : "Tắt") + " (Phím W)";
+    render();
+  }
+  if (e.key.toLowerCase() === "r") {
+    TILT_45 = !TILT_45;
+    btnAngle.textContent = "Góc xoay: " + (TILT_45 ? "Nghiêng 45° (Theo ảnh)" : "Thẳng ngang") + " (Phím R)";
+    render();
+  }
+  if (e.key.toLowerCase() === "s") {
+    SHOW_FEATHERS = !SHOW_FEATHERS;
+    btnPat.textContent = "Hoa văn lông: " + (SHOW_FEATHERS ? "Bật" : "Tắt") + " (Phím S)";
+    render();
+  }
+  if (e.key.toLowerCase() === "e") {
+    SHOW_EYES = !SHOW_EYES;
+    btnEye.textContent = "Vết mắt: " + (SHOW_EYES ? "Bật" : "Tắt") + " (Phím E)";
+    render();
+  }
+});
+</script>
+</body>
+</html>

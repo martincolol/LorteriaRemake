@@ -1,0 +1,206 @@
+// Copyright (C) 2024 Paul Johnson
+// Copyright (C) 2024-2025 Maxim Nesterov
+
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as
+// published by the Free Software Foundation, either version 3 of the
+// License, or (at your option) any later version.
+
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU Affero General Public License for more details.
+
+// You should have received a copy of the GNU Affero General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+#pragma once
+
+#include <Shared/Bitset.h>
+#include <Shared/Component/Common.h>
+#include <Shared/Entity.h>
+#include <Shared/Rivet.h>
+#include <Shared/StaticData.h>
+#include <Shared/Utilities.h>
+#include <Shared/Vector.h>
+
+#ifdef RIVET_BUILD
+#define RR_BASE_FOV (0.9f)
+#else
+#define RR_BASE_FOV (0.9f)
+#endif
+
+struct rr_simulation;
+struct proto_bug;
+RR_SERVER_ONLY(struct rr_squad_member;)
+RR_CLIENT_ONLY(struct rr_renderer;)
+
+struct rr_component_player_info_petal
+{
+    EntityHash entity_hash;
+    float cooldown_ticks;
+};
+
+struct rr_component_player_info_petal_slot
+{
+    RR_SERVER_ONLY(struct rr_component_player_info_petal petals[7];)
+    uint8_t id;
+    uint8_t rarity;
+    uint8_t client_cooldown;
+    uint8_t client_health;
+    uint8_t client_stack;
+    RR_SERVER_ONLY(uint8_t count;)
+};
+
+struct rr_crown_bonus_slot
+{
+    EntityHash entity; /* entity hash of active bonus petal, 0 if none */
+    EntityHash source; /* crown holder flower hash that granted it */
+    uint8_t id;        /* petal id of the bonus petal */
+    uint8_t rarity;    /* expected rarity of the bonus petal */
+    uint8_t cooldown;  /* respawn countdown, 0 = ready to spawn */
+};
+
+struct rr_pharaoh_mummy_slot
+{
+    EntityHash entity; /* entity hash of summoned beetle mummy, 0 if none */
+    uint16_t ticks;    /* ticks remaining until it disappears */
+};
+
+struct rr_player_info_modifiers
+{
+    float drop_pickup_radius;
+    uint8_t magnet_count;
+    float petal_extension;
+    // float rotation_direction;
+    float reload_speed;
+    float max_health_bonus;
+    float radius_bonus;
+    float staff_damage_mult;
+    float staff_speed_mult;
+    uint8_t shovel_active : 1;
+    uint8_t saved_invisible : 1;
+    uint8_t saved_no_aggro : 1;
+    uint8_t saved_no_collision : 1;
+    uint16_t shovel_ticks;
+};
+
+struct rr_component_player_info
+{
+    struct rr_component_player_info_petal_slot slots[RR_MAX_SLOT_COUNT];
+    struct rr_component_player_info_petal_slot
+        secondary_slots[RR_MAX_SLOT_COUNT];
+    struct rr_component_player_info_petal_slot
+        sub_slots[RR_MAX_SLOT_COUNT];
+    struct rr_component_player_info_petal_slot
+        sub_secondary_slots[RR_MAX_SLOT_COUNT];
+    RR_SERVER_ONLY(struct rr_squad_member *squad_member;)
+    RR_SERVER_ONLY(struct rr_player_info_modifiers modifiers;)
+    uint32_t *collected_this_run;
+    RR_SERVER_ONLY(struct rr_server_client *client;)
+    RR_SERVER_ONLY(uint32_t level;)
+    RR_SERVER_ONLY(float global_rotation;)
+    RR_SERVER_ONLY(float sub_global_rotation;)
+    float camera_x;
+    RR_CLIENT_ONLY(float lerp_camera_x;)
+    float camera_y;
+    RR_CLIENT_ONLY(float lerp_camera_y;)
+    float camera_fov;
+    RR_CLIENT_ONLY(float lerp_camera_fov;)
+    RR_CLIENT_ONLY(float camera_fov_last_tick;)
+    RR_CLIENT_ONLY(float fov_adjustment;)
+    EntityHash spectate_target;
+    RR_SERVER_ONLY(uint16_t spectate_ticks;)
+    RR_SERVER_ONLY(uint8_t spectating_single_target;)
+    RR_SERVER_ONLY(uint16_t protocol_state;)
+    float crown_reload_speed;
+    EntityIdx parent_id;
+    EntityHash flower_id; // will be RR_NULL_ENTITY if nonexistant
+    EntityIdx arena;
+    RR_SERVER_ONLY(EntityHash moon_nest;)
+    RR_SERVER_ONLY(uint32_t rotation_count;)
+    RR_SERVER_ONLY(uint32_t sub_rotation_count;)
+    RR_SERVER_ONLY(uint8_t input;)
+    RR_SERVER_ONLY(uint8_t sub_input;)
+    RR_SERVER_ONLY(uint8_t hell_form;)
+    RR_SERVER_ONLY(uint16_t hell_ticks;)
+    RR_SERVER_ONLY(uint16_t crown_wear_cd;)
+    RR_SERVER_ONLY(uint16_t crown_pharaoh_cd;)
+    RR_SERVER_ONLY(struct rr_pharaoh_mummy_slot
+                       crown_pharaoh_mummies[RR_MAX_SLOT_COUNT];)
+    uint8_t squad_pos;
+    uint8_t squad;
+    uint8_t slot_count;
+    RR_SERVER_ONLY(uint8_t *entities_in_view;)
+    RR_SERVER_ONLY(struct rr_id_rarity_pair
+                       drops_this_tick[RR_MAX_SLOT_COUNT];)
+                                            // yes, it's limited to 12. if the
+                                            // player poicks up more than that
+                                            // then it waits until the next tick
+    RR_SERVER_ONLY(uint8_t drops_this_tick_size;)
+    RR_SERVER_ONLY(struct rr_crown_bonus_slot
+                       crown_bonus[RR_MAX_SLOT_COUNT];)
+    RR_SERVER_ONLY(uint8_t totem_stacks[RR_MAX_SLOT_COUNT];)
+    RR_SERVER_ONLY(uint16_t
+                       totem_stack_ticks[RR_MAX_SLOT_COUNT][RR_TOTEM_MAX_STACKS];)
+    EntityHash sub_flower_id;
+    uint8_t active_split_index;
+    uint8_t soul_splitter_active;
+    float petal_attract_range;
+};
+
+RR_SERVER_ONLY(void rr_component_player_info_mark_petals_dirty(
+                   struct rr_component_player_info *);)
+
+void rr_component_player_info_init(struct rr_component_player_info *,
+                                   struct rr_simulation *);
+void rr_component_player_info_free(struct rr_component_player_info *,
+                                   struct rr_simulation *);
+
+RR_SERVER_ONLY(void rr_component_player_info_set_slot_cd(
+                   struct rr_component_player_info *, uint8_t, uint8_t);)
+RR_SERVER_ONLY(void rr_component_player_info_set_slot_hp(
+                   struct rr_component_player_info *, uint8_t, uint8_t);)
+RR_SERVER_ONLY(void rr_component_player_info_set_slot_stack(
+                   struct rr_component_player_info *, uint8_t, uint8_t);)
+RR_SERVER_ONLY(void rr_component_player_info_set_update_loot(
+                   struct rr_component_player_info *);)
+RR_SERVER_ONLY(
+    void rr_component_player_info_petal_swap(struct rr_component_player_info *,
+                                             struct rr_simulation *, uint8_t);)
+RR_SERVER_ONLY(
+    void rr_component_player_info_swap_slots(struct rr_component_player_info *,
+                                             struct rr_simulation *,
+                                             uint8_t, uint8_t,
+                                             uint8_t, uint8_t);)
+RR_SERVER_ONLY(
+    void rr_component_player_info_set_slot(struct rr_component_player_info *,
+                                           struct rr_simulation *,
+                                           uint8_t, uint8_t, uint8_t);)
+RR_SERVER_ONLY(
+    void rr_component_player_info_clear_slot(struct rr_component_player_info *,
+                                             struct rr_simulation *,
+                                             uint8_t);)
+RR_SERVER_ONLY(
+    void rr_component_player_info_reset_petals(struct rr_component_player_info *,
+                                               struct rr_simulation *);)
+
+RR_SERVER_ONLY(void rr_component_player_info_write(
+                   struct rr_component_player_info *, struct proto_bug *, int,
+                   struct rr_component_player_info *);)
+RR_CLIENT_ONLY(void rr_component_player_info_read(
+                   struct rr_component_player_info *, struct proto_bug *);)
+
+RR_DECLARE_PUBLIC_FIELD(player_info, float, camera_x);
+RR_DECLARE_PUBLIC_FIELD(player_info, float, camera_y);
+RR_DECLARE_PUBLIC_FIELD(player_info, float, camera_fov);
+RR_DECLARE_PUBLIC_FIELD(player_info, uint32_t, slot_count);
+RR_DECLARE_PUBLIC_FIELD(player_info, EntityHash, flower_id);
+RR_DECLARE_PUBLIC_FIELD(player_info, EntityIdx, arena);
+RR_DECLARE_PUBLIC_FIELD(player_info, uint8_t, squad_pos);
+RR_DECLARE_PUBLIC_FIELD(player_info, EntityHash, spectate_target);
+RR_DECLARE_PUBLIC_FIELD(player_info, float, crown_reload_speed);
+RR_DECLARE_PUBLIC_FIELD(player_info, EntityHash, sub_flower_id);
+RR_DECLARE_PUBLIC_FIELD(player_info, uint8_t, active_split_index);
+RR_DECLARE_PUBLIC_FIELD(player_info, uint8_t, soul_splitter_active);
+RR_DECLARE_PUBLIC_FIELD(player_info, float, petal_attract_range);

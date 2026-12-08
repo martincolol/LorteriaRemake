@@ -1,0 +1,1421 @@
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Game.c:367:    return 1 - game->simulation_ready;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Game.c:373:    return game->simulation_ready;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Game.c:379:    return !game->cache.hide_ui || !game->simulation_ready;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Game.c:385:    return !game->cache.hide_ui && game->simulation_ready;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Game.c:391:    return !game->cache.hide_ui || !game->simulation_ready;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Game.c:396:    if (game->socket_error)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Game.c:397:        return 1 + game->socket_error;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Game.c:398:    return game->socket_ready;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Game.c:404:    return game->joined_squad || game->socket_error;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Game.c:409:    return game->simulation_ready && !game->flower_dead;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Game.c:414:    if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Game.c:416:        game->menu_open = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Game.c:417:        if (game->chat.suggestion_count == 0)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Game.c:418:            game->chat.chat_active = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Game.c:424:    if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Game.c:425:        game->menu_open = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Game.c:426:    game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Game.c:440:    if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Game.c:444:        proto_bug_write_uint8(&encoder, game->socket.quick_verification, "qv");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Game.c:446:        rr_websocket_send(&game->socket, encoder.current - encoder.start);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Game.c:448:    rr_ui_render_tooltip_below(this, game->abandon_game_tooltip, game);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Game.c:449:    game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Game.c:455:    if (game->socket_ready)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Game.c:457:        if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Game.c:459:            game->socket_error = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Game.c:462:            proto_bug_write_uint8(&encoder, game->socket.quick_verification, "qv");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Game.c:468:            rr_websocket_send(&game->socket, encoder.current - encoder.start);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Game.c:470:        rr_ui_render_tooltip_below(this, game->leave_squad_tooltip, game);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Game.c:471:        game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Game.c:478:    return game->socket_ready;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Game.c:2405:        game->socket_error = 1;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Game.c:2406:        game->socket_pending = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Game.c:2407:        game->socket_ready = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Game.c:2410:    // if (game->socket_ready)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Game.c:2411:    // rr_websocket_disconnect(&game->socket, game);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Game.c:2412:    rr_websocket_init(&game->socket);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Game.c:2413:    game->socket.user_data = game;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Game.c:2414:    game->socket_pending = 1;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Game.c:2417:    memcpy(game->rivet_player_token, token, 400);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Game.c:2418:    rr_websocket_connect_to(&game->socket, link);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Renderer/RenderDrop.c:30:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Renderer/RenderDrop.c:36:        struct rr_component_player_info *player_info = game->player_info;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Renderer/RenderFlower.c:30:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Renderer/RenderFlower.c:39:    if (!game->cache.hide_damage)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Renderer/RenderHealth.c:30:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Renderer/RenderHealth.c:44:        if ((EntityIdx)relations->owner == game->player_info->parent_id)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Renderer/RenderHealth.c:83:            struct rr_game_chat_bubble *bubble = &game->chat_bubbles[i];
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Renderer/RenderMob.c:31:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Renderer/RenderMob.c:36:        rr_simulation_get_relations(simulation, game->player_info->flower_id);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Renderer/RenderMob.c:41:        game->player_info != NULL &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Renderer/RenderMob.c:42:        game->player_info->flower_id != RR_NULL_ENTITY &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Renderer/RenderMob.c:55:if (!has_arena && !game->cache.hide_damage)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Renderer/RenderMob.c:87:        !game->cache.hide_particles)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Renderer/RenderMob.c:90:            rr_particle_alloc(&game->default_particle_manager,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Renderer/RenderMob.c:116:                30 * game->lerp_delta);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Renderer/RenderNest.c:25:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Renderer/RenderPetal.c:31:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Renderer/RenderPetal.c:41:        !game->cache.hide_particles)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Renderer/RenderPetal.c:51:    if (petal->rarity >= rr_rarity_id_max && !game->cache.hide_particles &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Renderer/RenderPetal.c:56:                ? &game->default_particle_manager
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Renderer/RenderPetal.c:57:                : &game->foreground_particle_manager;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Renderer/RenderPetal.c:115:    if (game->cache.tint_petals)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Renderer/RenderPetal.c:118:if (!game->cache.hide_damage)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Renderer/RenderPetal.c:129:        (1 - game->cache.tint_petals) &
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Renderer/RenderWeb.c:30:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Simulation.c:44:    struct rr_simulation *this = game->simulation;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Simulation.c:59:            struct rr_simulation *del_s = game->deletion_simulation;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Simulation.c:114:    game->player_info = rr_simulation_get_player_info(
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Simulation.c:117:    game->flower_dead = game->player_info->flower_id == RR_NULL_ENTITY ||
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Simulation.c:118:                        is_dead_flower(this, game->player_info->flower_id);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Socket.c:151:    game->socket_ready = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Socket.c:152:    game->simulation_ready = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Socket.c:153:    game->joined_squad = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/System/ParticleRender.c:35:        if (game->cache.hide_damage && is_damage_type)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/System/ParticleRender.c:41:        if (game->cache.hide_particles && !is_damage_type)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/System/ParticleRender.c:55:        rr_renderer_render_particle(game->renderer, particle);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Button.c:33:    if (game->input_data->mouse_buttons_up_this_tick & 1 &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Button.c:36:    game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Button.c:44:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/CloseButton.c:34:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/CloseButton.c:72:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/CloseButton.c:117:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Container.c:31:        struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Container.c:35:        if (this != game->window)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Container.c:95:        game->focused = this;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Container.c:96:    if ((game->focused != this && !this->pass_on_event) ||
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:45:    rr_renderer_set_global_alpha(game->renderer,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:46:                                 game->renderer->state.global_alpha *
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:54:    rr_renderer_scale(game->renderer, (1 - this->animation));
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:62:    rr_renderer_scale(game->renderer, (1 - this->animation));
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:70:    rr_renderer_context_state_init(game->renderer, &state);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:73:        rr_renderer_translate(game->renderer, game->renderer->width / 2,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:74:                              game->renderer->height / 2);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:75:    else if (this->container == game->window)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:77:            game->renderer,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:82:                game->renderer->scale,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:87:                game->renderer->scale); // necessary btw
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:90:            game->renderer,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:94:                game->renderer->scale,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:98:                game->renderer->scale); // necessary btw
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:99:    this->abs_x = game->renderer->state.transform_matrix[2];
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:100:    this->abs_y = game->renderer->state.transform_matrix[5];
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:106:        if (game->cache.displaying_debug_information)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:108:            rr_renderer_set_transform(game->renderer, 1, 0, 0, 0, 1, 0);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:109:            rr_renderer_begin_path(game->renderer);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:110:            rr_renderer_set_stroke(game->renderer, 0xff000000);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:111:            rr_renderer_set_line_width(game->renderer, 1);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:112:            rr_renderer_set_global_alpha(game->renderer, 1);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:113:            rr_renderer_stroke_rect(game->renderer,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:114:                                    this->abs_x - this->abs_width / 2 * game->renderer->scale,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:115:                                    this->abs_y - this->abs_height / 2 * game->renderer->scale,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:116:                                    this->abs_width * game->renderer->scale,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:117:                                    this->abs_height * game->renderer->scale);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:121:    rr_renderer_context_state_free(game->renderer, &state);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:130:    rr_renderer_context_state_init(game->renderer, &state);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:131:    rr_renderer_translate(game->renderer, this->abs_x - this->container->abs_x,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:134:    rr_renderer_context_state_free(game->renderer, &state);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:143:    tooltip->x = (this->abs_x / game->renderer->scale - tooltip->abs_width / 2);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:144:    tooltip->y = (this->abs_y / game->renderer->scale -
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:148:    else if (tooltip->x > game->renderer->width / game->renderer->scale - 10 -
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:150:        tooltip->x = game->renderer->width / game->renderer->scale - 10 -
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:162:    tooltip->x = (this->abs_x / game->renderer->scale - tooltip->abs_width / 2);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:164:        (this->abs_y / game->renderer->scale + (this->height / 2 + 10));
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:167:    else if (tooltip->x > game->renderer->width / game->renderer->scale - 10 -
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:169:        tooltip->x = game->renderer->width / game->renderer->scale - 10 -
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:171:    if (tooltip->y > game->renderer->height - tooltip->abs_height - 10)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:172:        tooltip->y = game->renderer->height - tooltip->abs_height - 10;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:181:    tooltip->x = (this->abs_x / game->renderer->scale + this->width / 2 + 10);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:183:        (this->abs_y / game->renderer->scale - tooltip->abs_height / 2);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:191:    float gx = sx / game->renderer->scale;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:192:    float gy = sy / game->renderer->scale;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:197:    if (tooltip->x > game->renderer->width / game->renderer->scale - 10 -
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:213:    return fabsf(game->input_data->mouse_x - this->abs_x) <
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:214:               this->width * game->renderer->scale / 2 &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:215:           fabsf(game->input_data->mouse_y - this->abs_y) <
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:216:               this->height * game->renderer->scale / 2;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:224:        game->focused = this;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:225:        if (game->input_data->mouse_buttons_down_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:226:            game->pressed = this;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:228:    else if (game->focused == this)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:229:        game->focused = NULL;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:273:    if (!game->ui_clip_active)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:277:    float s = game->renderer->scale;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:280:    return this->abs_x + hw >= game->ui_clip_left &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:281:           this->abs_x - hw <= game->ui_clip_right &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:282:           this->abs_y + hh >= game->ui_clip_top &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Element.c:283:           this->abs_y - hh <= game->ui_clip_bottom;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Engine.c:358:                15 * game->lerp_delta +
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Engine.c:359:                    (1 - 15 * game->lerp_delta) * element->first_frame);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/AntiAfk.c:27:    return game->simulation_ready && game->afk_ticks > RR_AFK_WARNING &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/AntiAfk.c:28:           !game->cache.hide_ui && !game->cache.hate_anti_afk;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/AntiAfk.c:37:    this->x += vector->x * game->lerp_delta;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/AntiAfk.c:38:    this->y += vector->y * game->lerp_delta;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/AntiAfk.c:39:    if (this->x * 2 < -game->window->abs_width + this->abs_width ||
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/AntiAfk.c:40:        this->x * 2 > game->window->abs_width - this->abs_width)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/AntiAfk.c:44:                            -game->window->abs_width + this->abs_width,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/AntiAfk.c:45:                            game->window->abs_width - this->abs_width) / 2;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/AntiAfk.c:47:    if (this->y * 2 < -game->window->abs_height + this->abs_height ||
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/AntiAfk.c:48:        this->y * 2 > game->window->abs_height - this->abs_height)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/AntiAfk.c:52:                            -game->window->abs_height + this->abs_height,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/AntiAfk.c:53:                            game->window->abs_height - this->abs_height) / 2;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/AntiAfk.c:60:    strcpy(data->text, game->afk_challenge);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/AntiAfk.c:62:    if (rr_frand() < 1 / powf(game->lerp_delta * 60, 2))
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/AntiAfk.c:69:    uint16_t time = (RR_AFK_TIMEOUT - game->afk_ticks) / 25;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/AntiAfk.c:88:                    rr_ui_text_init(game->afk_challenge, 16, 0xffffffff),
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:43:    if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:45:    game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:51:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:82:                15 * game->lerp_delta +
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:83:                    (1 - 15 * game->lerp_delta) * this->first_frame);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:96:            return i < game->chat.count;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:103:    if (row >= game->chat.count)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:105:    uint8_t first = game->chat.count == CHAT_MAX_MESSAGES
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:106:                        ? (uint8_t)((game->chat.at + 1) % CHAT_MAX_MESSAGES)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:108:    return &game->chat.messages[(uint8_t)((first + row) % CHAT_MAX_MESSAGES)];
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:125:    game->chat.suggestion_count = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:126:    game->chat.selected_suggestion = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:127:    memset(game->chat.suggestion_has_id, 0, CHAT_MAX_SUGGESTIONS);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:128:    char *text = game->chat.sending;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:130:    if (!game->is_dev) return; // command suggestions are dev-only; regular players see nothing
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:175:        for (int i = 0; i < cmd_count && game->chat.suggestion_count < CHAT_MAX_SUGGESTIONS; i++)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:179:                snprintf(game->chat.suggestions[game->chat.suggestion_count], 64, "%s", all_cmds[i]);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:180:                game->chat.suggestion_count++;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:202:            for (uint8_t i = 1; i < rr_petal_id_max && game->chat.suggestion_count < CHAT_MAX_SUGGESTIONS; i++)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:209:                    uint8_t idx = game->chat.suggestion_count;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:210:                    snprintf(game->chat.suggestions[idx], 64, "%s (%d)", RR_PETAL_NAMES[i], i);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:211:                    game->chat.suggestion_has_id[idx] = 1;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:212:                    game->chat.suggestion_ids[idx] = i;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:213:                    game->chat.suggestion_count++;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:219:            for (uint8_t i = 0; i < rr_rarity_id_max && game->chat.suggestion_count < CHAT_MAX_SUGGESTIONS; i++)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:227:                    uint8_t idx = game->chat.suggestion_count;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:233:                    snprintf(game->chat.suggestions[idx], 64, "%s (%d)", RR_RARITY_NAMES[i], i);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:234:                    game->chat.suggestion_has_id[idx] = 1;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:235:                    game->chat.suggestion_ids[idx] = i;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:236:                    game->chat.suggestion_count++;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:243:            for (int i = 0; i < 4 && game->chat.suggestion_count < CHAT_MAX_SUGGESTIONS; i++)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:247:                    strcpy(game->chat.suggestions[game->chat.suggestion_count], counts[i]);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:248:                    game->chat.suggestion_count++;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:264:            for (uint8_t i = 0; i < max_mob && game->chat.suggestion_count < CHAT_MAX_SUGGESTIONS; i++)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:271:                    uint8_t idx = game->chat.suggestion_count;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:272:                    snprintf(game->chat.suggestions[idx], 64, "%s (%d)", RR_MOB_NAMES[i], i);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:273:                    game->chat.suggestion_has_id[idx] = 1;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:274:                    game->chat.suggestion_ids[idx] = i;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:275:                    game->chat.suggestion_count++;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:281:            for (uint8_t i = 0; i < rr_rarity_id_max && game->chat.suggestion_count < CHAT_MAX_SUGGESTIONS; i++)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:289:                    uint8_t idx = game->chat.suggestion_count;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:292:                    snprintf(game->chat.suggestions[idx], 64, "%s (%d)", RR_RARITY_NAMES[i], i);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:293:                    game->chat.suggestion_has_id[idx] = 1;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:294:                    game->chat.suggestion_ids[idx] = i;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:295:                    game->chat.suggestion_count++;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:302:            for (int i = 0; i < 3 && game->chat.suggestion_count < CHAT_MAX_SUGGESTIONS; i++)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:306:                    strcpy(game->chat.suggestions[game->chat.suggestion_count], counts[i]);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:307:                    game->chat.suggestion_count++;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:318:                strcpy(game->chat.suggestions[game->chat.suggestion_count], "all");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:319:                game->chat.suggestion_count++;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:325:            for (int i = 0; i < 2 && game->chat.suggestion_count < CHAT_MAX_SUGGESTIONS; i++)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:329:                    strcpy(game->chat.suggestions[game->chat.suggestion_count], kill_targets[i]);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:330:                    game->chat.suggestion_count++;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:341:            for (int i = 0; i < 5 && game->chat.suggestion_count < CHAT_MAX_SUGGESTIONS; i++)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:345:                    strcpy(game->chat.suggestions[game->chat.suggestion_count], vals[i]);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:346:                    game->chat.suggestion_count++;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:357:            for (int i = 0; i < 7 && game->chat.suggestion_count < CHAT_MAX_SUGGESTIONS; i++)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:361:                    strcpy(game->chat.suggestions[game->chat.suggestion_count], flag_names[i]);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:362:                    game->chat.suggestion_count++;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:369:            for (int i = 0; i < 2 && game->chat.suggestion_count < CHAT_MAX_SUGGESTIONS; i++)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:373:                    strcpy(game->chat.suggestions[game->chat.suggestion_count], tf[i]);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:374:                    game->chat.suggestion_count++;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:384:            for (int i = 0; i < 5 && game->chat.suggestion_count < CHAT_MAX_SUGGESTIONS; i++)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:388:                    strcpy(game->chat.suggestions[game->chat.suggestion_count], lv_vals[i]);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:389:                    game->chat.suggestion_count++;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:399:            for (int i = 0; i < 1 && game->chat.suggestion_count < CHAT_MAX_SUGGESTIONS; i++)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:401:                strcpy(game->chat.suggestions[game->chat.suggestion_count], spec_vals[i]);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:402:                game->chat.suggestion_count++;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:412:                strcpy(game->chat.suggestions[game->chat.suggestion_count], "all");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:413:                game->chat.suggestion_count++;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:422:            strcpy(game->chat.suggestions[0], "(lists all commands)");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:423:            game->chat.suggestion_count = 1;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:431:    if (game->chat.suggestion_count >= CHAT_MAX_SUGGESTIONS)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:436:        struct rr_game_squad *sq = (s == game->squad.squad_index)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:437:            ? &game->squad : &game->other_squads[s];
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:448:                if (game->chat.suggestion_count >= CHAT_MAX_SUGGESTIONS)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:451:                for (uint8_t j = 0; j < game->chat.suggestion_count; ++j)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:452:                    if (strcmp(game->chat.suggestions[j],
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:457:                    snprintf(game->chat.suggestions[game->chat.suggestion_count],
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:459:                    game->chat.suggestion_count++;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:467:        char *p = strstr(game->chat.messages[m].text, "online: ");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:487:                if (game->chat.suggestion_count >= CHAT_MAX_SUGGESTIONS)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:489:                snprintf(game->chat.suggestions[game->chat.suggestion_count],
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:491:                game->chat.suggestion_count++;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:499:    if (game->chat.suggestion_count == 0) return;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:500:    if (game->chat.selected_suggestion >= game->chat.suggestion_count) return;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:501:    uint8_t sel = game->chat.selected_suggestion;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:503:    char *sug = game->chat.suggestions[sel];
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:504:    if (game->chat.suggestion_has_id[sel])
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:508:        snprintf(insert_val, sizeof insert_val, "%u", game->chat.suggestion_ids[sel]);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:533:    char *text = game->chat.sending;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:549:    // FIX: game->chat.sending gioi han thuc su la 64 ky tu (xem
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:550:    // rr_ui_text_input_init(200, 18, game->chat.sending, 64, ...) va
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:551:    // proto_bug_write_string(&encoder, game->chat.sending, 64, "chat")
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:554:    // bo dem, de ghi de len cac field ke tiep trong struct game->chat
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:557:    strncpy(game->chat.sending, new_text, 63);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:558:    game->chat.sending[63] = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:559:    rr_dom_set_text("_0x4523", game->chat.sending);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:560:    uint32_t new_cursor = strlen(game->chat.sending);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:567:    if ((game->input_data->mouse_buttons_up_this_tick & 1) &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:568:        level_from_xp(game->cache.experience) >= min_level_to_chat)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:570:        game->chat.chat_active = 1;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:571:        game->menu_open = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:573:    if (game->chat.chat_active == 0)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:574:        game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:579:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:580:    if (!game->chat.chat_active || game->chat.suggestion_count == 0)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:583:    if (game->chat.selected_suggestion >= game->chat.suggestion_count)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:584:        game->chat.selected_suggestion = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:589:    float total_h = game->chat.suggestion_count * row_h;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:604:    float mx = game->input_data->mouse_x;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:605:    float my = game->input_data->mouse_y;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:607:    for (uint8_t i = 0; i < game->chat.suggestion_count; i++)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:619:            game->chat.selected_suggestion = i;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:621:        uint32_t bg = (i == game->chat.selected_suggestion) ? 0x404040ff : 0xb3232323;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:633:        rr_renderer_fill_text(renderer, game->chat.suggestions[i],
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:638:            game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:639:            if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:645:                game->chat.suggestion_count = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:655:    if (level_from_xp(game->cache.experience) < min_level_to_chat)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:656:        game->chat.chat_active = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:658:    if (!game->chat.chat_active)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:659:        game->chat.suggestion_count = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:667:            game->chat.chat_follow_bottom = 1;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:668:        if (game->input_data->scroll_delta != 0 &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:672:            game->chat.chat_follow_bottom = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:674:                game->input_data->scroll_delta * 1.2);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:676:                game->chat.chat_follow_bottom = 1;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:678:        if (game->chat.chat_follow_bottom)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:685:    if (game->chat.chat_active)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:689:        if (game->chat.sending[0] == '/')
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:693:            if (game->is_dev && game->chat.suggestion_count == 0)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:696:            if (rr_bitset_get_bit(game->input_data->keys_pressed_this_tick, 9))
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:698:                if (game->chat.suggestion_count > 0)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:701:                    game->chat.suggestion_count = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:704:            if (rr_bitset_get_bit(game->input_data->keys_pressed_this_tick, 27))
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:706:                game->chat.suggestion_count = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:711:            game->chat.suggestion_count = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:713:        if (rr_bitset_get_bit(game->input_data->keys_pressed_this_tick, 38))
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:715:            if (game->chat.suggestion_count > 0)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:717:                game->chat.selected_suggestion = (game->chat.selected_suggestion == 0) ?
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:718:                    game->chat.suggestion_count - 1 : game->chat.selected_suggestion - 1;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:720:            else if (game->chat.history_count > 0)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:722:                if (game->chat.history_cursor == game->chat.history_count)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:723:                    strcpy(game->chat.history_saved, game->chat.sending);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:724:                if (game->chat.history_cursor > 0)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:726:                    game->chat.history_cursor--;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:727:                    strcpy(game->chat.sending, game->chat.history[game->chat.history_cursor]);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:728:                    rr_dom_set_text("_0x4523", game->chat.sending);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:729:                    uint32_t nc = (uint32_t)strlen(game->chat.sending);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:734:        if (rr_bitset_get_bit(game->input_data->keys_pressed_this_tick, 40))
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:736:            if (game->chat.suggestion_count > 0)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:738:                game->chat.selected_suggestion = (game->chat.selected_suggestion + 1) %
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:739:                    game->chat.suggestion_count;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:741:            else if (game->chat.history_cursor < game->chat.history_count)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:743:                game->chat.history_cursor++;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:744:                if (game->chat.history_cursor == game->chat.history_count)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:745:                    strcpy(game->chat.sending, game->chat.history_saved);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:747:                    strcpy(game->chat.sending, game->chat.history[game->chat.history_cursor]);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:748:                rr_dom_set_text("_0x4523", game->chat.sending);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:749:                uint32_t nc = (uint32_t)strlen(game->chat.sending);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:760:    if (rr_bitset_get_bit(game->input_data->keys_pressed_this_tick, 13) &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:761:        level_from_xp(game->cache.experience) >= min_level_to_chat)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:763:        if (game->chat.chat_active)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:765:            if (game->chat.sending[0] != 0)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:767:                uint8_t hc = game->chat.history_count;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:770:                    strcpy(game->chat.history[hc], game->chat.sending);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:771:                    game->chat.history_count++;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:776:                        strcpy(game->chat.history[i], game->chat.history[i + 1]);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:777:                    strcpy(game->chat.history[14], game->chat.sending);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:779:                game->chat.history_cursor = game->chat.history_count;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:783:                proto_bug_write_uint8(&encoder, game->socket.quick_verification, "qv");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:785:                proto_bug_write_string(&encoder, game->chat.sending, 64, "chat");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:786:                rr_websocket_send(&game->socket, encoder.current - encoder.start);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:788:            memset(game->chat.sending, 0, sizeof game->chat.sending);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:790:            game->chat.suggestion_count = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:793:            game->menu_open = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:794:        game->chat.chat_active ^= 1;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:796:    if (game->menu_open != 0 &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:797:        game->menu_open != rr_game_menu_dev_squad_panel)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:798:        game->chat.chat_active = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:799:    if (game->chat.chat_active)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:807:    if (level_from_xp(game->cache.experience) < min_level_to_chat)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:809:    return !(game->chat.chat_active || game->chat.sending[0]);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:815:    uint8_t r = game->simulation_ready &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:816:                !game->cache.disable_chat &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:817:                !game->cache.hide_ui &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:818:                game->menu_open != rr_game_menu_inventory &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:819:                game->menu_open != rr_game_menu_gallery &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:820:                game->menu_open != rr_game_menu_crafting;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:822:        game->chat.chat_active = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:889:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:960:    struct rr_ui_element *input = rr_ui_text_input_init(200, 18, game->chat.sending, 64, "_0x4523");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Chat.c:1008:    game->chat.chat_follow_bottom = 1;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Deathscreen.c:35:    if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Deathscreen.c:37:        if (game->squad.squad_is_wave &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Deathscreen.c:38:            game->squad.wave_state == rr_wave_state_active)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Deathscreen.c:43:                member_count += game->squad.squad_members[i].in_use;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Deathscreen.c:48:                proto_bug_write_uint8(&encoder, game->socket.quick_verification, "qv");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Deathscreen.c:51:                rr_websocket_send(&game->socket, encoder.current - encoder.start);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Deathscreen.c:52:                game->last_wave_biome = game->selected_biome;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Deathscreen.c:53:                game->pending_wave_join = 30;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Deathscreen.c:60:            proto_bug_write_uint8(&encoder, game->socket.quick_verification, "qv");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Deathscreen.c:62:            rr_websocket_send(&game->socket, encoder.current - encoder.start);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Deathscreen.c:65:    game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Deathscreen.c:71:    uint8_t dead = game->flower_dead;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Deathscreen.c:78:    if (!game->cache.hide_ui && game->simulation_ready && dead)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Deathscreen.c:80:        if (game->squad.squad_is_wave &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Deathscreen.c:81:            game->squad.wave_state == rr_wave_state_active)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Deathscreen.c:98:    leave_game->on_event = continue_to_squad_event;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:34:    if (game->simulation_ready)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:38:            *id = game->player_info->slots[pos].id;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:39:            *rarity = game->player_info->slots[pos].rarity;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:43:            *id = game->player_info->secondary_slots[pos - RR_MAX_SLOT_COUNT].id;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:44:            *rarity = game->player_info->secondary_slots[pos - RR_MAX_SLOT_COUNT].rarity;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:49:        *id = game->cache.loadout[pos].id;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:50:        *rarity = game->cache.loadout[pos].rarity;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:56:    if (game->simulation_ready)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:60:                ? &game->player_info->slots[pos]
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:61:                : &game->player_info->secondary_slots[pos - RR_MAX_SLOT_COUNT];
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:64:    return game->cache.loadout[pos].id != 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:73:    if ((game->input_data->mouse_buttons_down_this_tick & 1) &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:74:        game->pressed == this && slot_has_petal(game, pos) &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:75:        !game->drag_state.active)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:77:        float click_off_x = game->input_data->mouse_x - this->abs_x;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:78:        float click_off_y = game->input_data->mouse_y - this->abs_y;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:83:    if ((game->input_data->mouse_buttons_up_this_tick & 1) &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:84:        game->drag_state.active)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:95:    if ((game->input_data->mouse_buttons_up_this_tick & 1) &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:96:        game->pressed == this && !game->drag_state.active &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:97:        !game->simulation_ready)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:99:        game->cache.loadout[pos].id = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:100:        game->cache.loadout[pos].rarity = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:106:            game->petal_tooltips[data->prev_id][data->prev_rarity], 0,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:109:            this, game->petal_tooltips[data->prev_id][data->prev_rarity], game);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:110:        game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:119:    if (game->simulation_ready)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:121:        struct rr_component_player_info *player_info = game->player_info;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:126:    return data->pos % RR_MAX_SLOT_COUNT < game->slots_unlocked;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:135:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:146:    if (game->drag_state.active)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:148:        if (!(game->drag_state.source_type == RR_DRAG_SOURCE_LOADOUT &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:149:              game->drag_state.source_slot == pos) &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:157:    uint8_t is_drag_source = (game->drag_state.active &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:158:                              game->drag_state.source_type == RR_DRAG_SOURCE_LOADOUT &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:159:                              game->drag_state.source_slot == pos);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:167:        if (game->drag_state.source_type == RR_DRAG_SOURCE_INVENTORY)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:168:            rar = game->drag_state.source_rarity;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:170:            loadout_get_petal(game, game->drag_state.source_slot, NULL, &rar);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:177:    if (game->simulation_ready)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:181:                ? &game->player_info->slots[pos]
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:182:                : &game->player_info->secondary_slots[pos - RR_MAX_SLOT_COUNT];
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:195:            12 * game->lerp_delta);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:197:        float cd = (game->flower_dead ? 0 : slot->client_cooldown) * (1.0f / 255);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:198:        data->lerp_cd = rr_lerp(data->lerp_cd, cd, 12 * game->lerp_delta);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:199:        float hp = (game->flower_dead ? 255 : slot->client_health) * (1.0f / 255);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:200:        data->lerp_hp = rr_lerp(data->lerp_hp, hp, 12 * game->lerp_delta);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:204:        id = game->cache.loadout[pos].id;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:205:        rarity = game->cache.loadout[pos].rarity;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:213:            data->secondary_animation, id == 0, 12 * game->lerp_delta);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:223:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:225:    struct rr_drag_state *d = &game->drag_state;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:268:        if (game->simulation_ready && data->pos < RR_MAX_SLOT_COUNT)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:287:    if (data->prev_id == rr_petal_id_totem && game->simulation_ready)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:291:                ? &game->player_info->slots[pos]
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:292:                : &game->player_info->secondary_slots[pos - RR_MAX_SLOT_COUNT];
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:378:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:382:    float my = game->input_data->mouse_y - this->abs_y;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:389:    if (game->reset_cooldown_timer > 0.0f)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:413:    if (game->clear_cooldown_timer > 0.0f)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:440:    game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:442:    if ((game->input_data->mouse_buttons_up_this_tick & 1) && game->pressed == this)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:444:        float my = game->input_data->mouse_y - this->abs_y;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:448:            if (game->reset_cooldown_timer <= 0.0f)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:450:                game->reset_cooldown_timer = 1.0f;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:451:                if (game->simulation_ready)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:458:            if (game->clear_cooldown_timer <= 0.0f)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:460:                game->clear_cooldown_timer = 1.0f;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:461:                if (game->simulation_ready && game->player_info)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:463:                    for (uint8_t i = 0; i < game->player_info->slot_count; ++i)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:465:                        if (game->player_info->slots[i].id != 0)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:467:                        if (game->player_info->secondary_slots[i].id != 0)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:475:                        game->cache.loadout[i].id = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:476:                        game->cache.loadout[i].rarity = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:499:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:518:    return game->simulation_ready && !game->cache.hide_ui;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:533:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:537:    float mx = game->input_data->mouse_x - this->abs_x;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:567:    if (game->simulation_ready && game->player_info)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:569:        for (uint32_t i = 0; i < game->player_info->slot_count; ++i)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:571:            if (game->player_info->slots[i].id == rr_petal_id_berry)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:572:                berry_bonus += (0.02f + 0.0084f * game->player_info->slots[i].rarity);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:575:    float total_speed = (0.10f + berry_bonus) * game->petal_rotation_speed;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:599:        float a = game->speed_widget_angle + i * (2.0f * M_PI / 5.0f);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:611:    if (game->speed_widget_number_timer > 0.0f)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:636:    game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:637:    if ((game->input_data->mouse_buttons_up_this_tick & 1) && game->pressed == this)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:639:        float mx = game->input_data->mouse_x - this->abs_x;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:642:            game->petal_rotation_speed = rr_fclamp(game->petal_rotation_speed - 0.1f, 0.0f, 3.0f);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:643:            game->speed_widget_number_timer = 1.5f;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:644:            rr_game_send_petal_speed(game, game->petal_rotation_speed);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:648:            game->petal_rotation_speed = rr_fclamp(game->petal_rotation_speed + 0.1f, 0.0f, 3.0f);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:649:            game->speed_widget_number_timer = 1.5f;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:650:            rr_game_send_petal_speed(game, game->petal_rotation_speed);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Loadout.c:658:    return game->simulation_ready && !game->cache.hide_ui;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:50:    struct rr_drag_state *d = &game->drag_state;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:69:    struct rr_drag_state *d = &game->drag_state;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:87:    struct rr_drag_state *d = &game->drag_state;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:101:    struct rr_drag_state *d = &game->drag_state;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:104:    float mx = game->input_data->mouse_x;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:105:    float my = game->input_data->mouse_y;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:106:    float half_w = slot_width * game->renderer->scale / 2;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:107:    float half_h = slot_height * game->renderer->scale / 2;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:118:        float mx = game->input_data->mouse_x;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:119:        float my = game->input_data->mouse_y;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:120:        float half_w = e->width * game->renderer->scale / 2;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:121:        float half_h = e->height * game->renderer->scale / 2;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:130:    struct rr_drag_state *d = &game->drag_state;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:135:        uint8_t old_id = game->cache.loadout[target_slot].id;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:136:        uint8_t old_rarity = game->cache.loadout[target_slot].rarity;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:140:        uint32_t used = game->loadout_counts[d->source_id][d->source_rarity];
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:143:        if (used >= game->inventory[d->source_id][d->source_rarity])
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:145:        game->cache.loadout[target_slot].id = d->source_id;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:146:        game->cache.loadout[target_slot].rarity = d->source_rarity;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:148:        if (game->simulation_ready && game->player_info)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:153:                game->player_info->slots[slot].id = d->source_id;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:154:                game->player_info->slots[slot].rarity = d->source_rarity;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:158:                game->player_info->secondary_slots[slot].id = d->source_id;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:159:                game->player_info->secondary_slots[slot].rarity = d->source_rarity;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:162:                --game->loadout_counts[old_id][old_rarity];
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:163:            ++game->loadout_counts[d->source_id][d->source_rarity];
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:178:        struct rr_id_rarity_pair tmp = game->cache.loadout[src];
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:179:        game->cache.loadout[src] = game->cache.loadout[dst];
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:180:        game->cache.loadout[dst] = tmp;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:182:        if (game->simulation_ready && game->player_info)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:189:                inv_a ? &game->player_info->secondary_slots[slot_a]
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:190:                      : &game->player_info->slots[slot_a];
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:192:                inv_b ? &game->player_info->secondary_slots[slot_b]
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:193:                      : &game->player_info->slots[slot_b];
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:207:    struct rr_drag_state *d = &game->drag_state;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:211:    uint8_t total = game->simulation_ready
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:212:                        ? (game->player_info ? game->player_info->slot_count
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:214:                        : game->slots_unlocked;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:219:        if (slot_mod < total && game->cache.loadout[i].id == 0)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:222:            if (game->loadout_counts[d->source_id][d->source_rarity] >=
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:223:                game->inventory[d->source_id][d->source_rarity])
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:225:            game->cache.loadout[i].id = d->source_id;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:226:            game->cache.loadout[i].rarity = d->source_rarity;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:227:            if (game->simulation_ready && game->player_info)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:231:                    game->player_info->slots[i].id = d->source_id;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:232:                    game->player_info->slots[i].rarity = d->source_rarity;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:236:                    game->player_info->secondary_slots[i % RR_MAX_SLOT_COUNT].id = d->source_id;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:237:                    game->player_info->secondary_slots[i % RR_MAX_SLOT_COUNT].rarity = d->source_rarity;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:239:                ++game->loadout_counts[d->source_id][d->source_rarity];
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:257:    struct rr_drag_state *d = &game->drag_state;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:260:    float mx = game->input_data->mouse_x;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:261:    float my = game->input_data->mouse_y;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:262:    d->wobble_time += game->lerp_delta;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:271:    if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:285:            if (game->simulation_ready && game->player_info)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:292:                    old_id = game->player_info->secondary_slots[slot_idx].id;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:293:                    old_rarity = game->player_info->secondary_slots[slot_idx].rarity;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:294:                    game->player_info->secondary_slots[slot_idx].id = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:295:                    game->player_info->secondary_slots[slot_idx].rarity = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:299:                    old_id = game->player_info->slots[slot_idx].id;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:300:                    old_rarity = game->player_info->slots[slot_idx].rarity;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:301:                    game->player_info->slots[slot_idx].id = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:302:                    game->player_info->slots[slot_idx].rarity = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:304:                game->cache.loadout[src].id = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:305:                game->cache.loadout[src].rarity = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:307:                    --game->loadout_counts[old_id][old_rarity];
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:310:            else if (!game->simulation_ready)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:312:                game->cache.loadout[src].id = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:313:                game->cache.loadout[src].rarity = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:328:            fminf(1.0f, game->lerp_delta * speed);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:330:    d->drag_time += game->lerp_delta;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:333:        struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:347:            if (game->simulation_ready &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:350:                id = game->player_info->slots[d->source_slot].id;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:351:                rarity = game->player_info->slots[d->source_slot].rarity;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:353:            else if (game->simulation_ready)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:355:                id = game->player_info->secondary_slots[
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:357:                rarity = game->player_info->secondary_slots[
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:362:                id = game->cache.loadout[d->source_slot].id;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:363:                rarity = game->cache.loadout[d->source_slot].rarity;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/LoadoutDrag.c:390:    return game->drag_state.active;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Minimap.c:45:        game->squad.squad_is_wave != (previous_wave != 255) ||                 \
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Minimap.c:46:        (game->squad.squad_is_wave &&                                          \
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Minimap.c:47:         game->squad.selected_wave != previous_wave) ||                        \
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Minimap.c:48:        game->squad.squad_is_ancient != (previous_ancient != 255) ||           \
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Minimap.c:49:        game->cache.hide_zone != previous_hide_zone)                           \
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Minimap.c:52:        previous_wave = game->squad.squad_is_wave                             \
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Minimap.c:53:                            ? game->squad.selected_wave                        \
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Minimap.c:55:        previous_ancient = game->squad.squad_is_ancient ? 1 : 255;            \
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Minimap.c:56:        previous_hide_zone = game->cache.hide_zone;                            \
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Minimap.c:68:                    if (!game->cache.hide_zone && difficulty % 2 == 0)         \
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Minimap.c:77:                    uint32_t fill_col = game->cache.hide_zone                  \
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Minimap.c:100:                    if (!game->cache.hide_zone && difficulty % 2 == 0)         \
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Minimap.c:109:                    uint32_t fill_col = game->cache.hide_zone                  \
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Minimap.c:130:            if (game->squad.squad_is_wave)                                     \
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Minimap.c:134:                float r = rr_wave_radius_for(game->squad.selected_wave) *      \
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Minimap.c:153:    if (!game->simulation_ready)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Minimap.c:162:    float win_w = this->container ? this->container->abs_width : (game->renderer->width / game->renderer->scale);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Minimap.c:163:    float win_h = this->container ? this->container->abs_height : (game->renderer->height / game->renderer->scale);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Minimap.c:175:        rr_simulation_get_arena(game->simulation, game->player_info->arena);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Minimap.c:188:    if (game->player_info && game->player_info->flower_id != RR_NULL_ENTITY)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Minimap.c:191:            rr_simulation_get_physical(game->simulation, game->player_info->flower_id);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Minimap.c:246:        float dt = game->lerp_delta > 0.0f ? game->lerp_delta : 0.016f;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Minimap.c:264:    if (!game->simulation_ready)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Minimap.c:266:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Minimap.c:269:        rr_simulation_get_arena(game->simulation, game->player_info->arena);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Minimap.c:274:    if (game->squad.squad_is_ancient)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Minimap.c:289:    else if (game->squad.squad_is_wave)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Minimap.c:347:        if (game->squad.squad_is_wave)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Minimap.c:377:        if (game->player_infos[i - 1] == RR_NULL_ENTITY)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Minimap.c:380:            rr_simulation_get_player_info(game->simulation,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Minimap.c:381:                                          game->player_infos[i - 1]);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Minimap.c:382:        if (player_info->arena != game->player_info->arena)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Minimap.c:387:            rr_simulation_get_physical(game->simulation,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Minimap.c:419:    if (game->squad.squad_is_wave)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Minimap.c:454:        biome_name = game->squad.squad_is_wave ? "Triassic Wave" : "Triassic";
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Minimap.c:456:        biome_name = game->squad.squad_is_wave ? "Hell Creek Wave" : "Hell Creek";
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Minimap.c:458:        biome_name = game->squad.squad_is_wave ? "Mesozoic Sea Wave" : "Mesozoic Sea";
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Minimap.c:460:        biome_name = game->squad.squad_is_wave ? "Primeval Forest Wave" : "Primeval Forest";
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/OasisIndicator.c:18:    if (!game->simulation_ready || game->cache.hide_ui)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/OasisIndicator.c:20:    struct rr_component_player_info *player_info = game->player_info;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/OasisIndicator.c:24:        rr_simulation_get_arena(game->simulation, player_info->arena);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/OasisIndicator.c:31:        rr_simulation_has_physical(game->simulation, player_info->flower_id))
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/OasisIndicator.c:34:            rr_simulation_get_physical(game->simulation, player_info->flower_id);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/OasisIndicator.c:49:    if (!game->primary_loadout || game->primary_loadout->elements.size < 7)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/OasisIndicator.c:53:    if (game->player_info && game->player_info->slot_count > 0)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/OasisIndicator.c:54:        slot_count = game->player_info->slot_count;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/OasisIndicator.c:55:    if (slot_count > game->primary_loadout->elements.size - 2)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/OasisIndicator.c:56:        slot_count = game->primary_loadout->elements.size - 2;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/OasisIndicator.c:61:    struct rr_ui_element *first_slot = game->primary_loadout->elements.start[1];
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/OasisIndicator.c:62:    struct rr_ui_element *last_slot = game->primary_loadout->elements.start[slot_count];
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/OasisIndicator.c:67:        this->abs_y = first_slot->abs_y - 64.0f * game->renderer->scale;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/OasisIndicator.c:86:        if (game->focused == this)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/OasisIndicator.c:87:            game->focused = NULL;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/OasisIndicator.c:96:    if (game->oasis_tooltip)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/OasisIndicator.c:98:        rr_ui_render_tooltip_above(this, game->oasis_tooltip, game);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/OasisIndicator.c:99:        game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/OasisIndicator.c:105:    struct rr_renderer *r = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/PetalsCollected.c:43:    rr_ui_set_tooltip_metadata(game->petal_tooltips[data->id][data->rarity],
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/PetalsCollected.c:44:                               game->player_info->collected_this_run[
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/PetalsCollected.c:48:        this, game->petal_tooltips[data->id][data->rarity], game);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/PetalsCollected.c:54:    if (!game->simulation_ready)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/PetalsCollected.c:57:    return game->player_info
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/PetalsCollected.c:65:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/PetalsCollected.c:78:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/PetalsCollected.c:79:    if (game->player_info->collected_this_run[data->id * rr_rarity_id_max +
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/PetalsCollected.c:93:    rr_sprintf(&out[1], game->player_info->collected_this_run[
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/PetalsCollected.c:120:        if (game->player_info->collected_this_run[i] != 0)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/PetalsCollected.c:121:            return !game->cache.hide_ui && game->simulation_ready &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/PetalsCollected.c:122:                   (game->flower_dead || game->cache.show_loot);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/SpongeDisplay.c:28:    if (!game->simulation_ready || game->cache.hide_ui ||
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/SpongeDisplay.c:29:        !game->player_info || game->player_info->flower_id == RR_NULL_ENTITY)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/SpongeDisplay.c:31:    for (uint32_t i = 0; i < game->player_info->slot_count; ++i)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/SpongeDisplay.c:32:        if (game->player_info->slots[i].id == rr_petal_id_sponge)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/SpongeDisplay.c:42:    for (uint32_t i = 0; i < game->player_info->slot_count; ++i)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/SpongeDisplay.c:44:        if (game->player_info->slots[i].id == rr_petal_id_sponge &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/SpongeDisplay.c:45:            game->player_info->slots[i].rarity >= best_rarity)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/SpongeDisplay.c:47:            best_rarity = game->player_info->slots[i].rarity;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/SpongeDisplay.c:53:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/SpongeDisplay.c:55:    float target = (float)game->player_info->slots[best_idx].client_health *
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/SpongeDisplay.c:56:        game->player_info->slots[best_idx].client_health * 100.0f;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Squad.c:38:    return game->player_infos[data->pos] != RR_NULL_ENTITY;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Squad.c:44:    if (!game->simulation_ready)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Squad.c:47:    if (data->pos >= game->simulation->player_info_count)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Squad.c:49:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Squad.c:52:        rr_simulation_get_player_info(game->simulation,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Squad.c:53:                                      game->player_infos[data->pos]);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Squad.c:57:    if (player_info->arena != game->player_info->arena ||
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Squad.c:79:            game->simulation, player_info->flower_id);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Squad.c:81:            game->simulation, player_info->flower_id);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Squad.c:148:        if (data->pos == 0 && game->dev_cheats.invisible && game->is_dev)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Squad.c:151:                                   game->simulation);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Squad.c:153:        if (data->pos != 0 || game->flower_dead)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Squad.c:155:            if (game->player_info->spectate_target != player_info->flower_id)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Squad.c:158:                    rr_simulation_get_physical(game->simulation,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Squad.c:161:                    physical->lerp_x - game->player_info->lerp_camera_x,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Squad.c:162:                    physical->lerp_y - game->player_info->lerp_camera_y};
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Squad.c:195:        renderer, game->squad.squad_members[player_info->squad_pos].nickname,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/Squad.c:198:        renderer, game->squad.squad_members[player_info->squad_pos].nickname,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/WaveTimer.c:91:    return !game->cache.hide_ui && game->squad.squad_is_wave &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/WaveTimer.c:92:           game->simulation_ready &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/WaveTimer.c:93:           game->squad.wave_state != rr_wave_state_lobby;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/WaveTimer.c:160:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/WaveTimer.c:161:    struct rr_simulation *sim = game->simulation;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/WaveTimer.c:243:    sprintf(wave_text, "Wave %u", game->squad.selected_wave);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/WaveTimer.c:249:    if (game->squad.special_wave_active)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/WaveTimer.c:275:    if (game->squad.wave_state == rr_wave_state_active &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/WaveTimer.c:276:        game->squad.wave_timer_ticks > 0)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/WaveTimer.c:278:        uint32_t secs = game->squad.wave_timer_ticks / 25;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/WaveTimer.c:294:    else if (game->squad.wave_state == rr_wave_state_countdown &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/WaveTimer.c:295:             game->squad.wave_countdown > 0)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/WaveTimer.c:298:        sprintf(timer_text, "Next in %us", game->squad.wave_countdown);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/WaveTimer.c:311:        game->squad.wave_mobs_to_spawn + game->squad.wave_mobs_spawned;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/WaveTimer.c:312:    uint32_t mobs_spawned = game->squad.wave_mobs_spawned;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/WaveTimer.c:322:    if (game->squad.wave_state == rr_wave_state_active)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/WaveTimer.c:324:        uint32_t remaining = game->squad.wave_timer_ticks;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/WaveTimer.c:492:    float mx = game->input_data->mouse_x;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/WaveTimer.c:493:    float my = game->input_data->mouse_y;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/InGame/WaveTimer.c:501:            struct rr_ui_element *tooltip = game->mob_tooltips[icon->id][icon->rarity];
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/ScrollContainer.c:51:    if (game->focused != this)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/ScrollContainer.c:65:    uint8_t shift = rr_bitset_get_bit(game->input_data->keys_pressed, 16);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/ScrollContainer.c:71:            game->block_fov_adjustment = 1;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/ScrollContainer.c:72:            data->x += game->input_data->scroll_delta * 1.2;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/ScrollContainer.c:76:            game->block_fov_adjustment = 1;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/ScrollContainer.c:77:            data->y += game->input_data->scroll_delta * 1.2;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/ScrollContainer.c:81:            game->block_fov_adjustment = 1;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/ScrollContainer.c:82:            data->x += game->input_data->scroll_delta * 1.2;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/ScrollContainer.c:94:    data->lerp_x = rr_lerp(data->lerp_x, data->x, 12 * game->lerp_delta);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/ScrollContainer.c:95:    data->lerp_y = rr_lerp(data->lerp_y, data->y, 12 * game->lerp_delta);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/ScrollContainer.c:97:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/ScrollContainer.c:140:        if (fabsf(sx - game->input_data->mouse_x) < 7.5 &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/ScrollContainer.c:141:            game->input_data->mouse_y > sy &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/ScrollContainer.c:142:            game->input_data->mouse_y < sy + height * renderer->scale)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/ScrollContainer.c:144:            if (game->input_data->mouse_buttons & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/ScrollContainer.c:146:            game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/ScrollContainer.c:149:            game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/ScrollContainer.c:152:            game->block_ui_input = 1;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/ScrollContainer.c:156:            game->chat.chat_follow_bottom = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/ScrollContainer.c:158:                (game->input_data->mouse_y - game->input_data->prev_mouse_y) /
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/ScrollContainer.c:185:        if (game->input_data->mouse_x > renderer->state.transform_matrix[2] &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/ScrollContainer.c:186:            game->input_data->mouse_x < sx &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/ScrollContainer.c:187:            fabsf(sy - game->input_data->mouse_y) < 7.5)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/ScrollContainer.c:189:            if (game->input_data->mouse_buttons & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/ScrollContainer.c:191:            game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/ScrollContainer.c:194:            game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/ScrollContainer.c:197:            game->block_ui_input = 1;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/ScrollContainer.c:202:                (game->input_data->mouse_x - game->input_data->prev_mouse_x) /
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/ScrollContainer.c:222:    float save_t = game->ui_clip_top, save_b = game->ui_clip_bottom;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/ScrollContainer.c:223:    float save_l = game->ui_clip_left, save_r = game->ui_clip_right;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/ScrollContainer.c:224:    uint8_t save_a = game->ui_clip_active;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/ScrollContainer.c:227:        game->ui_clip_left = this->abs_x - this->abs_width * s / 2;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/ScrollContainer.c:228:        game->ui_clip_right = this->abs_x + this->abs_width * s / 2;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/ScrollContainer.c:229:        game->ui_clip_top = this->abs_y - this->abs_height * s / 2;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/ScrollContainer.c:230:        game->ui_clip_bottom = this->abs_y + this->abs_height * s / 2;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/ScrollContainer.c:231:        game->ui_clip_active = 1;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/ScrollContainer.c:235:    game->ui_clip_top = save_t;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/ScrollContainer.c:236:    game->ui_clip_bottom = save_b;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/ScrollContainer.c:237:    game->ui_clip_left = save_l;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/ScrollContainer.c:238:    game->ui_clip_right = save_r;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/ScrollContainer.c:239:    game->ui_clip_active = save_a;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Slider.c:36:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Slider.c:57:        if (game->input_data->mouse_buttons_down_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Slider.c:59:        game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Slider.c:63:        float real_x = (game->input_data->mouse_x -
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Slider.c:69:    if (game->input_data->mouse_buttons_up_this_tick & 1 && data->dragging)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Slider.c:73:        game->block_ui_input = 1;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Text.c:30:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Text.c:56:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TextInput.c:47:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TextInput.c:67:    if (game->is_mobile)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TextInput.c:70:            (game->input_data->mouse_buttons_down_this_tick & 1))
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Account.c:37:    return game->menu_open == rr_game_menu_account;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Account.c:43:    // if (game->account_linked == 0 && !game->simulation_ready)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Account.c:45:    //     rr_ui_render_tooltip_right(this, game->link_reminder_tooltip, game);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Account.c:56:        game->renderer, -(this->x + this->abs_width / 2) * 2 * this->animation,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Account.c:63:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Account.c:64:    if (game->focused == this)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Account.c:110:    if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Account.c:112:        if (game->pressed != this)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Account.c:114:        if (game->menu_open == rr_game_menu_account)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Account.c:115:            game->menu_open = rr_game_menu_none;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Account.c:117:            game->menu_open = rr_game_menu_account;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Account.c:119:    rr_ui_render_tooltip_below(this, game->account_tooltip, game);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Account.c:120:    game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Account.c:136:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Account.c:214:    if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Account.c:216:    rr_ui_render_tooltip_right(this, game->link_account_tooltip, game);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Account.c:217:    game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Account.c:232:    return !game->account_linked;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Account.c:237:    if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Account.c:238:        rr_copy_string(game->rivet_account.uuid);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Account.c:239:    rr_ui_render_tooltip_right(this, game->click_to_copy_tooltip, game);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Account.c:240:    game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Account.c:247:    snprintf(data->text, 64, "%u", level_from_xp(game->cache.experience));
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Account.c:254:    uint32_t s = game->cache.account_play_seconds;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Account.c:269:    uint32_t t = game->cache.account_created_at;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Account.c:286:    struct rr_ui_element *uuid = rr_ui_text_init(game->rivet_account.uuid, 15, 0xffffffff);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Account.c:298:                            rr_ui_text_init(game->rivet_account.name, 15, 0xffffffff),
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/BiomeButton.c:39:    if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/BiomeButton.c:42:        game->selected_biome = data->pos;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/BiomeButton.c:50:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/BiomeButton.c:51:    if (game->focused == this)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/BiomeButton.c:53:    if (game->selected_biome == data->pos)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Changelog.c:33:    return game->menu_open == rr_game_menu_changelog;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Changelog.c:42:        game->renderer, -(this->x + this->abs_width / 2) * 2 * this->animation,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Changelog.c:49:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Changelog.c:50:    if (game->focused == this)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Changelog.c:79:    if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Changelog.c:81:        if (game->pressed != this)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Changelog.c:83:        if (game->menu_open == rr_game_menu_changelog)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Changelog.c:84:            game->menu_open = rr_game_menu_none;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Changelog.c:86:            game->menu_open = rr_game_menu_changelog;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Changelog.c:88:    rr_ui_render_tooltip_below(this, game->changelog_tooltip, game);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Changelog.c:89:    game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Changelog.c:95:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:76:    return game->socket_ready &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:77:           game->crafting_data.success_count == 0 &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:78:           game->crafting_data.count >= PETALS_PER_CRAFT &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:79:           game->crafting_data.crafting_id != 0 &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:81:                                    game->crafting_data.crafting_rarity) &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:82:           game->crafting_data.animation == 0 &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:83:           !game->crafting_data.autocraft;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:92:            sum += game->inventory[id][rarity];
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:97:            if (sum < game->slots_unlocked + 4)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:99:            if (game->inventory[id][rarity] -
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:100:                game->loadout_counts[id][rarity] < 5)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:102:                sum -= game->inventory[id][rarity];
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:105:            return game->socket_ready;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:117:        if (game->input_data->mouse_buttons_up_this_tick & 1 &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:118:            game->pressed == this)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:120:            game->crafting_data.animation = 10;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:121:            game->crafting_data.autocraft_animation = 1;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:122:            game->crafting_data.temp_fails = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:126:            proto_bug_write_uint8(&encoder, game->socket.quick_verification, "qv");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:129:            proto_bug_write_uint8(&encoder, game->crafting_data.crafting_id,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:131:            proto_bug_write_uint8(&encoder, game->crafting_data.crafting_rarity,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:133:            proto_bug_write_varuint(&encoder, game->crafting_data.count,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:135:            rr_websocket_send(&game->socket, encoder.current - encoder.start);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:139:        game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:158:    return game->crafting_data.success_count == 0 ||
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:159:           game->crafting_data.animation != 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:165:    if (game->crafting_data.crafting_id == 0)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:168:    if (game->crafting_data.animation == 0 && !game->crafting_data.autocraft)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:170:        if (game->input_data->mouse_buttons_up_this_tick & 1 &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:171:            game->pressed == this)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:173:            data->count = game->crafting_data.count = game->crafting_data.success_count = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:174:            game->crafting_data.crafting_id = game->crafting_data.crafting_rarity = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:176:        game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:181:            game->petal_tooltips[game->crafting_data.crafting_id]
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:182:                                [game->crafting_data.crafting_rarity],
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:186:            game->petal_tooltips[game->crafting_data.crafting_id]
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:187:                                [game->crafting_data.crafting_rarity],
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:195:    if (!game->crafting_data.autocraft)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:197:        if (game->input_data->mouse_buttons_up_this_tick & 1 &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:198:            game->pressed == this)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:200:            game->crafting_data.count = game->crafting_data.success_count = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:201:            game->crafting_data.crafting_id = game->crafting_data.crafting_rarity = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:203:        game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:205:    if (game->crafting_data.success_count > 0)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:208:            game->petal_tooltips[game->crafting_data.crafting_id]
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:209:                                [game->crafting_data.crafting_rarity + 1],
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:210:            game->crafting_data.success_count, 255);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:213:            game->petal_tooltips[game->crafting_data.crafting_id]
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:214:                                [game->crafting_data.crafting_rarity + 1],
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:223:    data->count = (game->crafting_data.count + data->pos) / PETALS_PER_CRAFT;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:228:        data->count == 0 || data->prev_id != game->crafting_data.crafting_id ||
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:229:            data->prev_rarity != game->crafting_data.crafting_rarity,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:230:        24 * game->lerp_delta);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:232:    rr_renderer_scale(game->renderer, game->renderer->scale * this->width / 60);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:233:    rr_renderer_draw_background(game->renderer, rr_rarity_id_max, 1);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:234:    if (game->crafting_data.crafting_id != 0)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:236:        data->prev_id = game->crafting_data.crafting_id;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:237:        data->prev_rarity = game->crafting_data.crafting_rarity;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:239:    rr_renderer_scale(game->renderer, (1 - data->secondary_animation));
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:240:    rr_renderer_rotate(game->renderer, data->secondary_animation * M_PI * 2);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:247:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:291:    if (game->crafting_data.animation != 0)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:294:        data->clump += 6 * game->lerp_delta;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:298:        data->v_angle = rr_lerp(data->v_angle, 0, 6 * game->lerp_delta);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:299:        data->clump = rr_angle_lerp(data->clump, 0, 6 * game->lerp_delta);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:301:    data->angle += data->v_angle * 3 * game->lerp_delta;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:308:        rr_renderer_context_state_init(game->renderer, &state);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:310:            game->renderer,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:311:            game->renderer->scale * vector.x,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:312:            game->renderer->scale * vector.y);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:314:        rr_renderer_context_state_free(game->renderer, &state);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:337:    return game->crafting_data.success_count &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:338:           game->crafting_data.animation == 0 &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:339:           game->crafting_data.crafting_id != 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:345:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:348:    rr_system_particle_render_tick(game, &game->crafting_particle_manager,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:349:                                   game->lerp_delta);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:352:                                game->crafting_data.crafting_rarity + 1, 1);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:353:    rr_renderer_draw_petal_with_name(renderer, game->crafting_data.crafting_id,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:354:                                     game->crafting_data.crafting_rarity + 1);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:356:    if (game->crafting_data.success_count <= 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:368:    rr_sprintf(&out[1], game->crafting_data.success_count);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:397:    if (game->crafting_data.crafting_id == 0)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:403:    this->fill = RR_RARITY_COLORS[game->crafting_data.crafting_rarity + 1];
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:406:        game->failed_crafts[game->crafting_data.crafting_id]
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:407:                           [game->crafting_data.crafting_rarity];
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:408:    if (game->crafting_data.success_count ||
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:409:        game->crafting_data.count < PETALS_PER_CRAFT)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:410:        attempts = game->crafting_data.last_attempts;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:426:    if (game->crafting_data.crafting_id == 0)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:432:    this->fill = RR_RARITY_COLORS[game->crafting_data.crafting_rarity + 1];
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:435:        game->failed_crafts[game->crafting_data.crafting_id]
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:436:                           [game->crafting_data.crafting_rarity];
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:437:    if (game->crafting_data.success_count ||
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:438:        game->crafting_data.count < PETALS_PER_CRAFT)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:439:        attempts = game->crafting_data.last_attempts;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:440:    double chance = 100 * RR_CRAFT_CHANCES[game->crafting_data.crafting_rarity] *
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:442:    if (game->crafting_data.crafting_id == rr_petal_id_basic)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:459:    if (game->crafting_data.crafting_id == 0)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:465:    this->fill = RR_RARITY_COLORS[game->crafting_data.crafting_rarity];
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:466:    switch (game->crafting_data.crafting_rarity)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:513:        rr_lerp(data->secondary_animation, count == 0, 12 * game->lerp_delta);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:521:    if (game->crafting_data.crafting_id == data->id &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:522:        game->crafting_data.crafting_rarity == data->rarity)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:523:        count += game->crafting_data.count;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:528:            game->crafting_data.animation == 0 && !game->crafting_data.autocraft)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:530:            if (game->input_data->mouse_buttons_up_this_tick & 1 &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:531:                game->pressed == this)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:533:                game->crafting_data.success_count = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:534:                if (game->crafting_data.crafting_id != data->id ||
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:535:                    game->crafting_data.crafting_rarity != data->rarity)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:537:                    game->crafting_data.crafting_id = data->id;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:538:                    game->crafting_data.crafting_rarity = data->rarity;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:539:                    game->crafting_data.count = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:543:                if (rr_bitset_get_bit(game->input_data->keys_pressed, 16))
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:544:                    game->crafting_data.count += data->count;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:545:                else if (game->crafting_data.count < PETALS_PER_CRAFT)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:546:                    game->crafting_data.count +=
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:547:                        PETALS_PER_CRAFT - game->crafting_data.count;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:549:                    game->crafting_data.count += PETALS_PER_CRAFT;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:551:                    game->crafting_data.count += data->count;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:555:            game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:557:        rr_ui_set_tooltip_metadata(game->petal_tooltips[data->id][data->rarity],
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:560:            this, game->petal_tooltips[data->id][data->rarity], game);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:569:    rr_renderer_translate(game->renderer, 0,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:571:                              this->animation * game->renderer->scale);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:580:    rr_renderer_scale(game->renderer, game->renderer->scale * this->width / 60);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:581:    rr_renderer_draw_background(game->renderer, rr_rarity_id_max, 1);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:584:    rr_renderer_scale(game->renderer, (1 - data->secondary_animation));
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:585:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:589:    if (game->crafting_data.crafting_id == data->id &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:590:        game->crafting_data.crafting_rarity == data->rarity)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:591:        count += game->crafting_data.count;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:611:    rr_renderer_scale(game->renderer, game->renderer->scale * this->width / 60);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:612:    rr_renderer_scale(game->renderer, (1 - data->secondary_animation));
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:613:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:650:    uint8_t r = game->menu_open == rr_game_menu_crafting;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:651:    if (!r && game->menu_open == rr_game_menu_crafting)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:652:        game->menu_open = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:659:    if (game->crafting_data.autocraft || can_autocraft(game))
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:661:        if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:663:        game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:670:        rr_ui_toggle_box_init(&game->crafting_data.autocraft);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:734:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:735:    if (game->focused == this)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:899:    if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:901:        if (game->pressed != this)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:903:        if (game->menu_open == rr_game_menu_crafting)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:904:            game->menu_open = rr_game_menu_none;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:906:            game->menu_open = rr_game_menu_crafting;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:908:    rr_ui_render_tooltip_right(this, game->craft_tooltip, game);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:909:    game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:915:    if (rr_bitset_get_bit(game->input_data->keys_pressed_this_tick, 'C') &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:916:        !game->text_input_focused)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:918:        if (game->menu_open == rr_game_menu_crafting)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:919:            game->menu_open = rr_game_menu_none;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:921:            game->menu_open = rr_game_menu_crafting;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:925:    if (game->menu_open == rr_game_menu_inventory ||
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:926:        game->menu_open == rr_game_menu_gallery ||
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:927:        game->menu_open == rr_game_menu_crafting ||
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Crafting.c:928:        game->focused == this)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:54:    if (game->menu_open == rr_game_menu_dev_squad_panel && game->socket_ready &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:55:        (!game->cache.hide_ui || !game->simulation_ready))
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:57:        if (game->is_dev)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:61:                if (game->other_squads[i].squad_members[j].in_use)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:64:    if (game->menu_open == rr_game_menu_dev_squad_panel)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:65:        game->menu_open = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:72:    if (game->socket_ready && (!game->cache.hide_ui || !game->simulation_ready))
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:74:        if (game->is_dev)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:78:                if (game->other_squads[i].squad_members[j].in_use)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:86:    return game->is_dev;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:95:        game->renderer, -(this->x + this->abs_width / 2) * 2 * this->animation,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:102:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:103:    if (game->focused == this)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:176:    if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:178:        if (game->pressed != this)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:180:        if (game->menu_open == rr_game_menu_dev_squad_panel)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:181:            game->menu_open = rr_game_menu_none;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:183:            game->menu_open = rr_game_menu_dev_squad_panel;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:185:    rr_ui_render_tooltip_below(this, game->squads_tooltip, game);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:186:    game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:204:    if (game->simulation_ready)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:206:        if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:209:            uint8_t id = game->dev_cheats.summon_mob_id * max_id;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:212:            uint8_t rarity = game->dev_cheats.summon_mob_rarity * rr_rarity_id_max;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:217:            proto_bug_write_uint8(&encoder, game->socket.quick_verification, "qv");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:224:            rr_websocket_send(&game->socket, encoder.current - encoder.start);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:226:        game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:237:    if (game->simulation_ready)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:239:        if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:243:            proto_bug_write_uint8(&encoder, game->socket.quick_verification, "qv");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:246:            rr_websocket_send(&game->socket, encoder.current - encoder.start);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:248:        game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:260:    if (!game->simulation_ready)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:271:    if (!game->simulation_ready)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:281:    uint8_t id = game->dev_cheats.summon_mob_id * max_id;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:284:    snprintf(game->dev_cheats.summon_mob_id_text,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:285:             sizeof(game->dev_cheats.summon_mob_id_text), "%u (%s)", id, name);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:291:    uint8_t rarity = game->dev_cheats.summon_mob_rarity * rr_rarity_id_max;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:294:    snprintf(game->dev_cheats.summon_mob_rarity_text,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:295:             sizeof(game->dev_cheats.summon_mob_rarity_text), "%u (%s)", rarity,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:315:                rr_ui_h_slider_init(155, 20, &game->dev_cheats.summon_mob_id, 1),
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:317:            rr_ui_text_init(game->dev_cheats.summon_mob_id_text, 16, 0xffffffff),
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:319:    game->dev_cheats.summon_mob_id = 1;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:332:                rr_ui_h_slider_init(100, 20, &game->dev_cheats.summon_mob_rarity, 1),
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:334:            rr_ui_text_init(game->dev_cheats.summon_mob_rarity_text, 16, 0xffffffff),
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:336:    game->dev_cheats.summon_mob_rarity = (float)rr_rarity_id_ultimate / rr_rarity_id_max;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:354:            rr_ui_toggle_box_init(&game->dev_cheats.invisible),
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:356:    game->dev_cheats.invisible = 1;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:365:            rr_ui_toggle_box_init(&game->dev_cheats.invulnerable),
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:367:    game->dev_cheats.invulnerable = 1;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:376:            rr_ui_toggle_box_init(&game->dev_cheats.no_aggro),
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:378:    game->dev_cheats.no_aggro = 1;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:387:            rr_ui_toggle_box_init(&game->dev_cheats.no_wall_collision),
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:389:    game->dev_cheats.no_wall_collision = 1;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:398:            rr_ui_toggle_box_init(&game->dev_cheats.no_collision),
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:400:    game->dev_cheats.no_collision = 1;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:409:            rr_ui_toggle_box_init(&game->dev_cheats.no_grid_influence),
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:411:    game->dev_cheats.no_grid_influence = 1;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:421:            rr_ui_h_slider_init(150, 20, &game->dev_cheats.speed_percent, 1),
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:423:    game->dev_cheats.speed_percent = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:433:            rr_ui_h_slider_init(150, 20, &game->dev_cheats.fov_percent, 1),
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:435:    game->dev_cheats.fov_percent = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:443:    if (game->socket_ready)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:445:        if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:447:            uint32_t wave = (uint32_t)(game->dev_cheats.wave_number * 199) + 1;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:450:            proto_bug_write_uint8(&encoder, game->socket.quick_verification, "qv");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:454:            rr_websocket_send(&game->socket, encoder.current - encoder.start);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:456:        game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:468:    if (!game->socket_ready)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:477:    uint32_t wave = (uint32_t)(game->dev_cheats.wave_number * 199) + 1;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:478:    snprintf(game->dev_cheats.wave_number_text,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:479:             sizeof(game->dev_cheats.wave_number_text), "Wave %u", wave);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:498:                rr_ui_h_slider_init(155, 20, &game->dev_cheats.wave_number, 1),
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:500:            rr_ui_text_init(game->dev_cheats.wave_number_text, 16, 0xffffffff),
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:502:    game->dev_cheats.wave_number = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:511:    if (game->socket_ready)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:513:        if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:515:            uint8_t spec_id = (uint8_t)(game->dev_cheats.wave_special_id * 7) + 1;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:518:            proto_bug_write_uint8(&encoder, game->socket.quick_verification, "qv");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:522:            rr_websocket_send(&game->socket, encoder.current - encoder.start);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:524:        game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:536:    if (!game->socket_ready)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:545:    uint8_t spec_id = (uint8_t)(game->dev_cheats.wave_special_id * 7) + 1;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:552:    snprintf(game->dev_cheats.wave_special_text,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:553:             sizeof(game->dev_cheats.wave_special_text), "ID %u (%s)", spec_id,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:573:                rr_ui_h_slider_init(155, 20, &game->dev_cheats.wave_special_id, 1),
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:575:            rr_ui_text_init(game->dev_cheats.wave_special_text, 16, 0xffffffff),
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:577:    game->dev_cheats.wave_special_id = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:626:    strcpy(text, game->dev_cheats.command_text);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:642:            proto_bug_write_uint8(&encoder, game->socket.quick_verification, "qv");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:648:            rr_websocket_send(&game->socket, encoder.current - encoder.start);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:661:            proto_bug_write_uint8(&encoder, game->socket.quick_verification, "qv");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:668:            rr_websocket_send(&game->socket, encoder.current - encoder.start);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:675:        proto_bug_write_uint8(&encoder, game->socket.quick_verification, "qv");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:678:        rr_websocket_send(&game->socket, encoder.current - encoder.start);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:689:        proto_bug_write_uint8(&encoder, game->socket.quick_verification, "qv");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:693:        rr_websocket_send(&game->socket, encoder.current - encoder.start);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:710:        proto_bug_write_uint8(&encoder, game->socket.quick_verification, "qv");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:714:        rr_websocket_send(&game->socket, encoder.current - encoder.start);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:725:                proto_bug_write_uint8(&encoder, game->socket.quick_verification, "qv");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:729:                rr_websocket_send(&game->socket, encoder.current - encoder.start);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:739:                proto_bug_write_uint8(&encoder, game->socket.quick_verification, "qv");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:743:                rr_websocket_send(&game->socket, encoder.current - encoder.start);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:753:    if (game->socket_ready)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:755:        if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:758:            uint8_t id = game->dev_cheats.give_petal_id * max_id;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:761:            uint8_t rarity = game->dev_cheats.give_petal_rarity * (rr_rarity_id_max - 1);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:766:            proto_bug_write_uint8(&encoder, game->socket.quick_verification, "qv");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:772:            rr_websocket_send(&game->socket, encoder.current - encoder.start);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:774:        game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:786:    if (!game->socket_ready)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:796:    uint8_t id = game->dev_cheats.give_petal_id * max_id;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:798:    snprintf(game->dev_cheats.give_petal_id_text,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:799:             sizeof(game->dev_cheats.give_petal_id_text), "%u (%s)", id,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:807:    uint8_t rarity = game->dev_cheats.give_petal_rarity * max_rarity;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:809:    snprintf(game->dev_cheats.give_petal_rarity_text,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:810:             sizeof(game->dev_cheats.give_petal_rarity_text), "%u (%s)", rarity,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:830:                rr_ui_h_slider_init(155, 20, &game->dev_cheats.give_petal_id, 1),
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:832:            rr_ui_text_init(game->dev_cheats.give_petal_id_text, 16, 0xffffffff),
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:834:    game->dev_cheats.give_petal_id = (float)1 / (rr_petal_id_max - 1);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:847:                rr_ui_h_slider_init(100, 20, &game->dev_cheats.give_petal_rarity, 1),
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:849:            rr_ui_text_init(game->dev_cheats.give_petal_rarity_text, 16, 0xffffffff),
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:851:    game->dev_cheats.give_petal_rarity = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:865:    char *text = game->dev_cheats.command_text;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:869:    if (rr_bitset_get_bit(game->input_data->keys_pressed_this_tick, 9))
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:873:            char *completion = cmd_state.suggestions[game->dev_cheats.selected_suggestion];
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:898:        game->dev_cheats.selected_suggestion = (game->dev_cheats.selected_suggestion + 1) %
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:903:    if (rr_bitset_get_bit(game->input_data->keys_pressed_this_tick, 13))
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:908:        game->dev_cheats.selected_suggestion = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:912:    if (rr_bitset_get_bit(game->input_data->keys_pressed_this_tick, 27))
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:918:    game->dev_cheats.selected_suggestion = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:1223:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:1242:    if (game->dev_cheats.selected_suggestion >= cmd_state.suggestion_count)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:1243:        game->dev_cheats.selected_suggestion = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:1252:        uint32_t bg = (i == game->dev_cheats.selected_suggestion) ? 0xff4444ff : 0xff333333;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:1273:        float mouse_x = game->input_data->mouse_x / renderer->scale;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:1274:        float mouse_y = game->input_data->mouse_y / renderer->scale;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:1279:            game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:1280:            if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:1297:                char *space = strchr(game->dev_cheats.command_text + 1, ' ');
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:1306:                    size_t plen = space - game->dev_cheats.command_text + 1;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:1307:                    strncpy(new_text, game->dev_cheats.command_text, plen);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:1312:                strcpy(game->dev_cheats.command_text, new_text);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:1327:    return game->joined_squad && game->squad.squad_index == squad->squad_index;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:1395:        data->data = &game->other_squads[i];
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/DevSquadPanel.c:1398:            rr_ui_squad_container_init(&game->other_squads[i]);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Discord.c:34:    return !game->simulation_ready;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Discord.c:40:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Discord.c:41:    if (game->focused == this)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Discord.c:114:    if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Discord.c:116:        if (game->pressed != this)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Discord.c:120:    rr_ui_render_tooltip_below(this, game->discord_tooltip, game);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Discord.c:121:    game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Fullscreen.c:30:    return game->is_mobile;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Fullscreen.c:36:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Fullscreen.c:37:    if (game->focused == this)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Fullscreen.c:70:    if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Fullscreen.c:72:        if (game->pressed != this)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Fullscreen.c:79:    rr_ui_render_tooltip_below(this, game->fullscreen_tooltip, game);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Fullscreen.c:80:    game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Gardn.c:92:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Gardn.c:93:    if (game->focused == this)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Gardn.c:111:    if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Gardn.c:113:        if (game->pressed != this)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Gardn.c:117:    rr_ui_render_tooltip_below(this, game->gardn_tooltip, game);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Gardn.c:118:    game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Github.c:42:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Github.c:43:    if (game->focused == this)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Github.c:89:    if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Github.c:91:        if (game->pressed != this)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Github.c:95:    rr_ui_render_tooltip_below(this, game->github_tooltip, game);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Github.c:96:    game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Inventory.c:117:    if (game->input_data->mouse_buttons_down_this_tick & 1 &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Inventory.c:118:        game->pressed == this && !game->drag_state.active)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Inventory.c:120:        float click_off_x = game->input_data->mouse_x - this->abs_x;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Inventory.c:121:        float click_off_y = game->input_data->mouse_y - this->abs_y;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Inventory.c:127:    if ((game->input_data->mouse_buttons_up_this_tick & 1) &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Inventory.c:128:        game->pressed == this && !game->drag_state.active)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Inventory.c:130:        if (!game->simulation_ready)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Inventory.c:133:                if (i % RR_MAX_SLOT_COUNT < game->slots_unlocked &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Inventory.c:134:                    game->cache.loadout[i].id == 0)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Inventory.c:136:                    game->cache.loadout[i].id = data->id;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Inventory.c:137:                    game->cache.loadout[i].rarity = data->rarity;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Inventory.c:145:        game->petal_tooltips[data->id][data->rarity],
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Inventory.c:148:        this, game->petal_tooltips[data->id][data->rarity], game);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Inventory.c:149:    game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Inventory.c:173:    uint8_t r = game->menu_open == rr_game_menu_inventory;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Inventory.c:174:    if (!r && game->menu_open == rr_game_menu_inventory)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Inventory.c:175:        game->menu_open = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Inventory.c:189:    rr_renderer_translate(game->renderer, 0,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Inventory.c:191:                              this->animation * game->renderer->scale);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Inventory.c:200:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Inventory.c:202:    if (game->drag_state.active &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Inventory.c:203:        game->drag_state.source_type == RR_DRAG_SOURCE_INVENTORY &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Inventory.c:204:        game->drag_state.source_id == data->id &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Inventory.c:205:        game->drag_state.source_rarity == data->rarity)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Inventory.c:226:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Inventory.c:296:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Inventory.c:429:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Inventory.c:430:    if (game->focused == this)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Inventory.c:528:    if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Inventory.c:530:        if (game->pressed != this)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Inventory.c:532:        if (game->menu_open == rr_game_menu_inventory)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Inventory.c:533:            game->menu_open = rr_game_menu_none;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Inventory.c:535:            game->menu_open = rr_game_menu_inventory;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Inventory.c:537:    rr_ui_render_tooltip_right(this, game->inventory_tooltip, game);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Inventory.c:538:    game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Inventory.c:544:    if (rr_bitset_get_bit(game->input_data->keys_pressed_this_tick, 'Z') &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Inventory.c:545:        !game->text_input_focused)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Inventory.c:547:        if (game->menu_open == rr_game_menu_inventory)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Inventory.c:548:            game->menu_open = rr_game_menu_none;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Inventory.c:550:            game->menu_open = rr_game_menu_inventory;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Inventory.c:554:    if (game->menu_open == rr_game_menu_inventory ||
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Inventory.c:555:        game->menu_open == rr_game_menu_gallery ||
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Inventory.c:556:        game->menu_open == rr_game_menu_crafting ||
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Inventory.c:557:        game->focused == this)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/LevelBar.c:34:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/LevelBar.c:36:    double xp = game->cache.experience;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/LevelBar.c:57:            data->lerp_xp = rr_lerp(data->lerp_xp, xp, 15 * game->lerp_delta);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/LevelBar.c:63:                        15 * game->lerp_delta);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/LevelBar.c:98:    if (game->focused == this)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/MobGallery.c:49:    rr_ui_set_tooltip_metadata(game->mob_tooltips[data->id][data->rarity],
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/MobGallery.c:50:                               game->cache.mob_kills[data->id][data->rarity],
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/MobGallery.c:52:    rr_ui_render_tooltip_above(this, game->mob_tooltips[data->id][data->rarity],
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/MobGallery.c:59:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/MobGallery.c:62:    uint32_t count = game->cache.mob_kills[data->id][data->rarity];
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/MobGallery.c:67:        rr_lerp(data->secondary_animation, count == 0, 12 * game->lerp_delta);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/MobGallery.c:76:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/MobGallery.c:110:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/MobGallery.c:112:    uint32_t count = game->cache.mob_kills[data->id][data->rarity];
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/MobGallery.c:149:    uint8_t r = game->menu_open == rr_game_menu_gallery;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/MobGallery.c:150:    if (!r && game->menu_open == rr_game_menu_gallery)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/MobGallery.c:151:        game->menu_open = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/MobGallery.c:160:    rr_renderer_translate(game->renderer, 0,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/MobGallery.c:162:                              this->animation * game->renderer->scale);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/MobGallery.c:195:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/MobGallery.c:196:    if (game->focused == this)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/MobGallery.c:351:    if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/MobGallery.c:353:        if (game->pressed != this)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/MobGallery.c:355:        if (game->menu_open == rr_game_menu_gallery)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/MobGallery.c:356:            game->menu_open = rr_game_menu_none;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/MobGallery.c:358:            game->menu_open = rr_game_menu_gallery;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/MobGallery.c:360:    rr_ui_render_tooltip_right(this, game->gallery_tooltip, game);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/MobGallery.c:361:    game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/MobGallery.c:367:    if (rr_bitset_get_bit(game->input_data->keys_pressed_this_tick, 'V') &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/MobGallery.c:368:        !game->text_input_focused)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/MobGallery.c:370:        if (game->menu_open == rr_game_menu_gallery)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/MobGallery.c:371:            game->menu_open = rr_game_menu_none;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/MobGallery.c:373:            game->menu_open = rr_game_menu_gallery;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/MobGallery.c:377:    if (game->menu_open == rr_game_menu_inventory ||
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/MobGallery.c:378:        game->menu_open == rr_game_menu_gallery ||
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/MobGallery.c:379:        game->menu_open == rr_game_menu_crafting ||
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/MobGallery.c:380:        game->focused == this)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:37:    return game->menu_open == rr_game_menu_settings &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:38:           (!game->cache.hide_ui || !game->simulation_ready);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:47:        game->renderer, -(this->x + this->abs_width / 2) * 2 * this->animation,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:54:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:55:    if (game->focused == this)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:132:    if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:135:    game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:148:    if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:150:        if (game->pressed != this)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:152:        if (game->menu_open == rr_game_menu_settings)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:153:            game->menu_open = rr_game_menu_none;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:155:            game->menu_open = rr_game_menu_settings;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:157:    rr_ui_render_tooltip_below(this, game->settings_tooltip, game);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:158:    game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:182:    if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:187:    game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:194:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:308:    uint8_t lvl = game->cache.graphic_detail_level;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:319:    float val = game->graphic_detail_slider;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:323:    game->graphic_detail_slider = (float)(lvl - 1) / 3.0f;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:324:    game->cache.graphic_detail_level = (uint8_t)lvl;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:325:    game->cache.hide_custom_walls = (lvl <= 1);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:326:    game->cache.hide_background = (lvl <= 1);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:327:    game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:332:    float val = game->graphic_detail_slider;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:336:    game->cache.graphic_detail_level = (uint8_t)lvl;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:337:    game->cache.hide_custom_walls = (lvl <= 1);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:338:    game->cache.hide_background = (lvl <= 1);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:343:    struct rr_ui_element *slider = rr_ui_h_slider_init(120, 20, &game->graphic_detail_slider, 1);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:363:    if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:367:    game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:372:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:419:        make_setting_toggle(&game->cache.use_mouse, "Mouse movement", NULL),
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:420:        make_setting_toggle(&game->cache.hold_attack, "Hold attack", "[K]"),
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:421:        make_setting_toggle(&game->cache.hold_defense, "Hold defense", "[L]"),
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:422:        make_setting_toggle(&game->cache.disable_leave_hotkey, "Disable [Esc] hotkey", NULL),
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:423:        make_setting_toggle(&game->cache.no_loot, "No loot", NULL),
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:424:        make_setting_toggle(&game->cache.hate_anti_afk, "I hate anti AFK", NULL),
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:425:        make_setting_toggle(&game->cache.disable_chat, "Disable chat", NULL),
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:429:    tab_game->should_show = tab_game_should_show;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:434:        make_setting_toggle(&game->cache.low_performance_mode, "Low performance mode", "[P]"),
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:435:        make_setting_toggle(&game->cache.hide_ui, "Hide UI", "[I]"),
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:436:        make_setting_toggle(&game->cache.hide_zone, "Hide zone", "[J]"),
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:437:        make_setting_toggle(&game->cache.screen_shake, "Screen shake", NULL),
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:438:        make_setting_toggle(&game->cache.hide_other_petals, "Hide other petals", NULL),
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:439:        make_setting_toggle(&game->cache.hide_particles, "Hide particles", NULL),
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:440:        make_setting_toggle(&game->cache.hide_damage, "Hide damage numbers", NULL),
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:441:        make_setting_toggle(&game->cache.hide_decor, "Hide decor", NULL),
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:442:        make_setting_toggle(&game->cache.hide_background, "Hide background", NULL),
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:443:        make_setting_toggle(&game->cache.hide_mobs, "Hide mobs", NULL),
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:444:        make_setting_toggle(&game->cache.hide_pet, "Hide pet", NULL),
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:455:        make_setting_toggle(&game->cache.show_hitboxes, "Show hitboxes", "[H]"),
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:456:        make_setting_toggle(&game->cache.show_loot, "Show loot", "[O]"),
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:457:        make_setting_toggle(&game->cache.show_coordinates, "Show coordinates", NULL),
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Settings.c:458:        make_setting_toggle(&game->cache.displaying_debug_information, "Debug mode", "[;]"),
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:53:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:100:                          24 * game->lerp_delta);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:148:    rr_renderer_scale(game->renderer, (1 - this->animation));
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:155:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:210:    if (game->is_dev)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:212:    if (!game->joined_squad)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:214:    if (game->squad.squad_index != index)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:216:    if (game->squad.squad_pos == pos)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:218:    if (game->squad.squad_private)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:220:        if (game->squad.squad_pos != game->squad.squad_owner)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:223:    else if (game->kick_vote_pos != -1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:242:    if (game->is_dev)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:244:    if (!game->joined_squad)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:246:    if (game->squad.squad_index != index)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:248:    if (game->squad.squad_pos != pos)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:261:    if (game->is_dev)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:265:    if (!game->joined_squad)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:267:    if (game->squad.squad_index != index)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:269:    if (game->squad.squad_owner == game->squad.squad_pos)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:300:    if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:304:        proto_bug_write_uint8(&encoder, game->socket.quick_verification, "qv");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:308:        rr_websocket_send(&game->socket, encoder.current - encoder.start);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:310:    if (data->squad->squad_private || game->is_dev)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:311:        rr_ui_render_tooltip_above(this, game->kick_from_squad_tooltip, game);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:313:        rr_ui_render_tooltip_above(this, game->vote_for_kick_tooltip, game);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:314:    game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:321:    if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:325:        proto_bug_write_uint8(&encoder, game->socket.quick_verification, "qv");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:329:        rr_websocket_send(&game->socket, encoder.current - encoder.start);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:332:        rr_ui_render_tooltip_below(this, game->block_in_chat_tooltip, game);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:334:        rr_ui_render_tooltip_below(this, game->unblock_in_chat_tooltip, game);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:335:    game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:342:    if (game->input_data->mouse_buttons_up_this_tick & 1 &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:347:        proto_bug_write_uint8(&encoder, game->socket.quick_verification, "qv");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:353:        rr_websocket_send(&game->socket, encoder.current - encoder.start);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:357:        rr_ui_render_tooltip_above(this, game->transfer_ownership_tooltip,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:359:        game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:362:        rr_ui_render_tooltip_above(this, game->squad_owner_tooltip, game);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:424:    if (game->input_data->mouse_buttons_up_this_tick & 1) {
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:432:    rr_ui_render_tooltip_right(this, game->click_to_copy_tooltip, game);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:433:    game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:520:    if (game->is_dev || squad->squad_expose_code ||
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:521:        (game->joined_squad &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:522:         squad->squad_index == game->squad.squad_index)) {
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:523:        if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:525:        rr_ui_render_tooltip_right(this, game->click_to_copy_tooltip, game);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:526:        game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:535:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:566:    return game->joined_squad && &game->squad == squad &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:608:    if (!(game->input_data->mouse_buttons_up_this_tick & 1) ||
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:625:    proto_bug_write_uint8(&encoder, game->socket.quick_verification, "qv");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:628:    rr_websocket_send(&game->socket, encoder.current - encoder.start);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:647:    data->clickable = game->socket_ready && member_count >= 1;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:657:        !(game->input_data->mouse_buttons_up_this_tick & 1))
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:662:    proto_bug_write_uint8(&encoder, game->socket.quick_verification, "qv");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:664:    rr_websocket_send(&game->socket, encoder.current - encoder.start);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:721:        data->text = game->ancient_mode ? "Find Horizon Squad"
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:722:                   : game->wave_mode ? "Find Wave Squad" : "Find Squad";
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:724:        data->text = game->ancient_mode ? "Create Horizon Squad"
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:725:                   : game->wave_mode ? "Create Wave Squad" : "Create Squad";
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:726:    if (!game->socket_ready)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:737:    if (game->socket_pending || game->connect_code[0] == 0)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:747:    if (game->socket_ready)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:749:        if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:751:            if (!game->joined_squad)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:755:                proto_bug_write_uint8(&encoder, game->socket.quick_verification, "qv");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:758:                proto_bug_write_uint8(&encoder, game->selected_biome, "biome");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:759:                proto_bug_write_uint8(&encoder, game->wave_mode, "is_wave");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:760:                proto_bug_write_uint8(&encoder, game->ancient_mode, "is_ancient");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:761:                rr_websocket_send(&game->socket, encoder.current - encoder.start);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:763:            else if (game->squad.squad_is_wave)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:767:                proto_bug_write_uint8(&encoder, game->socket.quick_verification, "qv");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:769:                rr_websocket_send(&game->socket, encoder.current - encoder.start);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:776:                proto_bug_write_uint8(&encoder, game->socket.quick_verification, "qv");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:779:                rr_websocket_send(&game->socket, encoder.current - encoder.start);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:782:        game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:792:    if (game->socket_ready)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:794:        if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:795:            rr_copy_string(game->squad.squad_code);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:796:        game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:806:    if (!game->socket_error && (game->is_dev ||
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:807:        (game->squad.squad_private &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:808:         game->squad.squad_pos == game->squad.squad_owner)))
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:810:        if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:814:            proto_bug_write_uint8(&encoder, game->socket.quick_verification,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:818:            rr_websocket_send(&game->socket, encoder.current - encoder.start);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:820:        game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:827:    if (!game->socket_error && game->squad.squad_private &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:828:        (game->is_dev || game->squad.squad_pos == game->squad.squad_owner))
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:830:        if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:834:            proto_bug_write_uint8(&encoder, game->socket.quick_verification,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:838:            rr_websocket_send(&game->socket, encoder.current - encoder.start);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:840:        game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:847:    if (!game->socket_pending && game->connect_code[0] != 0)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:849:        if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:853:                game->socket_pending = 1;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:854:                if (game->socket_ready)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:855:                    rr_websocket_disconnect(&game->socket, game);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:858:                char *code = game->connect_code;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:866:            proto_bug_write_uint8(&encoder2, game->socket.quick_verification, "qv");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:869:            char *code = game->connect_code;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:873:            uint8_t is_wave = strncmp(code, "Wave_", 5) == 0 ? 1 : game->wave_mode;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:876:                 strncmp(code, "Horizon_", 8) == 0) ? 1 : game->ancient_mode;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:882:            rr_websocket_queue_send(&game->socket,
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:884:            game->connect_code[0] = 0;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:887:        game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:898:    if (game->socket_ready)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:900:        if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:904:            proto_bug_write_uint8(&encoder2, game->socket.quick_verification, "qv");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:908:            proto_bug_write_uint8(&encoder2, game->selected_biome, "biome");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:909:            proto_bug_write_uint8(&encoder2, game->wave_mode, "is_wave");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:910:            proto_bug_write_uint8(&encoder2, game->ancient_mode, "is_ancient");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:912:            rr_websocket_send(&game->socket, encoder2.current - encoder2.start);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:914:        game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:925:    if (game->socket_ready)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:927:        if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:931:            proto_bug_write_uint8(&encoder2, game->socket.quick_verification, "qv");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:935:            proto_bug_write_uint8(&encoder2, game->selected_biome, "biome");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:936:            proto_bug_write_uint8(&encoder2, game->wave_mode, "is_wave");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:937:            proto_bug_write_uint8(&encoder2, game->ancient_mode, "is_ancient");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:939:            rr_websocket_send(&game->socket, encoder2.current - encoder2.start);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:941:        game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:952:    if (game->socket_ready)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:954:        if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:956:            if (game->ancient_mode && data->biome != rr_biome_id_hell_creek)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:958:            game->selected_biome = data->biome;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:961:            proto_bug_write_uint8(&encoder2, game->socket.quick_verification, "qv");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:966:            proto_bug_write_uint8(&encoder2, game->wave_mode, "is_wave");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:967:            proto_bug_write_uint8(&encoder2, game->ancient_mode, "is_ancient");
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:969:            rr_websocket_send(&game->socket, encoder2.current - encoder2.start);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:971:        game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:981:    return !game->socket_error;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:988:    if (!game->socket_ready)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:1047:        rr_ui_toggle_box_init(&game->squad.squad_private);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:1055:        rr_ui_toggle_box_init(&game->squad.squad_expose_code);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:1081:        if (game->ancient_mode)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:1084:            data->text = game->wave_mode ? "Hell Creek Wave" : "Hell Creek";
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:1087:        if (game->ancient_mode)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:1094:            data->text = game->wave_mode ? "Primeval Forest Wave" : "Primeval Forest";
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:1099:        if (game->ancient_mode)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:1106:            data->text = game->wave_mode ? "Mesozoic Sea Wave" : "Mesozoic Sea";
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:1111:        if (game->ancient_mode)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:1118:            data->text = game->wave_mode ? "Triassic Wave" : "Triassic";
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:1131:    if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:1132:        game->wave_mode ^= 1;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:1134:    game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:1142:    data->text = game->wave_mode ? "Wave: ON" : "Wave";
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:1143:    rr_ui_set_background(this, game->wave_mode ? 0xff7a3fb2 : 0xff555555);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:1171:    if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:1173:        game->ancient_mode ^= 1;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:1174:        if (game->ancient_mode)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:1175:            game->selected_biome = rr_biome_id_hell_creek;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:1178:    game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:1186:    data->text = game->ancient_mode ? "Horizon: ON" : "Horizon";
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/TitleScreen/Squad.c:1187:    rr_ui_set_background(this, game->ancient_mode ? 0xffb34a1f : 0xff555555);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/ToggleBox.c:29:    if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/ToggleBox.c:31:    game->cursor = rr_game_cursor_pointer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/ToggleBox.c:36:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Tooltip/Mob.c:45:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Tooltip/Petal.c:38:        if (game->simulation_ready)                                            \
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Tooltip/Petal.c:41:                if (game->player_info->slots[i].id == id)                      \
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Tooltip/Petal.c:47:                if (game->cache.loadout[i].id == id)                           \
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Tooltip/Petal.c:62:        if (game->simulation_ready)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Tooltip/Petal.c:64:            for (uint8_t i = 0; i < game->slots_unlocked; ++i)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Tooltip/Petal.c:65:                if (game->player_info->slots[i].id == rr_petal_id_berry)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Tooltip/Petal.c:67:                                    (game->player_info->slots[i].rarity + 1);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Tooltip/Petal.c:68:            reload_speed += game->player_info->crown_reload_speed;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Tooltip/Petal.c:69:            reload_speed += game->player_info->crown_reload_speed;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Tooltip/Petal.c:73:            for (uint8_t i = 0; i < game->slots_unlocked; ++i)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Tooltip/Petal.c:74:                if (game->cache.loadout[i].id == rr_petal_id_berry)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Tooltip/Petal.c:75:                    reload_speed += 0.02727f * (game->cache.loadout[i].rarity + 1);
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Tooltip/Squad.c:55:    rr_renderer_scale(game->renderer, (1 - this->animation));
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Tooltip/Squad.c:62:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Tooltip/Squad.c:89:    if (game->joined_squad &&
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Tooltip/Squad.c:90:        (&game->squad.squad_members[game->squad.squad_pos] == member ||
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Tooltip/Squad.c:91:         &game->other_squads[game->squad.squad_index]
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/Tooltip/Squad.c:92:              .squad_members[game->squad.squad_pos] == member))
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/_TextInput.c:52:    if (game->input_data->mouse_buttons_down_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/_TextInput.c:65:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/_TextInput.c:66:    struct rr_input_data *input = game->input_data;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/_TextInput.c:68:    if (game->is_mobile)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/__TextInput.c:117:    if (game->input_data->mouse_buttons_up_this_tick & 1)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/__TextInput.c:124:    struct rr_input_data *input = game->input_data;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/__TextInput.c:126:    struct rr_renderer *renderer = game->renderer;
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/__TextInput.c:153:    if ((game->input_data->mouse_buttons_down_this_tick & 1) && data->focused)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/__TextInput.c:207:    if (game->is_mobile)
+/mnt/d/Roff.io/biggRoff.ioV2/Client/Ui/__TextInput.c:210:            (game->input_data->mouse_buttons_down_this_tick & 1))

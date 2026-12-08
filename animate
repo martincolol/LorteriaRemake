@@ -1,0 +1,1934 @@
+Client/Game.c:58:    memset(this->loadout_counts, 0, sizeof this->loadout_counts);
+Client/Game.c:71:    if (this->simulation_ready && this->player_info != NULL)
+Client/Game.c:73:        for (uint8_t i = 0; i < this->player_info->slot_count; ++i)
+Client/Game.c:75:            uint8_t id = this->player_info->slots[i].id;
+Client/Game.c:77:                ++this->loadout_counts[id][this->player_info->slots[i].rarity];
+Client/Game.c:79:            id = this->player_info->secondary_slots[i].id;
+Client/Game.c:81:                ++this->loadout_counts[id]
+Client/Game.c:82:                                       [this->player_info->secondary_slots[i]
+Client/Game.c:93:        uint8_t id = this->cache.loadout[i].id;
+Client/Game.c:96:        uint8_t rarity = this->cache.loadout[i].rarity;
+Client/Game.c:97:        if (this->loadout_counts[id][rarity] >= this->inventory[id][rarity] ||
+Client/Game.c:98:            (i % RR_MAX_SLOT_COUNT) >= this->slots_unlocked)
+Client/Game.c:99:            this->cache.loadout[i].id = this->cache.loadout[i].rarity = 0;
+Client/Game.c:101:            ++this->loadout_counts[id][rarity];
+Client/Game.c:107:    memset(this->inventory, 0, sizeof this->inventory);
+Client/Game.c:108:    memset(this->failed_crafts, 0, sizeof this->failed_crafts);
+Client/Game.c:109:    memset(this->cache.mob_kills, 0, sizeof this->cache.mob_kills);
+Client/Game.c:110:    this->cache.experience = proto_bug_read_float64(decoder, "xp");
+Client/Game.c:116:        this->inventory[id][rarity] = count;
+Client/Game.c:122:        this->failed_crafts[id][rarity] = count;
+Client/Game.c:128:        this->cache.mob_kills[id - 1][rarity] = count;
+Client/Game.c:130:    this->cache.account_play_seconds =
+Client/Game.c:132:    this->cache.account_created_at =
+Client/Game.c:163:    if (!(this->input_data->mouse_buttons & 1))
+Client/Game.c:177:    uint32_t cnt = this->loadout_counts[id][rarity] > this->inventory[id][rarity]
+Client/Game.c:179:        : this->inventory[id][rarity] - this->loadout_counts[id][rarity];
+Client/Game.c:180:    if (id == this->crafting_data.crafting_id)
+Client/Game.c:182:        if (rarity == this->crafting_data.crafting_rarity)
+Client/Game.c:183:            cnt -= this->crafting_data.count;
+Client/Game.c:184:        else if (rarity == this->crafting_data.crafting_rarity + 1)
+Client/Game.c:185:            cnt -= this->crafting_data.success_count;
+Client/Game.c:196:            count += this->inventory[id][rarity];
+Client/Game.c:197:            if (count >= this->slots_unlocked * 2)
+Client/Game.c:199:                this->significant_rarity = rarity;
+Client/Game.c:208:    if (this->crafting_data.animation > 0)
+Client/Game.c:210:        this->crafting_data.animation -= delta;
+Client/Game.c:211:        if (this->crafting_data.animation < 0)
+Client/Game.c:212:            this->crafting_data.animation = 0;
+Client/Game.c:213:        if (this->crafting_data.animation == 0 && this->crafting_data.temp_fails)
+Client/Game.c:215:            uint8_t id = this->crafting_data.crafting_id;
+Client/Game.c:216:            uint8_t rarity = this->crafting_data.crafting_rarity;
+Client/Game.c:218:            this->cache.experience += this->crafting_data.temp_xp;
+Client/Game.c:219:            this->failed_crafts[id][rarity] = this->crafting_data.temp_attempts;
+Client/Game.c:220:            this->inventory[id][rarity] -= this->crafting_data.temp_fails;
+Client/Game.c:221:            this->crafting_data.count -= this->crafting_data.temp_fails;
+Client/Game.c:222:            this->inventory[id][s_rarity] += this->crafting_data.temp_successes;
+Client/Game.c:223:            this->crafting_data.success_count =
+Client/Game.c:224:                this->crafting_data.temp_successes;
+Client/Game.c:225:            if (this->crafting_data.temp_successes)
+Client/Game.c:227:                rr_particle_manager_clear(&this->crafting_particle_manager);
+Client/Game.c:231:                        rr_particle_alloc(&this->crafting_particle_manager,
+Client/Game.c:255:    if (this->crafting_data.animation == 0)
+Client/Game.c:257:        this->crafting_data.autocraft_animation -= delta;
+Client/Game.c:258:        if (this->crafting_data.autocraft_animation < 0 ||
+Client/Game.c:259:            !this->crafting_data.autocraft)
+Client/Game.c:260:            this->crafting_data.autocraft_animation = 0;
+Client/Game.c:262:    if (!this->socket_ready || this->menu_open != rr_game_menu_crafting)
+Client/Game.c:263:        this->crafting_data.autocraft = 0;
+Client/Game.c:264:    if (!this->crafting_data.autocraft || this->crafting_data.animation > 0 ||
+Client/Game.c:265:        this->crafting_data.autocraft_animation > 0)
+Client/Game.c:271:            sum += this->inventory[id][rarity];
+Client/Game.c:274:            if (sum < this->slots_unlocked + 4)
+Client/Game.c:277:                this->inventory[id][rarity] - this->loadout_counts[id][rarity];
+Client/Game.c:280:                sum -= this->inventory[id][rarity];
+Client/Game.c:283:            this->crafting_data.crafting_id = id;
+Client/Game.c:284:            this->crafting_data.crafting_rarity = rarity;
+Client/Game.c:285:            this->crafting_data.count = sum - this->slots_unlocked + 1;
+Client/Game.c:286:            if (count < this->crafting_data.count)
+Client/Game.c:287:                this->crafting_data.count = count;
+Client/Game.c:288:            this->crafting_data.success_count = 0;
+Client/Game.c:289:            this->crafting_data.animation = 10;
+Client/Game.c:290:            this->crafting_data.autocraft_animation = 1;
+Client/Game.c:291:            this->crafting_data.temp_fails = 0;
+Client/Game.c:294:            proto_bug_write_uint8(&encoder, this->socket.quick_verification, "qv");
+Client/Game.c:297:            proto_bug_write_uint8(&encoder, this->crafting_data.crafting_id,
+Client/Game.c:299:            proto_bug_write_uint8(&encoder, this->crafting_data.crafting_rarity,
+Client/Game.c:301:            proto_bug_write_varuint(&encoder, this->crafting_data.count,
+Client/Game.c:303:            rr_websocket_send(&this->socket, encoder.current - encoder.start);
+Client/Game.c:307:    this->crafting_data.autocraft = 0;
+Client/Game.c:308:    this->crafting_data.count = this->crafting_data.success_count = 0;
+Client/Game.c:309:    this->crafting_data.crafting_id = this->crafting_data.crafting_rarity = 0;
+Client/Game.c:316:    strcpy(this->rivet_account.api_password, s);
+Client/Game.c:317:    this->logged_in = 1;
+Client/Game.c:326:    strcpy(this->rivet_account.token, token);
+Client/Game.c:327:    strcpy(this->rivet_account.name, name);
+Client/Game.c:328:    strcpy(this->rivet_account.avatar_url, avatar_url);
+Client/Game.c:329:    strcpy(this->rivet_account.account_number, account_number);
+Client/Game.c:330:    strcpy(this->rivet_account.uuid, uuid);
+Client/Game.c:331:    this->account_linked = linked;
+Client/Game.c:333:    // rr_api_get_password(this->rivet_account.token, this);
+Client/Game.c:414:    this->no_reposition = 1;
+Client/Game.c:467:    this->should_show = close_squad_button_should_show;
+Client/Game.c:468:    this->no_reposition = 1;
+Client/Game.c:476:    this->chat.at = CHAT_MAX_MESSAGES - 1;
+Client/Game.c:478:    this->window = rr_ui_container_init();
+Client/Game.c:479:    this->window->container = this->window;
+Client/Game.c:480:    this->window->h_justify = this->window->v_justify = 1;
+Client/Game.c:481:    this->window->resizeable = 0;
+Client/Game.c:482:    this->window->on_event = window_on_event;
+Client/Game.c:484:    strcpy(this->rivet_account.name, "Guest");
+Client/Game.c:485:    strcpy(this->rivet_account.token, "");
+Client/Game.c:486:    strcpy(this->rivet_account.code, "");
+Client/Game.c:487:    strcpy(this->rivet_account.uuid, "");
+Client/Game.c:492:        this->window,
+Client/Game.c:509:        this->window,
+Client/Game.c:521:        this->window,
+Client/Game.c:536:    rr_ui_container_add_element(this->window, rr_ui_link_toggle(
+Client/Game.c:553:        this->window,
+Client/Game.c:565:                                            rr_ui_text_input_init(350, 30, &this->cache.nickname[0], 16, "_0x4346"), 
+Client/Game.c:597:                                            rr_ui_squad_container_init(&this->squad),
+Client/Game.c:611:                                                        rr_ui_text_input_init(160, 18, &this->connect_code[0], 36, "_0x4347"), 
+Client/Game.c:666:    rr_ui_container_add_element(this->window, rr_ui_finished_game_screen_init());
+Client/Game.c:667:    rr_ui_container_add_element(this->window, rr_ui_loot_container_init());
+Client/Game.c:668:    rr_ui_container_add_element(this->window, rr_ui_wave_timer_init());
+Client/Game.c:671:        this->window,
+Client/Game.c:716:        this->window,
+Client/Game.c:738:    this->window->elements.start[this->window->elements.size - 1]
+Client/Game.c:741:    rr_ui_container_add_element(this->window, rr_ui_container_add_element(rr_ui_inventory_container_init(), close_menu_button_init(25))->container);
+Client/Game.c:742:    rr_ui_container_add_element(this->window, rr_ui_container_add_element(rr_ui_mob_container_init(), close_menu_button_init(25))->container);
+Client/Game.c:743:    rr_ui_container_add_element(this->window, rr_ui_container_add_element(rr_ui_crafting_container_init(this), close_menu_button_init(25))->container);
+Client/Game.c:744:    rr_ui_container_add_element(this->window, rr_ui_container_add_element(rr_ui_settings_container_init(this), close_menu_button_init(25))->container);
+Client/Game.c:745:    rr_ui_container_add_element(this->window, rr_ui_changelog_container_init());
+Client/Game.c:746:    rr_ui_container_add_element(this->window, rr_ui_container_add_element(rr_ui_account_container_init(this), close_menu_button_init(25))->container);
+Client/Game.c:747:    rr_ui_container_add_element(this->window, rr_ui_container_add_element(rr_ui_dev_panel_container_init(this), close_menu_button_init(25))->container);
+Client/Game.c:749:    this->link_account_tooltip = rr_ui_container_add_element(
+Client/Game.c:750:        this->window,
+Client/Game.c:754:    this->inventory_tooltip = rr_ui_container_add_element(
+Client/Game.c:755:        this->window,
+Client/Game.c:759:    this->gallery_tooltip = rr_ui_container_add_element(
+Client/Game.c:760:        this->window,
+Client/Game.c:764:    this->craft_tooltip = rr_ui_container_add_element(
+Client/Game.c:765:        this->window,
+Client/Game.c:769:    this->settings_tooltip = rr_ui_container_add_element(
+Client/Game.c:770:        this->window,
+Client/Game.c:774:    this->changelog_tooltip = rr_ui_container_add_element(
+Client/Game.c:775:        this->window,
+Client/Game.c:779:    this->abandon_game_tooltip = rr_ui_container_add_element(
+Client/Game.c:780:        this->window,
+Client/Game.c:784:    this->account_tooltip = rr_ui_container_add_element(
+Client/Game.c:785:        this->window,
+Client/Game.c:789:    this->squads_tooltip = rr_ui_container_add_element(
+Client/Game.c:790:        this->window,
+Client/Game.c:794:    this->discord_tooltip = rr_ui_container_add_element(
+Client/Game.c:795:        this->window,
+Client/Game.c:799:    this->github_tooltip = rr_ui_container_add_element(
+Client/Game.c:800:        this->window,
+Client/Game.c:804:    this->gardn_tooltip = rr_ui_container_add_element(
+Client/Game.c:805:        this->window,
+Client/Game.c:809:    this->fullscreen_tooltip = rr_ui_container_add_element(
+Client/Game.c:810:        this->window,
+Client/Game.c:814:    this->link_reminder_tooltip = rr_ui_container_add_element(
+Client/Game.c:815:        this->window,
+Client/Game.c:819:    this->leave_squad_tooltip = rr_ui_container_add_element(
+Client/Game.c:820:        this->window,
+Client/Game.c:824:    this->click_to_copy_tooltip = rr_ui_container_add_element(
+Client/Game.c:825:        this->window,
+Client/Game.c:829:    this->kick_from_squad_tooltip = rr_ui_container_add_element(
+Client/Game.c:830:        this->window,
+Client/Game.c:834:    this->vote_for_kick_tooltip = rr_ui_container_add_element(
+Client/Game.c:835:        this->window,
+Client/Game.c:839:    this->block_in_chat_tooltip = rr_ui_container_add_element(
+Client/Game.c:840:        this->window,
+Client/Game.c:844:    this->unblock_in_chat_tooltip = rr_ui_container_add_element(
+Client/Game.c:845:        this->window,
+Client/Game.c:849:    this->transfer_ownership_tooltip = rr_ui_container_add_element(
+Client/Game.c:850:        this->window,
+Client/Game.c:854:    this->squad_owner_tooltip = rr_ui_container_add_element(
+Client/Game.c:855:        this->window,
+Client/Game.c:859:    this->anti_afk = rr_ui_container_add_element(
+Client/Game.c:860:        this->window,
+Client/Game.c:865:        this->window,
+Client/Game.c:870:        this->window,
+Client/Game.c:878:        this->squad.squad_members[i].tooltip =
+Client/Game.c:879:            rr_ui_squad_player_tooltip_init(&this->squad.squad_members[i]);
+Client/Game.c:880:        rr_ui_container_add_element(this->window,
+Client/Game.c:881:                                    this->squad.squad_members[i].tooltip);
+Client/Game.c:887:                &this->other_squads[i].squad_members[j];
+Client/Game.c:889:            rr_ui_container_add_element(this->window, member->tooltip);
+Client/Game.c:896:            this->mob_tooltips[id][rarity] = rr_ui_mob_tooltip_init(id, rarity);
+Client/Game.c:897:            rr_ui_container_add_element(this->window,
+Client/Game.c:898:                                        this->mob_tooltips[id][rarity]);
+Client/Game.c:905:            this->petal_tooltips[id][rarity] =
+Client/Game.c:907:            rr_ui_container_add_element(this->window,
+Client/Game.c:908:                                        this->petal_tooltips[id][rarity]);
+Client/Game.c:915:    rr_dom_set_text("_0x4346", this->cache.nickname);
+Client/Game.c:916:    this->ticks_until_text_cache = 24;
+Client/Game.c:917:    this->is_mobile = rr_dom_test_mobile();
+Client/Game.c:918:    this->slots_unlocked =
+Client/Game.c:919:        RR_SLOT_COUNT_FROM_LEVEL(level_from_xp(this->cache.experience));
+Client/Game.c:931:        this->socket_error = 0;
+Client/Game.c:936:        this->socket_ready = 0;
+Client/Game.c:937:        this->socket_pending = 0;
+Client/Game.c:938:        this->socket_error = 1;
+Client/Game.c:939:        if (this->simulation_ready)
+Client/Game.c:941:            rr_simulation_init(this->simulation);
+Client/Game.c:942:            rr_particle_manager_clear(&this->default_particle_manager);
+Client/Game.c:943:            rr_particle_manager_clear(&this->foreground_particle_manager);
+Client/Game.c:945:        this->simulation_ready = 0;
+Client/Game.c:946:        this->socket.recieved_first_packet = 0;
+Client/Game.c:952:        if (!this->socket.recieved_first_packet)
+Client/Game.c:954:            this->socket.recieved_first_packet = 1;
+Client/Game.c:963:            this->socket.clientbound_encryption_key =
+Client/Game.c:965:            this->socket.serverbound_encryption_key =
+Client/Game.c:967:            this->socket.quick_verification = RR_SECRET8;
+Client/Game.c:975:            proto_bug_write_string(&verify_encoder, this->rivet_account.token,
+Client/Game.c:977:            proto_bug_write_string(&verify_encoder, this->rivet_account.uuid,
+Client/Game.c:979:            proto_bug_write_string(&verify_encoder, this->rivet_account.code,
+Client/Game.c:981:            proto_bug_write_varuint(&verify_encoder, this->dev_flag,
+Client/Game.c:983:            rr_websocket_send(&this->socket,
+Client/Game.c:987:        this->socket_ready =
+Client/Game.c:989:        this->socket_pending = 0;
+Client/Game.c:991:        this->socket.clientbound_encryption_key =
+Client/Game.c:992:            rr_get_hash(this->socket.clientbound_encryption_key);
+Client/Game.c:993:        rr_decrypt(data, size, this->socket.clientbound_encryption_key);
+Client/Game.c:999:            this->socket_error = 0;
+Client/Game.c:1000:            this->joined_squad = 1;
+Client/Game.c:1002:            this->kick_vote_pos = proto_bug_read_uint8(&encoder, "kick vote");
+Client/Game.c:1005:                this->squad.squad_members[i].in_use =
+Client/Game.c:1007:                if (this->squad.squad_members[i].in_use == 0)
+Client/Game.c:1009:                this->squad.squad_members[i].playing =
+Client/Game.c:1011:                this->squad.squad_members[i].disconnected =
+Client/Game.c:1013:                this->squad.squad_members[i].blocked =
+Client/Game.c:1015:                this->squad.squad_members[i].is_dev =
+Client/Game.c:1019:                if (this->squad.squad_members[i].kick_vote_count !=
+Client/Game.c:1022:                    this->squad.squad_members[i].kick_vote_count =
+Client/Game.c:1024:                    sprintf(this->squad.squad_members[i].kick_text, "%u/%u",
+Client/Game.c:1026:                    if (this->kick_vote_pos == i)
+Client/Game.c:1028:                            this->squad.squad_members[i].kick_text_el,
+Client/Game.c:1032:                            this->squad.squad_members[i].kick_text_el,
+Client/Game.c:1036:                if (this->squad.squad_members[i].level != level)
+Client/Game.c:1040:                    this->squad.squad_members[i].level = level;
+Client/Game.c:1041:                    sprintf(this->squad.squad_members[i].level_text,
+Client/Game.c:1043:                    rr_sprintf(this->squad.squad_members[i].health_text,
+Client/Game.c:1045:                    rr_sprintf(this->squad.squad_members[i].damage_text,
+Client/Game.c:1049:                                      this->squad.squad_members[i].nickname, 16,
+Client/Game.c:1052:                                      this->squad.squad_members[i].uuid, 37,
+Client/Game.c:1055:                                      this->squad.squad_members[i].discord, 20,
+Client/Game.c:1059:                    this->squad.squad_members[i].loadout[j].id =
+Client/Game.c:1061:                    this->squad.squad_members[i].loadout[j].rarity =
+Client/Game.c:1065:            this->squad.squad_index = proto_bug_read_uint8(&encoder, "sqidx");
+Client/Game.c:1066:            this->squad.squad_owner = proto_bug_read_uint8(&encoder, "sqown");
+Client/Game.c:1067:            this->squad.squad_pos = proto_bug_read_uint8(&encoder, "sqpos");
+Client/Game.c:1068:            this->squad.squad_private =
+Client/Game.c:1070:            this->squad.squad_expose_code =
+Client/Game.c:1072:            this->selected_biome = proto_bug_read_uint8(&encoder, "biome");
+Client/Game.c:1073:            this->squad.squad_biome = this->selected_biome;
+Client/Game.c:1074:            rr_game_read_squad_wave_state(this, &this->squad, &encoder);
+Client/Game.c:1075:            proto_bug_read_string(&encoder, this->squad.squad_code, 32,
+Client/Game.c:1077:            // this->is_dev =
+Client/Game.c:1078:            //     this->squad.squad_members[this->squad.squad_pos].is_dev;
+Client/Game.c:1079:            this->afk_ticks = proto_bug_read_varuint(&encoder, "afk_ticks");
+Client/Game.c:1080:            if (this->afk_ticks > RR_AFK_WARNING)
+Client/Game.c:1081:                proto_bug_read_string(&encoder, this->afk_challenge, 7,
+Client/Game.c:1083:            if (this->cache.hate_anti_afk)
+Client/Game.c:1089:                if (this->afk_ticks > RR_AFK_WARNING)
+Client/Game.c:1091:                    if (!this->afk_auto_sent)
+Client/Game.c:1096:                            &encoder2, this->socket.quick_verification, "qv");
+Client/Game.c:1099:                        proto_bug_write_string(&encoder2, this->afk_challenge,
+Client/Game.c:1101:                        rr_websocket_send(&this->socket,
+Client/Game.c:1103:                        this->afk_auto_sent = 1;
+Client/Game.c:1107:                    this->afk_auto_sent = 0;
+Client/Game.c:1111:                if (!this->simulation_ready)
+Client/Game.c:1113:                    rr_simulation_init(this->simulation);
+Client/Game.c:1114:                    rr_simulation_init(this->deletion_simulation);
+Client/Game.c:1115:                    rr_particle_manager_clear(&this->default_particle_manager);
+Client/Game.c:1117:                        &this->foreground_particle_manager);
+Client/Game.c:1119:                    this->simulation_ready = 1;
+Client/Game.c:1137:                // Dieu kien if (this->simulation_ready) o day dung luon
+Client/Game.c:1143:                if (this->simulation_ready &&
+Client/Game.c:1144:                    this->squad.squad_pos < RR_SQUAD_MEMBER_COUNT)
+Client/Game.c:1146:                    memcpy(this->cache.loadout,
+Client/Game.c:1147:                           this->squad.squad_members[this->squad.squad_pos]
+Client/Game.c:1149:                           sizeof this->cache.loadout);
+Client/Game.c:1151:                if (this->simulation_ready)
+Client/Game.c:1153:                    rr_simulation_init(this->simulation);
+Client/Game.c:1154:                    rr_particle_manager_clear(&this->default_particle_manager);
+Client/Game.c:1156:                        &this->foreground_particle_manager);
+Client/Game.c:1158:                this->simulation_ready = 0;
+Client/Game.c:1160:                proto_bug_write_uint8(&encoder, this->socket.quick_verification, "qv");
+Client/Game.c:1163:                proto_bug_write_string(&encoder, this->cache.nickname, 16,
+Client/Game.c:1165:                proto_bug_write_uint8(&encoder, this->slots_unlocked,
+Client/Game.c:1167:                for (uint32_t i = 0; i < this->slots_unlocked; ++i)
+Client/Game.c:1169:                    proto_bug_write_uint8(&encoder, this->cache.loadout[i].id,
+Client/Game.c:1172:                        &encoder, this->cache.loadout[i].rarity, "rarity");
+Client/Game.c:1175:                        this->cache.loadout[i + RR_MAX_SLOT_COUNT].id, "id");
+Client/Game.c:1178:                        this->cache.loadout[i + RR_MAX_SLOT_COUNT].rarity,
+Client/Game.c:1181:                rr_websocket_send(&this->socket,
+Client/Game.c:1188:            this->is_dev = proto_bug_read_uint8(&encoder, "is_dev");
+Client/Game.c:1189:            this->kick_vote_pos = proto_bug_read_uint8(&encoder, "kick vote");
+Client/Game.c:1192:                struct rr_game_squad *squad = &this->other_squads[s];
+Client/Game.c:1216:                        if (this->joined_squad &&
+Client/Game.c:1217:                            this->squad.squad_index == s &&
+Client/Game.c:1218:                            this->kick_vote_pos == i)
+Client/Game.c:1277:                        &this->foreground_particle_manager, type);
+Client/Game.c:1333:                    if (this->chat.count < CHAT_MAX_MESSAGES)
+Client/Game.c:1334:                        this->chat.count++;
+Client/Game.c:1335:                    this->chat.at = (this->chat.at + 1) % CHAT_MAX_MESSAGES;
+Client/Game.c:1336:                    struct rr_game_chat_message *message = &this->chat.messages[this->chat.at];
+Client/Game.c:1342:                    this->chat.chat_follow_bottom =
+Client/Game.c:1343:                        this->chat.chat_follow_bottom || this->chat.chat_active;
+Client/Game.c:1346:                        if (strcmp(this->chat_bubbles[i].sender_name,
+Client/Game.c:1348:                            bubble = &this->chat_bubbles[i];
+Client/Game.c:1350:                        bubble = &this->chat_bubbles[this->bubble_at++ % CHAT_MAX_BUBBLES];
+Client/Game.c:1378:            this->socket_error =
+Client/Game.c:1380:            if (this->simulation_ready)
+Client/Game.c:1382:                rr_simulation_init(this->simulation);
+Client/Game.c:1383:                rr_particle_manager_clear(&this->default_particle_manager);
+Client/Game.c:1384:                rr_particle_manager_clear(&this->foreground_particle_manager);
+Client/Game.c:1386:            this->simulation_ready = 0;
+Client/Game.c:1387:            this->joined_squad = 0;
+Client/Game.c:1390:            this->joined_squad = 0;
+Client/Game.c:1391:            this->wave_mode = 0;
+Client/Game.c:1392:            this->ancient_mode = 0;
+Client/Game.c:1393:            memset(&this->squad, 0, sizeof this->squad);
+Client/Game.c:1394:            if (this->simulation_ready)
+Client/Game.c:1396:                rr_simulation_init(this->simulation);
+Client/Game.c:1397:                rr_particle_manager_clear(&this->default_particle_manager);
+Client/Game.c:1398:                rr_particle_manager_clear(&this->foreground_particle_manager);
+Client/Game.c:1400:            this->simulation_ready = 0;
+Client/Game.c:1407:            this->crafting_data.crafting_id =
+Client/Game.c:1409:            this->crafting_data.crafting_rarity =
+Client/Game.c:1411:            this->crafting_data.temp_successes =
+Client/Game.c:1413:            this->crafting_data.temp_fails =
+Client/Game.c:1415:            this->crafting_data.temp_attempts =
+Client/Game.c:1417:            this->crafting_data.last_attempts =
+Client/Game.c:1419:            this->crafting_data.temp_xp =
+Client/Game.c:1421:            this->crafting_data.animation =
+Client/Game.c:1422:                powf(1.25, this->crafting_data.crafting_rarity);
+Client/Game.c:1423:            if (this->crafting_data.temp_successes == 0)
+Client/Game.c:1424:                this->crafting_data.animation *=
+Client/Game.c:1425:                    (5 - (this->crafting_data.count -
+Client/Game.c:1426:                          this->crafting_data.temp_fails)) / 5.0f;
+Client/Game.c:1435:            this->dev_cheats.invisible = flags >> 0 & 1;
+Client/Game.c:1436:            this->dev_cheats.invulnerable = flags >> 1 & 1;
+Client/Game.c:1437:            this->dev_cheats.no_aggro = flags >> 2 & 1;
+Client/Game.c:1438:            this->dev_cheats.no_wall_collision = flags >> 3 & 1;
+Client/Game.c:1439:            this->dev_cheats.no_collision = flags >> 4 & 1;
+Client/Game.c:1440:            this->dev_cheats.no_grid_influence = flags >> 5 & 1;
+Client/Game.c:1441:            this->dev_cheats.flags_last_tick = flags;
+Client/Game.c:1458:    rr_renderer_context_state_init(this->renderer, &state);
+Client/Game.c:1461:    rr_renderer_translate(this->renderer, physical->lerp_x, physical->lerp_y);
+Client/Game.c:1463:    rr_renderer_context_state_free(this->renderer, &state);
+Client/Game.c:1470:    rr_renderer_context_state_init(this->renderer, &state);
+Client/Game.c:1473:    rr_renderer_translate(this->renderer, physical->lerp_x,
+Client/Game.c:1476:    rr_renderer_context_state_free(this->renderer, &state);
+Client/Game.c:1484:    rr_renderer_context_state_init(this->renderer, &state1);
+Client/Game.c:1487:    rr_renderer_translate(this->renderer, physical->lerp_x, physical->lerp_y);
+Client/Game.c:1490:    if ((render_mob->player_spawned && !this->cache.hide_pet) ||
+Client/Game.c:1491:        (!render_mob->player_spawned && !this->cache.hide_mobs))
+Client/Game.c:1493:        rr_renderer_context_state_init(this->renderer, &state2);
+Client/Game.c:1495:        rr_renderer_context_state_free(this->renderer, &state2);
+Client/Game.c:1497:    if (this->cache.show_hitboxes)
+Client/Game.c:1501:        rr_renderer_begin_path(this->renderer);
+Client/Game.c:1502:        rr_renderer_set_stroke(this->renderer, RR_RARITY_COLORS[mob->rarity]);
+Client/Game.c:1503:        rr_renderer_set_line_width(this->renderer, 2);
+Client/Game.c:1504:        rr_renderer_set_global_alpha(this->renderer,
+Client/Game.c:1506:        rr_renderer_arc(this->renderer, 0, 0, physical->radius);
+Client/Game.c:1507:        rr_renderer_stroke(this->renderer);
+Client/Game.c:1509:    rr_renderer_context_state_free(this->renderer, &state1);
+Client/Game.c:1517:    rr_renderer_context_state_init(this->renderer, &state1);
+Client/Game.c:1520:    if ((this->cache.hide_other_petals) &&
+Client/Game.c:1521:        this->player_info != NULL &&
+Client/Game.c:1522:        this->player_info->flower_id != RR_NULL_ENTITY &&
+Client/Game.c:1525:            this->player_info->flower_id)
+Client/Game.c:1527:    rr_renderer_translate(this->renderer, physical->lerp_x, physical->lerp_y);
+Client/Game.c:1528:    rr_renderer_context_state_init(this->renderer, &state2);
+Client/Game.c:1530:    rr_renderer_context_state_free(this->renderer, &state2);
+Client/Game.c:1531:    if (this->cache.show_hitboxes)
+Client/Game.c:1535:        rr_renderer_begin_path(this->renderer);
+Client/Game.c:1536:        rr_renderer_set_stroke(this->renderer, RR_RARITY_COLORS[petal->rarity]);
+Client/Game.c:1537:        rr_renderer_set_line_width(this->renderer, 2);
+Client/Game.c:1538:        rr_renderer_set_global_alpha(this->renderer,
+Client/Game.c:1540:        rr_renderer_arc(this->renderer, 0, 0, physical->radius);
+Client/Game.c:1541:        rr_renderer_stroke(this->renderer);
+Client/Game.c:1543:    rr_renderer_context_state_free(this->renderer, &state1);
+Client/Game.c:1550:    rr_renderer_context_state_init(this->renderer, &state);
+Client/Game.c:1553:    rr_renderer_translate(this->renderer, physical->lerp_x, physical->lerp_y);
+Client/Game.c:1555:    rr_renderer_context_state_free(this->renderer, &state);
+Client/Game.c:1562:    rr_renderer_context_state_init(this->renderer, &state);
+Client/Game.c:1565:    rr_renderer_translate(this->renderer, physical->lerp_x, physical->lerp_y);
+Client/Game.c:1567:    rr_renderer_context_state_free(this->renderer, &state);
+Client/Game.c:1574:    rr_renderer_context_state_init(this->renderer, &state);
+Client/Game.c:1577:    rr_renderer_translate(this->renderer, physical->lerp_x, physical->lerp_y);
+Client/Game.c:1579:    rr_renderer_context_state_free(this->renderer, &state);
+Client/Game.c:1584:    struct rr_simulation *simulation = this->simulation;
+Client/Game.c:1586:    memset(&this->player_infos, 0, sizeof this->player_infos);
+Client/Game.c:1587:    this->player_infos[0] = this->player_info->parent_id;
+Client/Game.c:1589:        if (simulation->player_info_vector[i] != this->player_info->parent_id)
+Client/Game.c:1590:            this->player_infos[counter++] = simulation->player_info_vector[i];
+Client/Game.c:1597:    proto_bug_write_uint8(&encoder2, this->socket.quick_verification, "qv");
+Client/Game.c:1600:    if (!this->chat.chat_active)
+Client/Game.c:1602:        movement_flags |= (rr_bitset_get(this->input_data->keys_pressed, 'W') ||
+Client/Game.c:1603:                        rr_bitset_get(this->input_data->keys_pressed, 38))
+Client/Game.c:1605:        movement_flags |= (rr_bitset_get(this->input_data->keys_pressed, 'A') ||
+Client/Game.c:1606:                        rr_bitset_get(this->input_data->keys_pressed, 37))
+Client/Game.c:1608:        movement_flags |= (rr_bitset_get(this->input_data->keys_pressed, 'S') ||
+Client/Game.c:1609:                        rr_bitset_get(this->input_data->keys_pressed, 40))
+Client/Game.c:1611:        movement_flags |= (rr_bitset_get(this->input_data->keys_pressed, 'D') ||
+Client/Game.c:1612:                        rr_bitset_get(this->input_data->keys_pressed, 39))
+Client/Game.c:1615:    movement_flags |= this->input_data->mouse_buttons << 4;
+Client/Game.c:1616:    if (!this->chat.chat_active)
+Client/Game.c:1618:        movement_flags |= rr_bitset_get(this->input_data->keys_pressed, 32) << 4;
+Client/Game.c:1619:        movement_flags |= rr_bitset_get(this->input_data->keys_pressed, 16) << 5;
+Client/Game.c:1623:        movement_flags |= this->cache.hold_attack << 4;
+Client/Game.c:1624:        movement_flags |= this->cache.hold_defense << 5;
+Client/Game.c:1626:    movement_flags |= this->cache.use_mouse << 6;
+Client/Game.c:1629:    if (this->cache.use_mouse)
+Client/Game.c:1632:            &encoder2, this->input_data->mouse_x - this->renderer->width / 2,
+Client/Game.c:1635:            &encoder2, this->input_data->mouse_y - this->renderer->height / 2,
+Client/Game.c:1638:    rr_websocket_send(&this->socket, encoder2.current - encoder2.start);
+Client/Game.c:1642:    proto_bug_write_uint8(&encoder, this->socket.quick_verification, "qv");
+Client/Game.c:1644:    if (!this->chat.chat_active)
+Client/Game.c:1648:            rr_bitset_get_bit(this->input_data->keys_pressed_this_tick, 'X');
+Client/Game.c:1649:        for (uint8_t n = 1; n <= this->slots_unlocked; ++n)
+Client/Game.c:1656:            if (rr_bitset_get_bit(this->input_data->keys_pressed_this_tick,
+Client/Game.c:1666:            rr_websocket_send(&this->socket, encoder.current - encoder.start);
+Client/Game.c:1673:    if (!this->is_dev)
+Client/Game.c:1676:    cheat_flags |= this->dev_cheats.invisible << 0;
+Client/Game.c:1677:    cheat_flags |= this->dev_cheats.invulnerable << 1;
+Client/Game.c:1678:    cheat_flags |= this->dev_cheats.no_aggro << 2;
+Client/Game.c:1679:    cheat_flags |= this->dev_cheats.no_wall_collision << 3;
+Client/Game.c:1680:    cheat_flags |= this->dev_cheats.no_collision << 4;
+Client/Game.c:1681:    cheat_flags |= this->dev_cheats.no_grid_influence << 5;
+Client/Game.c:1682:    if (force || cheat_flags != this->dev_cheats.flags_last_tick)
+Client/Game.c:1684:        this->dev_cheats.flags_last_tick = cheat_flags;
+Client/Game.c:1687:        proto_bug_write_uint8(&encoder, this->socket.quick_verification, "qv");
+Client/Game.c:1691:        rr_websocket_send(&this->socket, encoder.current - encoder.start);
+Client/Game.c:1693:    if (force || this->dev_cheats.speed_percent !=
+Client/Game.c:1694:        this->dev_cheats.speed_percent_last_tick)
+Client/Game.c:1696:        this->dev_cheats.speed_percent_last_tick =
+Client/Game.c:1697:            this->dev_cheats.speed_percent;
+Client/Game.c:1700:        proto_bug_write_uint8(&encoder, this->socket.quick_verification, "qv");
+Client/Game.c:1703:        proto_bug_write_float32(&encoder, this->dev_cheats.speed_percent,
+Client/Game.c:1705:        rr_websocket_send(&this->socket, encoder.current - encoder.start);
+Client/Game.c:1707:    if (force || this->dev_cheats.fov_percent !=
+Client/Game.c:1708:        this->dev_cheats.fov_percent_last_tick)
+Client/Game.c:1710:        this->dev_cheats.fov_percent_last_tick =
+Client/Game.c:1711:            this->dev_cheats.fov_percent;
+Client/Game.c:1714:        proto_bug_write_uint8(&encoder, this->socket.quick_verification, "qv");
+Client/Game.c:1717:        proto_bug_write_float32(&encoder, this->dev_cheats.fov_percent,
+Client/Game.c:1719:        rr_websocket_send(&this->socket, encoder.current - encoder.start);
+Client/Game.c:1729:    proto_bug_write_uint8(&encoder, this->socket.quick_verification, "qv");
+Client/Game.c:1735:    rr_websocket_send(&this->socket, encoder.current - encoder.start);
+Client/Game.c:1743:    proto_bug_write_uint8(&encoder, this->socket.quick_verification, "qv");
+Client/Game.c:1748:    rr_websocket_send(&this->socket, encoder.current - encoder.start);
+Client/Game.c:1755:    proto_bug_write_uint8(&encoder, this->socket.quick_verification, "qv");
+Client/Game.c:1758:    rr_websocket_send(&this->socket, encoder.current - encoder.start);
+Client/Game.c:1764:    if (this->ticks_until_text_cache == 0)
+Client/Game.c:1767:        this->ticks_until_text_cache = 255;
+Client/Game.c:1769:    else if (this->ticks_until_text_cache < 25)
+Client/Game.c:1770:        --this->ticks_until_text_cache;
+Client/Game.c:1771:    this->lerp_delta = delta;
+Client/Game.c:1773:        if (this->chat_bubbles[i].elapsed < 16)
+Client/Game.c:1774:            this->chat_bubbles[i].elapsed += delta;
+Client/Game.c:1778:    if (this->pending_wave_join > 0)
+Client/Game.c:1780:        this->pending_wave_join--;
+Client/Game.c:1781:        if (this->pending_wave_join == 0)
+Client/Game.c:1785:            proto_bug_write_uint8(&encoder, this->socket.quick_verification,
+Client/Game.c:1790:            proto_bug_write_uint8(&encoder, this->last_wave_biome, "biome");
+Client/Game.c:1793:            rr_websocket_send(&this->socket, encoder.current - encoder.start);
+Client/Game.c:1794:            this->pending_wave_start = 20;
+Client/Game.c:1797:    if (this->pending_wave_start > 0)
+Client/Game.c:1799:        this->pending_wave_start--;
+Client/Game.c:1800:        if (this->pending_wave_start == 0 && this->joined_squad &&
+Client/Game.c:1801:            this->squad.squad_is_wave &&
+Client/Game.c:1802:            this->squad.wave_state == rr_wave_state_lobby &&
+Client/Game.c:1803:            this->squad.squad_pos == this->squad.squad_owner)
+Client/Game.c:1807:            proto_bug_write_uint8(&encoder, this->socket.quick_verification,
+Client/Game.c:1811:            rr_websocket_send(&this->socket, encoder.current - encoder.start);
+Client/Game.c:1816:    this->text_input_focused = rr_is_text_input_focused();
+Client/Game.c:1817:    this->slots_unlocked =
+Client/Game.c:1818:        RR_SLOT_COUNT_FROM_LEVEL(level_from_xp(this->cache.experience));
+Client/Game.c:1830:    rr_renderer_set_transform(this->renderer, 1, 0, 0, 0, 1, 0);
+Client/Game.c:1831:    rr_renderer_set_global_alpha(this->renderer, 1);
+Client/Game.c:1833:    rr_renderer_context_state_init(this->renderer, &grand_state);
+Client/Game.c:1835:    if (this->simulation_ready)
+Client/Game.c:1837:        rr_simulation_tick(this->simulation, this->lerp_delta);
+Client/Game.c:1838:        rr_deletion_simulation_tick(this->deletion_simulation,
+Client/Game.c:1839:                                    this->lerp_delta);
+Client/Game.c:1841:        this->renderer->state.filter.amount = 0;
+Client/Game.c:1844:        if (this->player_info != NULL)
+Client/Game.c:1848:            rr_renderer_context_state_init(this->renderer, &state1);
+Client/Game.c:1849:            struct rr_component_player_info *player_info = this->player_info;
+Client/Game.c:1850:            rr_renderer_translate(this->renderer, this->renderer->width / 2,
+Client/Game.c:1851:                                  this->renderer->height / 2);
+Client/Game.c:1852:            rr_renderer_scale(this->renderer, player_info->lerp_camera_fov *
+Client/Game.c:1853:                                                  this->renderer->scale);
+Client/Game.c:1854:            rr_renderer_translate(this->renderer, -player_info->lerp_camera_x,
+Client/Game.c:1857:            if (this->cache.screen_shake &&
+Client/Game.c:1860:                if (rr_simulation_get_health(this->simulation,
+Client/Game.c:1865:                    rr_renderer_translate(this->renderer, r * cosf(a),
+Client/Game.c:1870:                                      this->simulation);
+Client/Game.c:1873:    for (uint32_t i = 0; i < this->simulation->COMPONENT##_count; ++i)         \
+Client/Game.c:1874:        if (filter(this->simulation, this->simulation->COMPONENT##_vector[i])) \
+Client/Game.c:1876:                this->simulation->COMPONENT##_vector[i], this,                 \
+Client/Game.c:1877:                this->simulation);                                             \
+Client/Game.c:1878:    for (uint32_t i = 0; i < this->deletion_simulation->COMPONENT##_count;     \
+Client/Game.c:1880:        if (filter(this->deletion_simulation,                                  \
+Client/Game.c:1881:                   this->deletion_simulation->COMPONENT##_vector[i]))          \
+Client/Game.c:1883:                this->deletion_simulation->COMPONENT##_vector[i], this,        \
+Client/Game.c:1884:                this->deletion_simulation);
+Client/Game.c:1905:                this, &this->default_particle_manager, delta);
+Client/Game.c:1909:                this, &this->foreground_particle_manager, delta);
+Client/Game.c:1910:            rr_renderer_context_state_free(this->renderer, &state1);
+Client/Game.c:1921:        this->flower_dead = 1;
+Client/Game.c:1923:        rr_renderer_context_state_init(this->renderer, &state1);
+Client/Game.c:1924:        rr_renderer_translate(this->renderer, this->renderer->width / 2,
+Client/Game.c:1925:                              this->renderer->height / 2);
+Client/Game.c:1926:        rr_renderer_scale(this->renderer, 1 * this->renderer->scale);
+Client/Game.c:1927:        rr_renderer_translate(this->renderer, -0, -0);
+Client/Game.c:1928:        double scale = 1 * this->renderer->scale;
+Client/Game.c:1929:        double leftX = 0 - this->renderer->width / (2 * scale);
+Client/Game.c:1930:        double rightX = 0 + this->renderer->width / (2 * scale);
+Client/Game.c:1931:        double topY = 0 - this->renderer->height / (2 * scale);
+Client/Game.c:1932:        double bottomY = 0 + this->renderer->height / (2 * scale);
+Client/Game.c:1946:                rr_renderer_context_state_init(this->renderer, &state);
+Client/Game.c:1947:                rr_renderer_translate(this->renderer, newLeftX + GRID_SIZE / 2,
+Client/Game.c:1949:                rr_renderer_scale(this->renderer, (GRID_SIZE + 2) / 256);
+Client/Game.c:1950:                if (this->selected_biome == rr_biome_id_hell_creek)
+Client/Game.c:1951:                    rr_renderer_draw_tile_hell_creek(this->renderer,
+Client/Game.c:1953:                else if (this->selected_biome == rr_biome_id_ocean)
+Client/Game.c:1954:                    rr_renderer_draw_tile_ocean(this->renderer, tile_index);
+Client/Game.c:1955:                else if (this->selected_biome == rr_biome_id_desert)
+Client/Game.c:1956:                    rr_renderer_draw_tile_desert(this->renderer, tile_index);
+Client/Game.c:1958:                    rr_renderer_draw_tile_garden(this->renderer, tile_index);
+Client/Game.c:1959:                rr_renderer_context_state_free(this->renderer, &state);
+Client/Game.c:1963:        struct rr_simulation *sim = this->simulation;
+Client/Game.c:1982:            physical->lerp_y = (rr_frand() - 0.5) * this->renderer->height;
+Client/Game.c:1988:                    sum += this->inventory[i][r];
+Client/Game.c:1995:                    if ((seed -= this->inventory[i][r]) < 0)
+Client/Game.c:2013:        rr_system_particle_render_tick(this, &this->default_particle_manager,
+Client/Game.c:2016:        for (uint32_t i = 0; i < this->simulation->petal_count; ++i)
+Client/Game.c:2019:                sim, this->simulation->petal_vector[i]);
+Client/Game.c:2027:            rr_renderer_context_state_init(this->renderer, &state2);
+Client/Game.c:2028:            rr_renderer_translate(this->renderer, physical->lerp_x,
+Client/Game.c:2030:            rr_component_petal_render(this->simulation->petal_vector[i], this,
+Client/Game.c:2032:            rr_renderer_context_state_free(this->renderer, &state2);
+Client/Game.c:2036:                    this->simulation->petal_vector[i], sim);
+Client/Game.c:2038:                    this->simulation->petal_vector[i], sim);
+Client/Game.c:2041:        rr_system_particle_render_tick(this, &this->foreground_particle_manager,
+Client/Game.c:2043:        rr_renderer_context_state_free(this->renderer, &state1);
+Client/Game.c:2046:    this->prev_focused = this->focused;
+Client/Game.c:2047:    this->cursor = rr_game_cursor_default;
+Client/Game.c:2048:    if (!this->block_ui_input)
+Client/Game.c:2050:        this->window->poll_events(this->window, this);
+Client/Game.c:2051:        if (this->pressed != NULL && !rr_ui_mouse_over(this->pressed, this))
+Client/Game.c:2052:            this->pressed = NULL;
+Client/Game.c:2053:        if (this->focused != NULL)
+Client/Game.c:2054:            this->focused->on_event(this->focused, this);
+Client/Game.c:2056:            this->window->on_event(this->window, this);
+Client/Game.c:2057:        if (this->prev_focused != this->focused && this->prev_focused != NULL)
+Client/Game.c:2058:            this->prev_focused->on_event(this->prev_focused, this);
+Client/Game.c:2060:    this->block_ui_input = 0;
+Client/Game.c:2061:    this->block_fov_adjustment = 0;
+Client/Game.c:2063:    rr_ui_container_refactor(this->window, this);
+Client/Game.c:2064:    rr_ui_render_element(this->window, this);
+Client/Game.c:2065:    rr_dom_set_cursor(this->cursor);
+Client/Game.c:2069:    lws_service(this->socket.socket_context, -1);
+Client/Game.c:2071:    if (this->socket_ready)
+Client/Game.c:2073:        if (this->simulation_ready)
+Client/Game.c:2075:            if (!this->is_mobile)
+Client/Game.c:2081:        if (!this->simulation_ready &&
+Client/Game.c:2082:             rr_bitset_get_bit(this->input_data->keys_pressed_this_tick, 13))
+Client/Game.c:2087:            proto_bug_write_uint8(&encoder, this->socket.quick_verification, "qv");
+Client/Game.c:2090:            rr_websocket_send(&this->socket, encoder.current - encoder.start);
+Client/Game.c:2092:        if (!this->cache.disable_leave_hotkey &&
+Client/Game.c:2093:            rr_bitset_get_bit(this->input_data->keys_pressed_this_tick, 27))
+Client/Game.c:2095:            this->socket_error = 0;
+Client/Game.c:2098:            proto_bug_write_uint8(&encoder, this->socket.quick_verification, "qv");
+Client/Game.c:2104:            rr_websocket_send(&this->socket, encoder.current - encoder.start);
+Client/Game.c:2106:        if (this->cache.no_loot != this->sent_no_loot)
+Client/Game.c:2110:            proto_bug_write_uint8(&encoder, this->socket.quick_verification,
+Client/Game.c:2114:            proto_bug_write_uint8(&encoder, this->cache.no_loot, "no_loot");
+Client/Game.c:2115:            rr_websocket_send(&this->socket, encoder.current - encoder.start);
+Client/Game.c:2116:            this->sent_no_loot = this->cache.no_loot;
+Client/Game.c:2119:    else if (!this->socket_pending)
+Client/Game.c:2122:    if (prev_low_performance_mode != this->cache.low_performance_mode)
+Client/Game.c:2124:        this->cache.hide_other_petals = this->cache.low_performance_mode;
+Client/Game.c:2125:        this->cache.hide_custom_walls = this->cache.low_performance_mode;
+Client/Game.c:2126:        this->cache.hide_decor = this->cache.low_performance_mode;
+Client/Game.c:2127:        this->cache.hide_mobs = this->cache.low_performance_mode;
+Client/Game.c:2128:        this->cache.hide_pet = this->cache.low_performance_mode;
+Client/Game.c:2129:        this->cache.hide_damage = this->cache.low_performance_mode;
+Client/Game.c:2130:        this->cache.hide_particles = this->cache.low_performance_mode;
+Client/Game.c:2131:        prev_low_performance_mode = this->cache.low_performance_mode;
+Client/Game.c:2133:    if (!this->text_input_focused)
+Client/Game.c:2135:        if (rr_bitset_get_bit(this->input_data->keys_pressed_this_tick, 186))
+Client/Game.c:2136:            this->cache.displaying_debug_information ^= 1;
+Client/Game.c:2137:        if (rr_bitset_get_bit(this->input_data->keys_pressed_this_tick, 'M'))
+Client/Game.c:2138:            this->cache.use_mouse ^= 1;
+Client/Game.c:2139:        if (rr_bitset_get_bit(this->input_data->keys_pressed_this_tick, 'H'))
+Client/Game.c:2140:            this->cache.show_hitboxes ^= 1;
+Client/Game.c:2141:        if (rr_bitset_get_bit(this->input_data->keys_pressed_this_tick, 'I'))
+Client/Game.c:2142:            this->cache.hide_ui ^= 1;
+Client/Game.c:2143:        if (rr_bitset_get_bit(this->input_data->keys_pressed_this_tick, 'K'))
+Client/Game.c:2144:            this->cache.hold_attack ^= 1;
+Client/Game.c:2145:        if (rr_bitset_get_bit(this->input_data->keys_pressed_this_tick, 'L'))
+Client/Game.c:2146:            this->cache.hold_defense ^= 1;
+Client/Game.c:2147:        if (rr_bitset_get_bit(this->input_data->keys_pressed_this_tick, 'P'))
+Client/Game.c:2148:            this->cache.low_performance_mode ^= 1;
+Client/Game.c:2149:        if (rr_bitset_get_bit(this->input_data->keys_pressed_this_tick, 'O'))
+Client/Game.c:2150:            this->cache.show_loot ^= 1;
+Client/Game.c:2152:    if (this->cache.hide_ui && this->simulation_ready)
+Client/Game.c:2153:        this->menu_open = 0;
+Client/Game.c:2155:    if (this->player_info != NULL)
+Client/Game.c:2156:        for (uint32_t i = 0; i < this->player_info->slot_count; ++i)
+Client/Game.c:2157:            if (this->player_info->slots[i].id == rr_petal_id_crest)
+Client/Game.c:2162:    if (this->player_info != NULL &&
+Client/Game.c:2163:        (crest_equipped || !this->block_fov_adjustment))
+Client/Game.c:2164:        this->player_info->fov_adjustment =
+Client/Game.c:2165:            rr_fclamp(this->player_info->fov_adjustment -
+Client/Game.c:2166:            this->input_data->scroll_delta * 0.0004, 0, 1);
+Client/Game.c:2168:    if (this->cache.displaying_debug_information)
+Client/Game.c:2171:        rr_renderer_context_state_init(this->renderer, &state);
+Client/Game.c:2172:        rr_renderer_set_text_size(this->renderer, 12);
+Client/Game.c:2173:        rr_renderer_set_line_width(this->renderer, 12 * 0.12);
+Client/Game.c:2174:        rr_renderer_set_text_baseline(this->renderer, 2);
+Client/Game.c:2175:        rr_renderer_set_fill(this->renderer, 0xffffffff);
+Client/Game.c:2176:        rr_renderer_set_text_align(this->renderer, 2);
+Client/Game.c:2177:        rr_renderer_translate(this->renderer, this->renderer->width,
+Client/Game.c:2178:                              this->renderer->height);
+Client/Game.c:2179:        rr_renderer_scale(this->renderer, this->renderer->scale);
+Client/Game.c:2180:        rr_renderer_translate(this->renderer, -5, -5);
+Client/Game.c:2188:            long t_t = this->debug_info.tick_times[i];
+Client/Game.c:2189:            long f_t = this->debug_info.frame_times[i];
+Client/Game.c:2203:        rr_renderer_stroke_text(this->renderer, debug_mspt, 0, 0);
+Client/Game.c:2204:        rr_renderer_fill_text(this->renderer, debug_mspt, 0, 0);
+Client/Game.c:2207:        rr_renderer_context_state_free(this->renderer, &state);
+Client/Game.c:2210:    rr_renderer_context_state_free(this->renderer, &grand_state);
+Client/Game.c:2217:    if (this->socket_ready)
+Client/Game.c:2218:        rr_websocket_send_all(&this->socket);
+Client/Game.c:2224:    this->debug_info.tick_times[this->debug_info.frame_pos] = time_elapsed;
+Client/Game.c:2225:    this->debug_info.frame_times[this->debug_info.frame_pos] = frame_time;
+Client/Game.c:2226:    this->debug_info.frame_pos =
+Client/Game.c:2227:        (this->debug_info.frame_pos + 1) % RR_DEBUG_POLL_SIZE;
+Client/Game.c:2229:    memset(this->input_data->keys_pressed_this_tick, 0, RR_BITSET_ROUND(256));
+Client/Game.c:2230:    memset(this->input_data->keys_released_this_tick, 0, RR_BITSET_ROUND(256));
+Client/Game.c:2231:    memset(this->input_data->keycodes_pressed_this_tick, 0,
+Client/Game.c:2233:    this->input_data->mouse_buttons_up_this_tick = 0;
+Client/Game.c:2234:    this->input_data->mouse_buttons_down_this_tick = 0;
+Client/Game.c:2235:    this->input_data->mouse_state_this_tick = 0;
+Client/Game.c:2236:    this->input_data->keycodes_length = 0;
+Client/Game.c:2237:    this->input_data->clipboard = NULL;
+Client/Game.c:2238:    this->input_data->prev_mouse_x = this->input_data->mouse_x;
+Client/Game.c:2239:    this->input_data->prev_mouse_y = this->input_data->mouse_y;
+Client/Game.c:2244:    this->socket_ready = 0;
+Client/Game.c:2245:    this->simulation_ready = 0;
+Client/Game.c:2246:    this->socket_pending = 1;
+Client/Game.c:2251:    rr_websocket_init(&this->socket);
+Client/Game.c:2252:    this->socket.user_data = this;
+Client/Game.c:2255:    rr_websocket_connect_to(&this->socket, url);
+Client/Game.c:2256:    // rr_websocket_connect_to(&this->socket, "45.79.197.197", 1234, 0);
+Client/Main.c:97:        rr_bitset_set(this->input_data->keys_pressed, which);
+Client/Main.c:98:        rr_bitset_set(this->input_data->keys_pressed_this_tick, which);
+Client/Main.c:99:        if (this->input_data->keycodes_length < 16 && key != 0)
+Client/Main.c:100:            this->input_data->keycodes_pressed_this_tick
+Client/Main.c:101:                [this->input_data->keycodes_length++] = key;
+Client/Main.c:105:        rr_bitset_unset(this->input_data->keys_pressed, which);
+Client/Main.c:106:        rr_bitset_unset(this->input_data->keys_released_this_tick, which);
+Client/Main.c:114:    this->input_data->mouse_x = x;
+Client/Main.c:115:    this->input_data->mouse_y = y;
+Client/Main.c:116:    this->input_data->mouse_state = state;
+Client/Main.c:119:        this->input_data->mouse_buttons |= (1 << button);
+Client/Main.c:120:        this->input_data->mouse_buttons_down_this_tick |= (1 << button);
+Client/Main.c:124:        this->input_data->mouse_buttons &= ~(1 << button);
+Client/Main.c:125:        this->input_data->mouse_buttons_up_this_tick |= (1 << button);
+Client/Main.c:133:    struct rr_input_touch *touch = &this->input_data->touches[identifier % 16];
+Client/Main.c:143:    this->input_data->scroll_delta = delta;
+Client/Main.c:151:    if (this->input_data->clipboard != NULL)
+Client/Main.c:152:        free(this->input_data->clipboard);
+Client/Main.c:153:    this->input_data->clipboard = buf;
+Client/Main.c:167:    rr_bitset_set(this->input_data->keys_released_this_tick, i);
+Client/Main.c:175:        this->input_data->mouse_buttons_up_this_tick |=
+Client/Main.c:176:            this->input_data->mouse_buttons;
+Client/Main.c:177:        this->input_data->mouse_buttons = 0;
+Client/Main.c:179:            this->input_data->keys_pressed,
+Client/Main.c:180:            this->input_data->keys_pressed + RR_BITSET_ROUND(256),
+Client/Main.c:182:        memset(this->input_data->keys_pressed, 0, RR_BITSET_ROUND(256));
+Client/Main.c:363:        this, &this->input_data->mouse_x, &this->input_data->mouse_state);
+Client/Main.c:373:    float scale = (this->renderer->scale = b < a ? a : b) * device_pixel_ratio;
+Client/Main.c:374:    this->renderer->width = width;
+Client/Main.c:375:    this->renderer->height = height;
+Client/Main.c:376:    this->window->width = this->window->abs_width = width / this->renderer->scale;
+Client/Main.c:377:    this->window->height = this->window->abs_height = height / this->renderer->scale;
+Client/Main.c:379:    this->input_data->scroll_delta = 0;
+Client/Mobile.c:32:    struct rr_renderer *renderer = this->renderer;
+Client/Mobile.c:45:        this->input_data->touches[joystick_press].active)
+Client/Mobile.c:48:            &this->input_data->touches[joystick_press];
+Client/Mobile.c:64:            if (this->input_data->touches[i].active != 1)
+Client/Mobile.c:66:            struct rr_input_touch *touch = &this->input_data->touches[i];
+Client/Mobile.c:84:    struct rr_renderer *renderer = this->renderer;
+Client/Mobile.c:97:    if (attack_press != 255 && this->input_data->touches[attack_press].active)
+Client/Mobile.c:106:            if (this->input_data->touches[i].active != 1)
+Client/Mobile.c:108:            struct rr_input_touch *touch = &this->input_data->touches[i];
+Client/Mobile.c:124:    struct rr_renderer *renderer = this->renderer;
+Client/Mobile.c:137:    if (defend_press != 255 && this->input_data->touches[defend_press].active)
+Client/Mobile.c:146:            if (this->input_data->touches[i].active != 1)
+Client/Mobile.c:148:            struct rr_input_touch *touch = &this->input_data->touches[i];
+Client/Mobile.c:166:    proto_bug_write_uint8(&encoder, this->socket.quick_verification, "qv");
+Client/Mobile.c:172:        is_attack = this->cache.hold_attack;
+Client/Mobile.c:173:        is_defend = this->cache.hold_defense;
+Client/Mobile.c:179:    rr_websocket_send(&this->socket, encoder.current - encoder.start);
+Client/Oauth2.c:27:    proto_bug_read_string(decoder, this->rivet_account.uuid,
+Client/Oauth2.c:28:                          sizeof this->rivet_account.uuid, "uuid");
+Client/Oauth2.c:29:    proto_bug_read_string(decoder, this->rivet_account.token,
+Client/Oauth2.c:30:                          sizeof this->rivet_account.token, "token");
+Client/Oauth2.c:31:    proto_bug_read_string(decoder, this->rivet_account.name,
+Client/Oauth2.c:32:                          sizeof this->rivet_account.name, "name");
+Client/Oauth2.c:33:    this->rivet_account.code[0] = 0;
+Client/Oauth2.c:34:    if (this->rivet_account.name[0])
+Client/Oauth2.c:35:        this->account_linked = 1;
+Client/Oauth2.c:37:        strcpy(this->rivet_account.name, "Guest");
+Client/Oauth2.c:38:    rr_local_storage_store_string("rivet_account_uuid", this->rivet_account.uuid);
+Client/Oauth2.c:39:    rr_local_storage_store_string("DO_NOT_SHARE_account_token", this->rivet_account.token);
+Client/Oauth2.c:59:    strcpy(this->rivet_account.uuid, uuid);
+Client/Oauth2.c:60:    strcpy(this->rivet_account.token, token);
+Client/Oauth2.c:61:    strcpy(this->rivet_account.code, code);
+Client/Particle.c:30:    if (this->size >= RR_PARTICLE_MANAGER_SIZE)
+Client/Particle.c:32:    struct rr_simulation_animation *ret = &this->particles[this->size];
+Client/Particle.c:35:    ++this->size;
+Client/Particle.c:42:    if (&this->particles[this->size - 1] != particle)
+Client/Particle.c:43:        memcpy(particle, &this->particles[this->size - 1],
+Client/Particle.c:45:    --this->size;
+Client/Particle.c:50:    this->size = 0;
+Client/Particle.c:56:    rr_renderer_set_global_alpha(renderer, this->opacity);
+Client/Particle.c:57:    switch (this->type)
+Client/Particle.c:60:        rr_renderer_set_fill(renderer, this->color);
+Client/Particle.c:62:        rr_renderer_arc(renderer, this->x, this->y, this->size);
+Client/Particle.c:69:        rr_renderer_move_to(renderer, this->points[0].x, this->points[0].y);
+Client/Particle.c:70:        for (uint32_t i = 1; i < this->length; ++i)
+Client/Particle.c:71:            rr_renderer_line_to(renderer, this->points[i].x, this->points[i].y);
+Client/Particle.c:75:        rr_renderer_set_fill(renderer, this->color);
+Client/Particle.c:77:        float size = 0.25 * log10f(this->damage + 1) + 0.5;
+Client/Particle.c:84:        sprintf(a, "%d", this->damage);
+Client/Particle.c:85:        rr_renderer_stroke_text(renderer, a, this->x, this->y);
+Client/Particle.c:86:        rr_renderer_fill_text(renderer, a, this->x, this->y);
+Client/Particle.c:89:        rr_renderer_set_fill(renderer, this->color);
+Client/Particle.c:91:        rr_renderer_arc(renderer, this->x, this->y,
+Client/Particle.c:92:                        this->size * (1 - this->opacity));
+Client/Renderer/Common.c:93:    memcpy(state, &this->state, sizeof *state);
+Client/Renderer/Common.c:100:    memcpy(&this->state, state, sizeof *state);
+Client/Renderer/Common.c:107:    this->state.transform_matrix[0] = a;
+Client/Renderer/Common.c:108:    this->state.transform_matrix[1] = b;
+Client/Renderer/Common.c:109:    this->state.transform_matrix[2] = c;
+Client/Renderer/Common.c:110:    this->state.transform_matrix[3] = d;
+Client/Renderer/Common.c:111:    this->state.transform_matrix[4] = e;
+Client/Renderer/Common.c:112:    this->state.transform_matrix[5] = f;
+Client/Renderer/Common.c:118:    this->state.transform_matrix[2] += x * this->state.transform_matrix[0] +
+Client/Renderer/Common.c:119:                                       y * this->state.transform_matrix[3];
+Client/Renderer/Common.c:120:    this->state.transform_matrix[5] += x * this->state.transform_matrix[1] +
+Client/Renderer/Common.c:121:                                       y * this->state.transform_matrix[4];
+Client/Renderer/Common.c:129:    float original0 = this->state.transform_matrix[0];
+Client/Renderer/Common.c:130:    float original1 = this->state.transform_matrix[1];
+Client/Renderer/Common.c:131:    float original3 = this->state.transform_matrix[3];
+Client/Renderer/Common.c:132:    float original4 = this->state.transform_matrix[4];
+Client/Renderer/Common.c:133:    this->state.transform_matrix[0] = original0 * cos_a + original1 * -sin_a;
+Client/Renderer/Common.c:134:    this->state.transform_matrix[1] = original0 * sin_a + original1 * cos_a;
+Client/Renderer/Common.c:135:    this->state.transform_matrix[3] = original3 * cos_a + original4 * -sin_a;
+Client/Renderer/Common.c:136:    this->state.transform_matrix[4] = original3 * sin_a + original4 * cos_a;
+Client/Renderer/Common.c:142:    this->state.transform_matrix[0] *= x;
+Client/Renderer/Common.c:143:    this->state.transform_matrix[1] *= x;
+Client/Renderer/Common.c:144:    this->state.transform_matrix[3] *= y;
+Client/Renderer/Common.c:145:    this->state.transform_matrix[4] *= y;
+Client/Renderer/Common.c:182:    if (this->state.filter.amount == 0 || (this->state.filter.color << 8) == 0)
+Client/Renderer/Common.c:184:        this->state.filter.color = color;
+Client/Renderer/Common.c:185:        this->state.filter.amount =
+Client/Renderer/Common.c:186:            1 - (1 - this->state.filter.amount) * (1 - amount);
+Client/Renderer/Common.c:189:    float alpha = this->state.filter.amount;
+Client/Renderer/Common.c:190:    uint32_t c1 = this->state.filter.color;
+Client/Renderer/Common.c:207:    this->state.filter.color =
+Client/Renderer/Common.c:209:    this->state.filter.amount = new_amount;
+Client/Renderer/Common.c:214:    this->state.filter.color = 0x00000000;
+Client/Renderer/Common.c:215:    this->state.filter.amount = 0;
+Client/Renderer/RenderArena.c:169:    struct rr_renderer *renderer = this->renderer;
+Client/Renderer/RenderArena.c:197:            if (this->selected_biome == rr_biome_id_hell_creek)
+Client/Renderer/RenderArena.c:199:            else if (this->selected_biome == rr_biome_id_ocean)
+Client/Renderer/RenderArena.c:201:            else if (this->selected_biome == rr_biome_id_desert)
+Client/Renderer/RenderArena.c:211:        rr_simulation_get_arena(this->simulation, player_info->arena);
+Client/Renderer/RenderArena.c:215:    if (this->squad.squad_is_ancient)
+Client/Renderer/RenderArena.c:229:    else if (this->squad.squad_is_wave)
+Client/Renderer/RenderArena.c:245:        uint8_t target_biome = (arena && arena->biome != 0) ? arena->biome : this->selected_biome;
+Client/Renderer/RenderArena.c:251:    if (!this->cache.hide_decor)
+Client/Renderer/RenderArena.c:255:    if (!this->cache.hide_zone)
+Client/Renderer/RenderArena.c:285:    if (!this->squad.squad_is_wave && !this->squad.squad_is_ancient &&
+Client/Renderer/RenderArena.c:286:        ((arena && arena->biome == rr_biome_id_desert) || this->selected_biome == rr_biome_id_desert))
+Client/Renderer/RenderArena.c:289:                                topY, rightX, bottomY, this->cache.hide_custom_walls);
+Client/Renderer/RenderArena.c:291:    else if (!this->squad.squad_is_wave && !this->squad.squad_is_ancient &&
+Client/Renderer/RenderArena.c:292:             !this->cache.hide_custom_walls && cw_biome_uses_custom(arena->biome))
+Client/Renderer/RenderArena.c:346:    if (this->squad.squad_is_wave)
+Client/Renderer/RenderArena.c:350:        float radius = rr_wave_radius_for(this->squad.selected_wave);
+Client/Renderer/RenderArena.c:366:    if (this->cache.show_coordinates)
+Client/Renderer/RenderArena.c:392:    struct rr_component_player_info *player_info = this->player_info;
+Client/Renderer/RenderArena.c:395:        rr_simulation_get_arena(this->simulation, player_info->arena);
+Client/Renderer/RenderArena.c:396:    rr_renderer_context_state_init(this->renderer, &state2);
+Client/Renderer/RenderArena.c:399:    rr_renderer_context_state_free(this->renderer, &state2);
+Client/Renderer/Wasm.c:115:    if (this->matrix_moddified)
+Client/Renderer/Wasm.c:117:        this->matrix_moddified = 0;
+Client/Renderer/Wasm.c:119:        instruction_tape[instruction_size].context_id = this->context_id;
+Client/Renderer/Wasm.c:121:            this->state.transform_matrix[0];
+Client/Renderer/Wasm.c:123:            this->state.transform_matrix[1];
+Client/Renderer/Wasm.c:125:            this->state.transform_matrix[2];
+Client/Renderer/Wasm.c:127:            this->state.transform_matrix[3];
+Client/Renderer/Wasm.c:129:            this->state.transform_matrix[4];
+Client/Renderer/Wasm.c:131:            this->state.transform_matrix[5];
+Client/Renderer/Wasm.c:140:    this->state.transform_matrix[0] = 1;
+Client/Renderer/Wasm.c:141:    this->state.transform_matrix[4] = 1;
+Client/Renderer/Wasm.c:142:    this->context_id = EM_ASM_INT({ return Module.addCtx($0); }, this);
+Client/Renderer/Wasm.c:147:    this->width = w;
+Client/Renderer/Wasm.c:148:    this->height = h;
+Client/Renderer/Wasm.c:154:        this->context_id, w, h);
+Client/Renderer/Wasm.c:159:    float a = this->state.filter.amount;
+Client/Renderer/Wasm.c:160:    uint32_t fc = this->state.filter.color;
+Client/Renderer/Wasm.c:168:    instruction_tape[instruction_size].context_id = this->context_id;
+Client/Renderer/Wasm.c:180:    float a = this->state.filter.amount;
+Client/Renderer/Wasm.c:181:    uint32_t fc = this->state.filter.color;
+Client/Renderer/Wasm.c:189:    instruction_tape[instruction_size].context_id = this->context_id;
+Client/Renderer/Wasm.c:202:    instruction_tape[instruction_size].context_id = this->context_id;
+Client/Renderer/Wasm.c:211:    instruction_tape[instruction_size].context_id = this->context_id;
+Client/Renderer/Wasm.c:220:    instruction_tape[instruction_size].context_id = this->context_id;
+Client/Renderer/Wasm.c:222:    this->state.global_alpha = a;
+Client/Renderer/Wasm.c:230:    instruction_tape[instruction_size].context_id = this->context_id;
+Client/Renderer/Wasm.c:239:    instruction_tape[instruction_size].context_id = this->context_id;
+Client/Renderer/Wasm.c:248:    instruction_tape[instruction_size].context_id = this->context_id;
+Client/Renderer/Wasm.c:257:    instruction_tape[instruction_size].context_id = this->context_id;
+Client/Renderer/Wasm.c:265:    this->matrix_moddified = 1;
+Client/Renderer/Wasm.c:271:    instruction_tape[instruction_size].context_id = this->context_id;
+Client/Renderer/Wasm.c:278:    this->matrix_moddified = 1;
+Client/Renderer/Wasm.c:280:    instruction_tape[instruction_size].context_id = this->context_id;
+Client/Renderer/Wasm.c:289:    instruction_tape[instruction_size].context_id = this->context_id;
+Client/Renderer/Wasm.c:298:    instruction_tape[instruction_size].context_id = this->context_id;
+Client/Renderer/Wasm.c:307:    instruction_tape[instruction_size].context_id = this->context_id;
+Client/Renderer/Wasm.c:318:    instruction_tape[instruction_size].context_id = this->context_id;
+Client/Renderer/Wasm.c:330:    instruction_tape[instruction_size].context_id = this->context_id;
+Client/Renderer/Wasm.c:344:    instruction_tape[instruction_size].context_id = this->context_id;
+Client/Renderer/Wasm.c:359:    instruction_tape[instruction_size].context_id = this->context_id;
+Client/Renderer/Wasm.c:375:    instruction_tape[instruction_size].context_id = this->context_id;
+Client/Renderer/Wasm.c:389:    instruction_tape[instruction_size].context_id = this->context_id;
+Client/Renderer/Wasm.c:405:    instruction_tape[instruction_size].context_id = this->context_id;
+Client/Renderer/Wasm.c:449:        this->context_id, svg, x, y);
+Client/Renderer/Wasm.c:457:    instruction_tape[instruction_size].context_id = this->context_id;
+Client/Renderer/Wasm.c:471:    instruction_tape[instruction_size].context_id = this->context_id;
+Client/Renderer/Wasm.c:484:    instruction_tape[instruction_size].context_id = this->context_id;
+Client/Renderer/Wasm.c:493:    instruction_tape[instruction_size].context_id = this->context_id;
+Client/Renderer/Wasm.c:502:    instruction_tape[instruction_size].context_id = this->context_id;
+Client/Renderer/Wasm.c:511:    instruction_tape[instruction_size].context_id = this->context_id;
+Client/Renderer/Wasm.c:523:    instruction_tape[instruction_size].context_id = this->context_id;
+Client/Renderer/Wasm.c:537:    instruction_tape[instruction_size].context_id = this->context_id;
+Client/Renderer/Wasm.c:549:    instruction_tape[instruction_size].context_id = this->context_id;
+Client/Simulation.c:39:    this->entity_tracker[entity] = 1;
+Client/Simulation.c:51:        if (id >= RR_MAX_ENTITY_COUNT || !this->entity_tracker[id])
+Client/Simulation.c:95:            this->entity_tracker[id] = 1 | component_flags;
+Client/Simulation.c:102:        else if ((component_flags >> 1) != (this->entity_tracker[id] >> 1))
+Client/Simulation.c:105:                id, this->entity_tracker[id] >> 1, component_flags >> 1);
+Client/Simulation.c:116:    this->game_over = proto_bug_read_uint8(encoder, "game over");
+Client/Simulation.c:119:    this->updated_this_tick = 1;
+Client/Simulation.c:131:        this->pending_deletions,
+Client/Simulation.c:132:        this->pending_deletions + RR_BITSET_ROUND(RR_MAX_ENTITY_COUNT), this,
+Client/Simulation.c:134:    rr_bitset_for_each_bit(this->pending_deletions,
+Client/Simulation.c:135:                           this->pending_deletions +
+Client/Simulation.c:138:    memset(this->pending_deletions, 0, RR_BITSET_ROUND(RR_MAX_ENTITY_COUNT));
+Client/Simulation.c:149:            this->entity_tracker[i] = 1;
+Client/Socket.c:43:    rr_game_websocket_on_event_function(type, data, this->user_data, data_size);
+Client/Socket.c:55:                                            this->user_data, 0);
+Client/Socket.c:59:                                            this->user_data, size);
+Client/Socket.c:63:                                            this->user_data, size);
+Client/Socket.c:85:    this->recieved_first_packet = 0;
+Client/Socket.c:127:    this->socket_context = lws_create_context(&info);
+Client/Socket.c:131:    connection_info.context = this->socket_context;
+Client/Socket.c:134:    connection_info.host = lws_canonical_hostname(this->socket_context);
+Client/Socket.c:137:    this->socket = lws_client_connect_via_info(&connection_info);
+Client/Socket.c:169:    rr_encrypt(RR_OUTGOING_PACKET, length, this->serverbound_encryption_key);
+Client/Socket.c:170:    this->serverbound_encryption_key =
+Client/Socket.c:171:        rr_get_hash(rr_get_hash(this->serverbound_encryption_key));
+Client/Socket.c:172:    this->quick_verification = rr_get_hash(this->quick_verification);
+Client/Socket.c:174:    lws_write(this->socket, RR_OUTGOING_PACKET, length, LWS_WRITE_BINARY);
+Client/Socket.c:183:    if (!this->recieved_first_packet)
+Client/Socket.c:188:                   this->serverbound_encryption_key);
+Client/Socket.c:189:        this->serverbound_encryption_key =
+Client/Socket.c:190:            rr_get_hash(rr_get_hash(this->serverbound_encryption_key));
+Client/Socket.c:191:        this->quick_verification = rr_get_hash(this->quick_verification);
+Client/Socket.c:193:        lws_write(this->socket, outputs[i], packet_lengths[i],
+Client/Storage.c:116:            if (this->cache.loadout[n].id == 0)                                \
+Client/Storage.c:120:                                          this->cache.loadout[n].id);          \
+Client/Storage.c:122:                                          this->cache.loadout[n].rarity);      \
+Client/Storage.c:132:            this->cache.loadout[pos - 1].id =                                  \
+Client/Storage.c:134:            this->cache.loadout[pos - 1].rarity =                              \
+Client/Storage.c:157:    STORE_ID_RARITY(&encoder, this->inventory, rr_petal_id_max,
+Client/Storage.c:159:    STORE_ID_RARITY(&encoder, this->cache.mob_kills, rr_mob_id_max,
+Client/Storage.c:161:    rr_binary_encoder_write_uint8(&encoder, this->cache.show_coordinates);
+Client/Storage.c:162:    rr_binary_encoder_write_uint8(&encoder, this->cache.screen_shake);
+Client/Storage.c:163:    rr_binary_encoder_write_uint8(&encoder, this->cache.show_hitboxes);
+Client/Storage.c:164:    rr_binary_encoder_write_uint8(&encoder, this->cache.use_mouse);
+Client/Storage.c:165:    rr_binary_encoder_write_nt_string(&encoder, this->cache.nickname);
+Client/Storage.c:166:    rr_binary_encoder_write_float64(&encoder, this->cache.experience);
+Client/Storage.c:167:    rr_binary_encoder_write_uint8(&encoder, this->cache.disable_leave_hotkey);
+Client/Storage.c:168:    rr_binary_encoder_write_varuint(&encoder, this->dev_flag);
+Client/Storage.c:169:    rr_binary_encoder_write_uint8(&encoder, this->cache.hate_anti_afk);
+Client/Storage.c:189:    GET_ID_RARITY(&decoder, this->inventory);
+Client/Storage.c:190:    GET_ID_RARITY(&decoder, this->cache.mob_kills);
+Client/Storage.c:191:    this->cache.show_coordinates = rr_binary_encoder_read_uint8(&decoder) & 1;
+Client/Storage.c:192:    this->cache.screen_shake = rr_binary_encoder_read_uint8(&decoder) & 1;
+Client/Storage.c:193:    this->cache.show_hitboxes = rr_binary_encoder_read_uint8(&decoder) & 1;
+Client/Storage.c:194:    this->cache.use_mouse = rr_binary_encoder_read_uint8(&decoder) & 1;
+Client/Storage.c:195:    rr_binary_encoder_read_nt_string(&decoder, this->cache.nickname);
+Client/Storage.c:196:    this->cache.experience = rr_binary_encoder_read_float64(&decoder);
+Client/Storage.c:197:    this->cache.disable_leave_hotkey =
+Client/Storage.c:199:    this->dev_flag = rr_binary_encoder_read_varuint(&decoder);
+Client/Storage.c:200:    this->cache.hate_anti_afk = rr_binary_encoder_read_uint8(&decoder) & 1;
+Client/Ui/Button.c:32:    struct rr_ui_labeled_button_metadata *data = this->data;
+Client/Ui/Button.c:43:    struct rr_ui_labeled_button_metadata *data = this->data;
+Client/Ui/Button.c:48:    this->abs_width =
+Client/Ui/Button.c:49:        15 + rr_renderer_get_text_size(data->text) * this->abs_height / 2;
+Client/Ui/Button.c:50:    if (this->abs_width < this->abs_height)
+Client/Ui/Button.c:51:        this->abs_width = this->abs_height;
+Client/Ui/Button.c:53:    rr_renderer_set_fill(renderer, this->fill);
+Client/Ui/Button.c:54:    rr_renderer_set_line_width(renderer, this->abs_height / 8);
+Client/Ui/Button.c:56:    rr_renderer_round_rect(renderer, -this->abs_width / 2,
+Client/Ui/Button.c:57:                           -this->abs_height / 2, this->abs_width,
+Client/Ui/Button.c:58:                           this->abs_height, 6);
+Client/Ui/Button.c:60:    if (this->fill >= 0xff000000)
+Client/Ui/Button.c:63:        rr_renderer_set_stroke(renderer, this->fill);
+Client/Ui/Button.c:66:    else if (this->stroke_width > 0)
+Client/Ui/Button.c:69:        rr_renderer_set_stroke(renderer, this->stroke);
+Client/Ui/Button.c:70:        rr_renderer_set_line_width(renderer, this->stroke_width);
+Client/Ui/Button.c:74:        rr_renderer_round_rect(renderer, -this->abs_width / 2,
+Client/Ui/Button.c:75:                               -this->abs_height / 2, this->abs_width,
+Client/Ui/Button.c:76:                               this->abs_height, 6);
+Client/Ui/Button.c:84:    rr_renderer_set_text_size(renderer, this->abs_height / 2);
+Client/Ui/Button.c:85:    rr_renderer_set_line_width(renderer, this->abs_height / 2 * 0.12);
+Client/Ui/Button.c:100:    this->data = data;
+Client/Ui/Button.c:101:    this->abs_height = this->height = height;
+Client/Ui/Button.c:102:    this->abs_width = this->width =
+Client/Ui/Button.c:104:    this->on_render = labeled_button_on_render;
+Client/Ui/Button.c:105:    this->on_event = button_on_event;
+Client/Ui/Button.c:109:    this->stroke_width = 0;
+Client/Ui/ChooseElement.c:30:    struct rr_ui_choose_element_metadata *data = this->data;
+Client/Ui/ChooseElement.c:32:    rr_ui_render_element(this->elements.start[to_show], game);
+Client/Ui/ChooseElement.c:36:            this->elements.start[data->previously_shown]->on_hide(
+Client/Ui/ChooseElement.c:37:                this->elements.start[data->previously_shown], game);
+Client/Ui/ChooseElement.c:40:            for (uint8_t i = 0; i < this->elements.size; ++i)
+Client/Ui/ChooseElement.c:44:                this->elements.start[i]->on_hide(this->elements.start[i], game);
+Client/Ui/ChooseElement.c:55:    struct rr_ui_choose_element_metadata *data = this->data;
+Client/Ui/ChooseElement.c:56:    struct rr_ui_element *show = this->elements.start[data->previously_shown];
+Client/Ui/ChooseElement.c:65:    for (uint32_t i = 0; i < this->elements.size; ++i)
+Client/Ui/ChooseElement.c:66:        this->elements.start[i]->on_hide(this->elements.start[i], game);
+Client/Ui/ChooseElement.c:76:    this->data = data;
+Client/Ui/ChooseElement.c:77:    this->resizeable = rr_ui_choose_container;
+Client/Ui/ChooseElement.c:80:    this->on_render = choose_element_on_render;
+Client/Ui/ChooseElement.c:81:    this->poll_events = choose_element_poll_events;
+Client/Ui/ChooseElement.c:82:    this->on_hide = choose_element_on_hide;
+Client/Ui/ChooseElement.c:92:    this->data = data;
+Client/Ui/ChooseElement.c:93:    this->resizeable = rr_ui_choose_container;
+Client/Ui/ChooseElement.c:103:    this->on_render = choose_element_on_render;
+Client/Ui/ChooseElement.c:104:    this->poll_events = choose_element_poll_events;
+Client/Ui/ChooseElement.c:105:    this->on_hide = choose_element_on_hide;
+Client/Ui/CloseButton.c:38:    rr_renderer_set_fill(renderer, this->fill);
+Client/Ui/CloseButton.c:39:    rr_renderer_round_rect(renderer, -this->abs_width / 2,
+Client/Ui/CloseButton.c:40:                           -this->abs_height / 2, this->abs_width,
+Client/Ui/CloseButton.c:41:                           this->abs_height, this->abs_height / 4);
+Client/Ui/CloseButton.c:43:    rr_renderer_set_line_width(renderer, this->abs_width / 6);
+Client/Ui/CloseButton.c:47:    rr_renderer_move_to(renderer, -this->abs_width * 0.25,
+Client/Ui/CloseButton.c:48:                        -this->abs_height * 0.25);
+Client/Ui/CloseButton.c:49:    rr_renderer_line_to(renderer, this->abs_width * 0.25,
+Client/Ui/CloseButton.c:50:                        this->abs_height * 0.25);
+Client/Ui/CloseButton.c:51:    rr_renderer_move_to(renderer, -this->abs_width * 0.25,
+Client/Ui/CloseButton.c:52:                        this->abs_height * 0.25);
+Client/Ui/CloseButton.c:53:    rr_renderer_line_to(renderer, this->abs_width * 0.25,
+Client/Ui/CloseButton.c:54:                        -this->abs_height * 0.25);
+Client/Ui/CloseButton.c:62:    this->abs_width = this->abs_height = w;
+Client/Ui/CloseButton.c:63:    this->on_event = on_event;
+Client/Ui/CloseButton.c:65:    this->on_render = close_button_on_render;
+Client/Ui/CloseButton.c:76:    rr_renderer_set_fill(renderer, this->fill);
+Client/Ui/CloseButton.c:77:    rr_renderer_round_rect(renderer, -this->abs_width / 2,
+Client/Ui/CloseButton.c:78:                           -this->abs_height / 2, this->abs_width,
+Client/Ui/CloseButton.c:79:                           this->abs_height, this->abs_height / 4);
+Client/Ui/CloseButton.c:84:    rr_renderer_move_to(renderer, -this->abs_width * 0.25,
+Client/Ui/CloseButton.c:85:                        -this->abs_height * 0.25);
+Client/Ui/CloseButton.c:86:    rr_renderer_line_to(renderer, this->abs_width * 0.25,
+Client/Ui/CloseButton.c:87:                        -this->abs_height * 0.25);
+Client/Ui/CloseButton.c:88:    rr_renderer_line_to(renderer, this->abs_width * 0.25,
+Client/Ui/CloseButton.c:89:                        this->abs_height * 0.1);
+Client/Ui/CloseButton.c:90:    rr_renderer_line_to(renderer, this->abs_width * 0.15,
+Client/Ui/CloseButton.c:91:                        this->abs_height * 0.1);
+Client/Ui/CloseButton.c:92:    rr_renderer_line_to(renderer, this->abs_width * 0.15,
+Client/Ui/CloseButton.c:93:                        this->abs_height * 0.25);
+Client/Ui/CloseButton.c:94:    rr_renderer_line_to(renderer, this->abs_width * 0,
+Client/Ui/CloseButton.c:95:                        this->abs_height * 0.1);
+Client/Ui/CloseButton.c:96:    rr_renderer_line_to(renderer, -this->abs_width * 0.25,
+Client/Ui/CloseButton.c:97:                        this->abs_height * 0.1);
+Client/Ui/CloseButton.c:98:    rr_renderer_line_to(renderer, -this->abs_width * 0.25,
+Client/Ui/CloseButton.c:99:                        -this->abs_height * 0.25);
+Client/Ui/CloseButton.c:107:    this->abs_width = this->abs_height = w;
+Client/Ui/CloseButton.c:108:    this->on_event = on_event;
+Client/Ui/CloseButton.c:110:    this->on_render = message_button_on_render;
+Client/Ui/CloseButton.c:121:    rr_renderer_set_fill(renderer, this->fill);
+Client/Ui/CloseButton.c:122:    rr_renderer_round_rect(renderer, -this->abs_width / 2,
+Client/Ui/CloseButton.c:123:                           -this->abs_height / 2, this->abs_width,
+Client/Ui/CloseButton.c:124:                           this->abs_height, this->abs_height / 4);
+Client/Ui/CloseButton.c:129:    rr_renderer_move_to(renderer, -this->abs_width * 0.1875,
+Client/Ui/CloseButton.c:130:                        this->abs_height * 0.1875);
+Client/Ui/CloseButton.c:131:    rr_renderer_line_to(renderer, -this->abs_width * 0.25,
+Client/Ui/CloseButton.c:132:                        -this->abs_height * 0.125);
+Client/Ui/CloseButton.c:133:    rr_renderer_line_to(renderer, -this->abs_width * 0.125,
+Client/Ui/CloseButton.c:134:                        this->abs_height * 0);
+Client/Ui/CloseButton.c:135:    rr_renderer_line_to(renderer, this->abs_width * 0,
+Client/Ui/CloseButton.c:136:                        -this->abs_height * 0.1875);
+Client/Ui/CloseButton.c:137:    rr_renderer_line_to(renderer, this->abs_width * 0.125,
+Client/Ui/CloseButton.c:138:                        this->abs_height * 0);
+Client/Ui/CloseButton.c:139:    rr_renderer_line_to(renderer, this->abs_width * 0.25,
+Client/Ui/CloseButton.c:140:                        -this->abs_height * 0.125);
+Client/Ui/CloseButton.c:141:    rr_renderer_line_to(renderer, this->abs_width * 0.1875,
+Client/Ui/CloseButton.c:142:                        this->abs_height * 0.1875);
+Client/Ui/CloseButton.c:143:    rr_renderer_line_to(renderer, -this->abs_width * 0.1875,
+Client/Ui/CloseButton.c:144:                        this->abs_height * 0.1875);
+Client/Ui/CloseButton.c:152:    this->abs_width = this->abs_height = w;
+Client/Ui/CloseButton.c:153:    this->on_event = on_event;
+Client/Ui/CloseButton.c:155:    this->on_render = owner_button_on_render;
+Client/Ui/Container.c:29:    if (this->fill != 0x00000000 || 0)
+Client/Ui/Container.c:34:        rr_renderer_set_fill(renderer, this->fill);
+Client/Ui/Container.c:38:        rr_renderer_round_rect(renderer, -this->abs_width / 2,
+Client/Ui/Container.c:39:                               -this->abs_height / 2, this->abs_width,
+Client/Ui/Container.c:40:                               this->abs_height, 6);
+Client/Ui/Container.c:42:        if (this->fill >= 0xff000000)
+Client/Ui/Container.c:44:            rr_renderer_set_stroke(renderer, this->stroke);
+Client/Ui/Container.c:45:            rr_renderer_set_line_width(renderer, this->stroke_width);
+Client/Ui/Container.c:50:        else if (this->stroke_width > 0)
+Client/Ui/Container.c:53:            rr_renderer_set_stroke(renderer, this->stroke);
+Client/Ui/Container.c:54:            rr_renderer_set_line_width(renderer, this->stroke_width);
+Client/Ui/Container.c:58:            rr_renderer_round_rect(renderer, -this->abs_width / 2,
+Client/Ui/Container.c:59:                                   -this->abs_height / 2, this->abs_width,
+Client/Ui/Container.c:60:                                   this->abs_height, 6);
+Client/Ui/Container.c:66:            rr_renderer_round_rect(renderer, -this->abs_width / 2,
+Client/Ui/Container.c:67:                                   -this->abs_height / 2, this->abs_width,
+Client/Ui/Container.c:68:                                   this->abs_height, 6);
+Client/Ui/Container.c:75:    for (uint32_t i = 0; i < this->elements.size; ++i)
+Client/Ui/Container.c:76:        rr_ui_render_element(this->elements.start[i], game);
+Client/Ui/Container.c:77:    for (uint32_t i = 0; i < this->elements.size; ++i)
+Client/Ui/Container.c:78:        rr_ui_render_element_secondary(this->elements.start[i], game);
+Client/Ui/Container.c:83:    for (uint32_t i = 0; i < this->elements.size; ++i)
+Client/Ui/Container.c:84:        this->elements.start[i]->on_hide(this->elements.start[i], game);
+Client/Ui/Container.c:90:    if (this->completely_hidden)
+Client/Ui/Container.c:92:    if (this->container != this)
+Client/Ui/Container.c:96:    if ((game->focused != this && !this->pass_on_event) ||
+Client/Ui/Container.c:97:        this->stop_event_propagation)
+Client/Ui/Container.c:99:    for (uint32_t i = 0; i < this->elements.size; ++i)
+Client/Ui/Container.c:100:        if (!this->elements.start[i]->prevent_on_event)
+Client/Ui/Container.c:101:            this->elements.start[i]->poll_events(this->elements.start[i], game);
+Client/Ui/Container.c:107:    if (this->elements.size == this->elements.capacity)
+Client/Ui/Container.c:110:            malloc((sizeof *_new) * (this->elements.capacity *= 2));
+Client/Ui/Container.c:111:        memcpy(_new, this->elements.start,
+Client/Ui/Container.c:112:               this->elements.size * (sizeof *_new));
+Client/Ui/Container.c:113:        free(this->elements.start);
+Client/Ui/Container.c:114:        this->elements.start = _new;
+Client/Ui/Container.c:116:    this->elements.start[this->elements.size++] = add;
+Client/Ui/Container.c:125:    this->data = data;
+Client/Ui/Container.c:126:    this->on_render = container_on_render;
+Client/Ui/Container.c:127:    this->poll_events = rr_ui_container_poll_events;
+Client/Ui/Container.c:128:    this->on_hide = container_on_hide;
+Client/Ui/Container.c:135:    this->animate = rr_ui_scale_animate;
+Client/Ui/Container.c:142:    this->poll_events = rr_ui_no_focus;
+Client/Ui/Container.c:143:    this->should_show = rr_ui_never_show;
+Client/Ui/Container.c:144:    this->h_justify = this->v_justify = -1;
+Client/Ui/Container.c:158:    this->data = data;
+Client/Ui/Container.c:159:    this->on_render = container_on_render;
+Client/Ui/Container.c:160:    this->poll_events = rr_ui_container_poll_events;
+Client/Ui/Container.c:161:    this->resizeable = rr_ui_grid_container;
+Client/Ui/Container.c:170:    struct rr_ui_container_metadata *data = this->data;
+Client/Ui/Container.c:176:    this->on_render = container_on_render;
+Client/Ui/Container.c:177:    this->poll_events = rr_ui_container_poll_events;
+Client/Ui/Container.c:178:    this->resizeable = rr_ui_flex_container;
+Client/Ui/Element.c:43:    this->width = this->abs_width * (1 - this->completely_hidden);
+Client/Ui/Element.c:44:    this->height = this->abs_height * (1 - this->completely_hidden);
+Client/Ui/Element.c:47:                                     (1 - this->animation));
+Client/Ui/Element.c:52:    this->width = this->abs_width * (1 - this->animation);
+Client/Ui/Element.c:53:    this->height = this->abs_height * (1 - this->animation);
+Client/Ui/Element.c:54:    rr_renderer_scale(game->renderer, (1 - this->animation));
+Client/Ui/Element.c:60:    this->width = this->abs_width * (1 - this->animation);
+Client/Ui/Element.c:61:    this->height = this->abs_height * (1 - this->animation);
+Client/Ui/Element.c:62:    rr_renderer_scale(game->renderer, (1 - this->animation));
+Client/Ui/Element.c:63:    if (!this->should_show(this, game))
+Client/Ui/Element.c:64:        this->completely_hidden = 1;
+Client/Ui/Element.c:72:    if (this->container == this)
+Client/Ui/Element.c:75:    else if (this->container == game->window)
+Client/Ui/Element.c:78:            (this->x +
+Client/Ui/Element.c:79:             (this->h_justify) *
+Client/Ui/Element.c:80:                 (this->container->abs_width / 2 -
+Client/Ui/Element.c:81:                  this->width / 2 - (this->abs_width - this->width) / 2)) *
+Client/Ui/Element.c:83:            (this->y +
+Client/Ui/Element.c:84:             (this->v_justify) *
+Client/Ui/Element.c:85:                 (this->container->abs_height / 2 -
+Client/Ui/Element.c:86:                  this->height / 2 - (this->abs_height - this->height) / 2)) *
+Client/Ui/Element.c:91:            (this->x + (this->h_justify) *
+Client/Ui/Element.c:92:                           (this->container->abs_width / 2 - this->width / 2 -
+Client/Ui/Element.c:93:                            (this->abs_width - this->width) / 2)) *
+Client/Ui/Element.c:95:            (this->y + (this->v_justify) *
+Client/Ui/Element.c:96:                           (this->container->abs_height / 2 - this->height / 2 -
+Client/Ui/Element.c:97:                            (this->abs_height - this->height) / 2)) *
+Client/Ui/Element.c:99:    this->abs_x = game->renderer->state.transform_matrix[2];
+Client/Ui/Element.c:100:    this->abs_y = game->renderer->state.transform_matrix[5];
+Client/Ui/Element.c:102:    this->animate(this, game);
+Client/Ui/Element.c:103:    if (this->completely_hidden == 0)
+Client/Ui/Element.c:105:        this->on_render(this, game);
+Client/Ui/Element.c:114:                                    this->abs_x - this->abs_width / 2 * game->renderer->scale,
+Client/Ui/Element.c:115:                                    this->abs_y - this->abs_height / 2 * game->renderer->scale,
+Client/Ui/Element.c:116:                                    this->abs_width * game->renderer->scale,
+Client/Ui/Element.c:117:                                    this->abs_height * game->renderer->scale);
+Client/Ui/Element.c:120:    this->first_frame = 0;
+Client/Ui/Element.c:127:    if (this->completely_hidden)
+Client/Ui/Element.c:131:    rr_renderer_translate(game->renderer, this->abs_x - this->container->abs_x,
+Client/Ui/Element.c:132:                          this->abs_y - this->container->abs_y);
+Client/Ui/Element.c:133:    this->on_secondary_render(this, game);
+Client/Ui/Element.c:143:    tooltip->x = (this->abs_x / game->renderer->scale - tooltip->abs_width / 2);
+Client/Ui/Element.c:144:    tooltip->y = (this->abs_y / game->renderer->scale -
+Client/Ui/Element.c:145:                  (tooltip->abs_height + this->height / 2 + 10));
+Client/Ui/Element.c:162:    tooltip->x = (this->abs_x / game->renderer->scale - tooltip->abs_width / 2);
+Client/Ui/Element.c:164:        (this->abs_y / game->renderer->scale + (this->height / 2 + 10));
+Client/Ui/Element.c:181:    tooltip->x = (this->abs_x / game->renderer->scale + this->width / 2 + 10);
+Client/Ui/Element.c:183:        (this->abs_y / game->renderer->scale - tooltip->abs_height / 2);
+Client/Ui/Element.c:205:    struct rr_ui_container_metadata *data = this->data;
+Client/Ui/Element.c:213:    return fabsf(game->input_data->mouse_x - this->abs_x) <
+Client/Ui/Element.c:214:               this->width * game->renderer->scale / 2 &&
+Client/Ui/Element.c:215:           fabsf(game->input_data->mouse_y - this->abs_y) <
+Client/Ui/Element.c:216:               this->height * game->renderer->scale / 2;
+Client/Ui/Element.c:222:    if (rr_ui_mouse_over(this, game) && !this->pass_on_event)
+Client/Ui/Element.c:244:    this->should_show = rr_ui_never_show;
+Client/Ui/Element.c:251:    this->first_frame = 1;
+Client/Ui/Element.c:252:    this->on_render = default_function;
+Client/Ui/Element.c:253:    this->on_secondary_render = default_function;
+Client/Ui/Element.c:254:    this->on_hide = default_function;
+Client/Ui/Element.c:255:    this->on_event = default_on_event; // null on_event
+Client/Ui/Element.c:256:    this->should_show = rr_ui_always_show;
+Client/Ui/Element.c:257:    this->poll_events = rr_ui_element_check_if_focused;
+Client/Ui/Element.c:258:    this->animate = rr_ui_default_animate;
+Client/Ui/Element.c:259:    this->resizeable = rr_ui_not_resizeable;
+Client/Ui/Element.c:260:    this->elements.size = 0;
+Client/Ui/Element.c:261:    this->elements.capacity = 1;
+Client/Ui/Element.c:262:    this->elements.start =
+Client/Ui/Element.c:263:        malloc(sizeof(*this->elements.start) * this->elements.capacity);
+Client/Ui/Element.c:275:    if (this->abs_width <= 0 || this->abs_height <= 0)
+Client/Ui/Element.c:278:    float hw = this->abs_width * s / 2 + 8;
+Client/Ui/Element.c:279:    float hh = this->abs_height * s / 2 + 8;
+Client/Ui/Element.c:280:    return this->abs_x + hw >= game->ui_clip_left &&
+Client/Ui/Element.c:281:           this->abs_x - hw <= game->ui_clip_right &&
+Client/Ui/Element.c:282:           this->abs_y + hh >= game->ui_clip_top &&
+Client/Ui/Element.c:283:           this->abs_y - hh <= game->ui_clip_bottom;
+Client/Ui/Element.c:289:    this->abs_height = this->abs_width = this->width = this->height = s;
+Client/Ui/Element.c:297:    this->should_show = should_show;
+Client/Ui/Engine.c:106:    this->fill = bg;
+Client/Ui/Engine.c:116:        this->stroke = red | (green << 8) | (blue << 16) | (255u << 24);
+Client/Ui/Engine.c:117:        this->stroke_width = 6;
+Client/Ui/Engine.c:125:    this->fill = fill;
+Client/Ui/Engine.c:126:    this->stroke = stroke;
+Client/Ui/InGame/AntiAfk.c:35:    struct rr_ui_container_metadata *data = this->data;
+Client/Ui/InGame/AntiAfk.c:37:    this->x += vector->x * game->lerp_delta;
+Client/Ui/InGame/AntiAfk.c:38:    this->y += vector->y * game->lerp_delta;
+Client/Ui/InGame/AntiAfk.c:39:    if (this->x * 2 < -game->window->abs_width + this->abs_width ||
+Client/Ui/InGame/AntiAfk.c:40:        this->x * 2 > game->window->abs_width - this->abs_width)
+Client/Ui/InGame/AntiAfk.c:43:        this->x = rr_fclamp(this->x * 2,
+Client/Ui/InGame/AntiAfk.c:44:                            -game->window->abs_width + this->abs_width,
+Client/Ui/InGame/AntiAfk.c:45:                            game->window->abs_width - this->abs_width) / 2;
+Client/Ui/InGame/AntiAfk.c:47:    if (this->y * 2 < -game->window->abs_height + this->abs_height ||
+Client/Ui/InGame/AntiAfk.c:48:        this->y * 2 > game->window->abs_height - this->abs_height)
+Client/Ui/InGame/AntiAfk.c:51:        this->y = rr_fclamp(this->y * 2,
+Client/Ui/InGame/AntiAfk.c:52:                            -game->window->abs_height + this->abs_height,
+Client/Ui/InGame/AntiAfk.c:53:                            game->window->abs_height - this->abs_height) / 2;
+Client/Ui/InGame/AntiAfk.c:59:    struct rr_ui_dynamic_text_metadata *data = this->data;
+Client/Ui/InGame/AntiAfk.c:68:    struct rr_ui_dynamic_text_metadata *data = this->data;
+Client/Ui/InGame/AntiAfk.c:109:    struct rr_ui_container_metadata *data = this->data;
+Client/Ui/InGame/AntiAfk.c:111:    this->prevent_on_event = 1;
+Client/Ui/InGame/AntiAfk.c:112:    this->should_show = anti_afk_container_should_show;
+Client/Ui/InGame/AntiAfk.c:113:    this->animate = anti_afk_container_animate;
+Client/Ui/InGame/Chat.c:80:    this->abs_height =
+Client/Ui/InGame/Chat.c:81:        rr_lerp(this->abs_height, target,
+Client/Ui/InGame/Chat.c:83:                    (1 - 15 * game->lerp_delta) * this->first_frame);
+Client/Ui/InGame/Chat.c:84:    this->abs_height = rr_fclamp(this->abs_height, 0, 350);
+Client/Ui/InGame/Chat.c:591:    float sx = this->abs_x - this->abs_width / 2;
+Client/Ui/InGame/Chat.c:592:    float sy = this->abs_y - this->abs_height / 2 - total_h - pad;
+Client/Ui/InGame/Chat.c:596:    // FIX: ham nay ve truc tiep bang this->abs_x/abs_y/abs_width/abs_height
+Client/Ui/InGame/Chat.c:610:        uint8_t hovered = mx >= sx && mx <= sx + this->abs_width &&
+Client/Ui/InGame/Chat.c:625:        rr_renderer_rect(renderer, -this->abs_width / 2, -this->abs_height / 2 - total_h - pad + i * row_h,
+Client/Ui/InGame/Chat.c:626:            this->abs_width, row_h);
+Client/Ui/InGame/Chat.c:634:            -this->abs_width / 2 + 4, -this->abs_height / 2 - total_h - pad + i * row_h + row_h / 2);
+Client/Ui/InGame/Chat.c:657:    this->fill = 0x80000000;
+Client/Ui/InGame/Chat.c:863:    struct rr_ui_chat_line *meta = this->data;
+Client/Ui/InGame/Chat.c:883:    this->fill = message->type == 1
+Client/Ui/InGame/Chat.c:891:    this->abs_width = this->width = meta->cached_width * this->height;
+Client/Ui/InGame/Chat.c:894:    rr_renderer_set_fill(renderer, this->fill);
+Client/Ui/InGame/Chat.c:896:    rr_renderer_set_text_size(renderer, this->height);
+Client/Ui/InGame/Chat.c:897:    rr_renderer_set_line_width(renderer, this->height * 0.12);
+Client/Ui/InGame/Chat.c:906:    struct rr_ui_chat_line *meta = this->data;
+Client/Ui/InGame/Chat.c:980:    this->animate = chat_bar_animate;
+Client/Ui/InGame/Chat.c:981:    this->on_event = chat_bar_on_event;
+Client/Ui/InGame/Chat.c:982:    this->on_secondary_render = chat_bar_render;
+Client/Ui/InGame/Deathscreen.c:34:    struct rr_ui_labeled_button_metadata *data = this->data;
+Client/Ui/InGame/Deathscreen.c:110:    this->should_show = game_over;
+Client/Ui/InGame/Loadout.c:70:    struct loadout_slot_data *data = this->data;
+Client/Ui/InGame/Loadout.c:77:        float click_off_x = game->input_data->mouse_x - this->abs_x;
+Client/Ui/InGame/Loadout.c:78:        float click_off_y = game->input_data->mouse_y - this->abs_y;
+Client/Ui/InGame/Loadout.c:87:                                     this->abs_x, this->abs_y,
+Client/Ui/InGame/Loadout.c:88:                                     this->width, this->height))
+Client/Ui/InGame/Loadout.c:117:    struct loadout_slot_data *data = this->data;
+Client/Ui/InGame/Loadout.c:132:    if (this->completely_hidden) return;
+Client/Ui/InGame/Loadout.c:134:    struct loadout_slot_data *data = this->data;
+Client/Ui/InGame/Loadout.c:138:    this->width = this->abs_width * (1 - this->animation);
+Client/Ui/InGame/Loadout.c:139:    this->height = this->abs_height * (1 - this->animation);
+Client/Ui/InGame/Loadout.c:140:    rr_renderer_scale(renderer, (1 - this->animation));
+Client/Ui/InGame/Loadout.c:142:    rr_ui_drag_register_slot(pos, this->abs_x, this->abs_y,
+Client/Ui/InGame/Loadout.c:143:                             this->width, this->height);
+Client/Ui/InGame/Loadout.c:150:            rr_ui_drag_is_over_slot(game, pos, this->abs_x, this->abs_y,
+Client/Ui/InGame/Loadout.c:151:                                     this->width, this->height))
+Client/Ui/InGame/Loadout.c:155:    rr_renderer_scale(renderer, renderer->scale * this->width / 60);
+Client/Ui/InGame/Loadout.c:222:    struct loadout_slot_data *data = this->data;
+Client/Ui/InGame/Loadout.c:235:        rr_ui_drag_is_over_slot(game, pos, this->abs_x, this->abs_y,
+Client/Ui/InGame/Loadout.c:236:                                 this->width, this->height);
+Client/Ui/InGame/Loadout.c:327:    this->data = data;
+Client/Ui/InGame/Loadout.c:328:    this->abs_width = this->width = pos < RR_MAX_SLOT_COUNT ? 60 : 50;
+Client/Ui/InGame/Loadout.c:329:    this->abs_height = this->height = pos < RR_MAX_SLOT_COUNT ? 60 : 50;
+Client/Ui/InGame/Loadout.c:330:    this->on_render = loadout_slot_on_render;
+Client/Ui/InGame/Loadout.c:331:    this->animate = loadout_slot_animate;
+Client/Ui/InGame/Loadout.c:332:    this->should_show = loadout_slot_should_show;
+Client/Ui/InGame/Loadout.c:333:    this->on_event = loadout_slot_on_event;
+Client/Ui/InGame/Loadout.c:350:    return this->elements.start[0]->should_show(this->elements.start[0], game);
+Client/Ui/InGame/LoadoutDrag.c:337:        rr_renderer_translate(renderer, mx - this->abs_x, my - this->abs_y);
+Client/Ui/InGame/LoadoutDrag.c:397:    this->data = data;
+Client/Ui/InGame/LoadoutDrag.c:398:    this->abs_width = this->width = 60;
+Client/Ui/InGame/LoadoutDrag.c:399:    this->abs_height = this->height = 60;
+Client/Ui/InGame/LoadoutDrag.c:400:    this->animate = drag_ghost_animate;
+Client/Ui/InGame/LoadoutDrag.c:401:    this->should_show = drag_ghost_should_show;
+Client/Ui/InGame/LoadoutDrag.c:402:    this->pass_on_event = 1;
+Client/Ui/InGame/Minimap.c:47:        float s = floorf(this->abs_width / maze_dim);                          \
+Client/Ui/InGame/Minimap.c:182:    rr_renderer_scale(renderer, this->abs_width / minimap.width);
+Client/Ui/InGame/Minimap.c:184:    rr_renderer_scale(renderer, minimap.width / this->abs_width);
+Client/Ui/InGame/Minimap.c:198:        float checkpoint_x = this->abs_width *
+Client/Ui/InGame/Minimap.c:201:        float checkpoint_y = this->abs_height *
+Client/Ui/InGame/Minimap.c:248:            this->abs_width *
+Client/Ui/InGame/Minimap.c:250:            this->abs_height *
+Client/Ui/InGame/Minimap.c:263:            float checkpoint_x = this->abs_width *
+Client/Ui/InGame/Minimap.c:267:            float checkpoint_y = this->abs_height *
+Client/Ui/InGame/Minimap.c:302:    this->abs_width = this->width = this->abs_height = this->height = 250;
+Client/Ui/InGame/Minimap.c:303:    this->on_render = minimap_on_render;
+Client/Ui/InGame/PetalsCollected.c:42:    struct collected_button_metadata *data = this->data;
+Client/Ui/InGame/PetalsCollected.c:56:    struct collected_button_metadata *data = this->data;
+Client/Ui/InGame/PetalsCollected.c:64:    struct collected_button_metadata *data = this->data;
+Client/Ui/InGame/PetalsCollected.c:66:    rr_renderer_scale(renderer, renderer->scale * this->width / 60);
+Client/Ui/InGame/PetalsCollected.c:77:    struct collected_button_metadata *data = this->data;
+Client/Ui/InGame/PetalsCollected.c:82:    rr_renderer_scale(renderer, renderer->scale * this->width / 60);
+Client/Ui/InGame/PetalsCollected.c:105:    this->data = data;
+Client/Ui/InGame/PetalsCollected.c:106:    this->abs_width = this->width = 50;
+Client/Ui/InGame/PetalsCollected.c:107:    this->abs_height = this->height = 50;
+Client/Ui/InGame/PetalsCollected.c:108:    this->on_render = collected_button_on_render;
+Client/Ui/InGame/PetalsCollected.c:109:    this->on_secondary_render = collected_button_count_on_render;
+Client/Ui/InGame/PetalsCollected.c:110:    this->should_show = collected_button_should_show;
+Client/Ui/InGame/PetalsCollected.c:111:    this->on_event = collected_button_on_event;
+Client/Ui/InGame/PetalsCollected.c:112:    this->animate = rr_ui_scale_animate;
+Client/Ui/InGame/SpongeDisplay.c:17:    uint8_t show = this->should_show(this, game);
+Client/Ui/InGame/SpongeDisplay.c:19:        this->animation = 0.3f;
+Client/Ui/InGame/SpongeDisplay.c:21:    if (this->animation > 0)
+Client/Ui/InGame/SpongeDisplay.c:22:        this->animation -= 0.05f;
+Client/Ui/InGame/SpongeDisplay.c:110:    this->should_show = sponge_display_should_show;
+Client/Ui/InGame/SpongeDisplay.c:111:    this->on_render = sponge_display_on_render;
+Client/Ui/InGame/SpongeDisplay.c:112:    this->animate = sponge_display_animate;
+Client/Ui/InGame/SpongeDisplay.c:113:    this->abs_width = 150;
+Client/Ui/InGame/SpongeDisplay.c:114:    this->abs_height = 16;
+Client/Ui/InGame/Squad.c:37:    struct player_hud_metadata *data = this->data;
+Client/Ui/InGame/Squad.c:46:    struct player_hud_metadata *data = this->data;
+Client/Ui/InGame/Squad.c:60:        float length = this->abs_width / 2;
+Client/Ui/InGame/Squad.c:70:        rr_renderer_scale(renderer, this->abs_height / 50);
+Client/Ui/InGame/Squad.c:82:        float length = this->abs_width / 2;
+Client/Ui/InGame/Squad.c:145:        rr_renderer_scale(renderer, this->abs_height / 50);
+Client/Ui/InGame/Squad.c:168:                rr_renderer_scale(renderer, 50 / this->abs_height);
+Client/Ui/InGame/Squad.c:170:                rr_renderer_scale(renderer, this->abs_height / 50);
+Client/Ui/InGame/Squad.c:193:    rr_renderer_translate(renderer, -this->abs_width / 2, 0);
+Client/Ui/InGame/Squad.c:207:    this->data = data;
+Client/Ui/InGame/Squad.c:208:    this->should_show = player_hud_should_show;
+Client/Ui/InGame/Squad.c:209:    this->on_render = player_hud_on_render;
+Client/Ui/InGame/Squad.c:210:    this->abs_height = this->height = pos ? 50 : 60;
+Client/Ui/InGame/Squad.c:211:    this->abs_width = this->width = pos ? 150 : 180;
+Client/Ui/InGame/WaveTimer.c:162:    struct wave_timer_data *data = this->data;
+Client/Ui/InGame/WaveTimer.c:445:            data->icons[data->icon_count].sx = this->abs_x + gx;
+Client/Ui/InGame/WaveTimer.c:446:            data->icons[data->icon_count].sy = this->abs_y + gy;
+Client/Ui/InGame/WaveTimer.c:467:                data->icons[data->icon_count].sx = this->abs_x + gx + (icon_size - sub_size) / 2.0f;
+Client/Ui/InGame/WaveTimer.c:468:                data->icons[data->icon_count].sy = this->abs_y + sub_y;
+Client/Ui/InGame/WaveTimer.c:489:    struct wave_timer_data *data = this->data;
+Client/Ui/InGame/WaveTimer.c:524:    this->data = data;
+Client/Ui/InGame/WaveTimer.c:526:    this->width = 1000;
+Client/Ui/InGame/WaveTimer.c:527:    this->height = 1000;
+Client/Ui/InGame/WaveTimer.c:528:    this->abs_width = 1000;
+Client/Ui/InGame/WaveTimer.c:529:    this->abs_height = 1000;
+Client/Ui/InGame/WaveTimer.c:530:    this->resizeable = 0;
+Client/Ui/InGame/WaveTimer.c:531:    this->pass_on_event = 0;
+Client/Ui/InGame/WaveTimer.c:532:    this->stop_event_propagation = 0;
+Client/Ui/InGame/WaveTimer.c:534:    this->should_show = wave_timer_should_show;
+Client/Ui/InGame/WaveTimer.c:535:    this->on_render = wave_timer_on_render;
+Client/Ui/InGame/WaveTimer.c:536:    this->on_event = wave_timer_on_event;
+Client/Ui/ScrollContainer.c:48:    if (this->completely_hidden)
+Client/Ui/ScrollContainer.c:53:    struct scroll_container_metadata *data = this->data;
+Client/Ui/ScrollContainer.c:54:    this->elements.start[0]->poll_events(this->elements.start[0], game);
+Client/Ui/ScrollContainer.c:60:    struct scroll_container_metadata *data = this->data;
+Client/Ui/ScrollContainer.c:61:    float child_w = this->elements.start[0]->abs_width;
+Client/Ui/ScrollContainer.c:62:    float child_h = this->elements.start[0]->abs_height;
+Client/Ui/ScrollContainer.c:69:        if (shift && child_w > this->abs_width)
+Client/Ui/ScrollContainer.c:74:        else if (child_h > this->abs_height)
+Client/Ui/ScrollContainer.c:79:        else if (child_w > this->abs_width)
+Client/Ui/ScrollContainer.c:86:    if (data->x > child_w - this->abs_width)
+Client/Ui/ScrollContainer.c:87:        data->x = child_w - this->abs_width;
+Client/Ui/ScrollContainer.c:90:    if (data->y > child_h - this->abs_height)
+Client/Ui/ScrollContainer.c:91:        data->y = child_h - this->abs_height;
+Client/Ui/ScrollContainer.c:98:    if (this->fill != 0x00000000)
+Client/Ui/ScrollContainer.c:102:        rr_renderer_set_fill(renderer, this->fill);
+Client/Ui/ScrollContainer.c:105:        rr_renderer_round_rect(renderer, -this->abs_width / 2,
+Client/Ui/ScrollContainer.c:106:                               -this->abs_height / 2, this->abs_width,
+Client/Ui/ScrollContainer.c:107:                               this->abs_height, 6);
+Client/Ui/ScrollContainer.c:109:        if (this->fill >= 0xff000000)
+Client/Ui/ScrollContainer.c:111:            rr_renderer_set_stroke(renderer, this->stroke);
+Client/Ui/ScrollContainer.c:112:            rr_renderer_set_line_width(renderer, this->stroke_width);
+Client/Ui/ScrollContainer.c:123:    if (child_h > this->abs_height)
+Client/Ui/ScrollContainer.c:127:        float height = this->abs_height * this->abs_height / child_h;
+Client/Ui/ScrollContainer.c:128:        float y = data->lerp_y * (this->abs_height - height) /
+Client/Ui/ScrollContainer.c:129:                  (child_h - this->abs_height);
+Client/Ui/ScrollContainer.c:131:                              renderer->scale * (this->abs_width / 2 - 5),
+Client/Ui/ScrollContainer.c:132:                              renderer->scale * (y - this->abs_height / 2));
+Client/Ui/ScrollContainer.c:159:                (this->abs_height - height) * (child_h - this->abs_height);
+Client/Ui/ScrollContainer.c:160:            if (data->y > child_h - this->abs_height)
+Client/Ui/ScrollContainer.c:161:                data->y = child_h - this->abs_height;
+Client/Ui/ScrollContainer.c:168:    if (child_w > this->abs_width)
+Client/Ui/ScrollContainer.c:172:        float width = this->abs_width * this->abs_width / child_w;
+Client/Ui/ScrollContainer.c:173:        float x = data->lerp_x * (this->abs_width - width) /
+Client/Ui/ScrollContainer.c:174:                  (child_w - this->abs_width);
+Client/Ui/ScrollContainer.c:176:                              renderer->scale * (x - this->abs_width / 2),
+Client/Ui/ScrollContainer.c:177:                              renderer->scale * (this->abs_height / 2 - 5));
+Client/Ui/ScrollContainer.c:203:                (this->abs_width - width) * (child_w - this->abs_width);
+Client/Ui/ScrollContainer.c:204:            if (data->x > child_w - this->abs_width)
+Client/Ui/ScrollContainer.c:205:                data->x = child_w - this->abs_width;
+Client/Ui/ScrollContainer.c:213:    rr_renderer_rect(renderer, renderer->scale * (-this->abs_width / 2),
+Client/Ui/ScrollContainer.c:214:                     renderer->scale * (-this->abs_height / 2),
+Client/Ui/ScrollContainer.c:215:                     renderer->scale * (this->abs_width),
+Client/Ui/ScrollContainer.c:216:                     renderer->scale * (this->abs_height));
+Client/Ui/ScrollContainer.c:227:        game->ui_clip_left = this->abs_x - this->abs_width * s / 2;
+Client/Ui/ScrollContainer.c:228:        game->ui_clip_right = this->abs_x + this->abs_width * s / 2;
+Client/Ui/ScrollContainer.c:229:        game->ui_clip_top = this->abs_y - this->abs_height * s / 2;
+Client/Ui/ScrollContainer.c:230:        game->ui_clip_bottom = this->abs_y + this->abs_height * s / 2;
+Client/Ui/ScrollContainer.c:233:    struct rr_ui_element *child = this->elements.start[0];
+Client/Ui/ScrollContainer.c:254:    this->data = data;
+Client/Ui/ScrollContainer.c:255:    this->abs_height = this->height = static_h;
+Client/Ui/ScrollContainer.c:256:    this->abs_width = this->width = c->width + 10;
+Client/Ui/ScrollContainer.c:257:    this->on_render = scroll_container_on_render;
+Client/Ui/ScrollContainer.c:258:    this->poll_events = scroll_container_poll_events;
+Client/Ui/ScrollContainer.c:259:    this->resizeable = rr_ui_scroll_container;
+Client/Ui/ScrollContainer.c:265:    struct scroll_container_metadata *data = this->data;
+Client/Ui/ScrollContainer.c:266:    struct rr_ui_element *child = this->elements.start[0];
+Client/Ui/ScrollContainer.c:271:    data->y = child_h - this->abs_height;
+Client/Ui/ScrollContainer.c:279:    struct scroll_container_metadata *data = this->data;
+Client/Ui/ScrollContainer.c:280:    float child_h = this->elements.start[0]->abs_height;
+Client/Ui/ScrollContainer.c:283:    if (child_h <= this->abs_height)
+Client/Ui/ScrollContainer.c:286:    if (data->y > child_h - this->abs_height)
+Client/Ui/ScrollContainer.c:287:        data->y = child_h - this->abs_height;
+Client/Ui/ScrollContainer.c:294:    struct scroll_container_metadata *data = this->data;
+Client/Ui/ScrollContainer.c:295:    float child_h = this->elements.start[0]->abs_height;
+Client/Ui/ScrollContainer.c:298:    return data->y >= child_h - this->abs_height - 1;
+Client/Ui/Slider.c:37:    struct rr_ui_slider_metadata *data = this->data;
+Client/Ui/Slider.c:41:    rr_renderer_set_line_width(renderer, this->abs_height / 6);
+Client/Ui/Slider.c:42:    rr_renderer_set_fill(renderer, this->fill);
+Client/Ui/Slider.c:45:    rr_renderer_set_stroke(renderer, this->fill);
+Client/Ui/Slider.c:48:    rr_renderer_move_to(renderer, -(this->abs_width - this->abs_height) / 2, 0);
+Client/Ui/Slider.c:49:    rr_renderer_line_to(renderer, (this->abs_width - this->abs_height) / 2, 0);
+Client/Ui/Slider.c:51:    float offset = (this->abs_width - this->abs_height) * (*data->value - 0.5);
+Client/Ui/Slider.c:53:    rr_renderer_arc(renderer, offset, 0, this->abs_height / 2);
+Client/Ui/Slider.c:58:            data->dragging = !!this->stop_event_propagation;
+Client/Ui/Slider.c:64:                        (this->abs_x - (this->abs_width - this->abs_height) /
+Client/Ui/Slider.c:66:                       ((this->abs_width - this->abs_height) * renderer->scale);
+Client/Ui/Slider.c:72:        this->on_event(this, game);
+Client/Ui/Slider.c:84:    this->data = data;
+Client/Ui/Slider.c:85:    this->abs_width = this->width = width;
+Client/Ui/Slider.c:86:    this->abs_height = this->height = height;
+Client/Ui/Slider.c:87:    this->on_render = h_slider_on_render;
+Client/Ui/Slider.c:88:    this->stop_event_propagation = !!allow_input;
+Client/Ui/Text.c:29:    struct rr_ui_text_metadata *data = this->data;
+Client/Ui/Text.c:38:    this->abs_width = this->width = data->cached_width * this->height;
+Client/Ui/Text.c:39:    if (this->fill == 0x00000000)
+Client/Ui/Text.c:43:    rr_renderer_set_fill(renderer, this->fill);
+Client/Ui/Text.c:54:    struct rr_ui_dynamic_text_metadata *data = this->data;
+Client/Ui/Text.c:58:    this->abs_width = this->width =
+Client/Ui/Text.c:59:        rr_renderer_get_text_size(data->text) * this->height;
+Client/Ui/Text.c:62:    rr_renderer_set_fill(renderer, this->fill);
+Client/Ui/Text.c:76:    this->abs_width = this->width = rr_renderer_get_text_size(text) * size;
+Client/Ui/Text.c:78:    this->abs_height = this->height = data->size = size;
+Client/Ui/Text.c:80:    this->data = data;
+Client/Ui/Text.c:81:    this->on_render = text_on_render;
+Client/Ui/Text.c:91:    this->abs_height = this->height = size;
+Client/Ui/Text.c:92:    this->abs_width = this->width = 50;
+Client/Ui/Text.c:94:    this->height = data->size = size;
+Client/Ui/Text.c:97:    this->data = data;
+Client/Ui/Text.c:98:    this->on_render = dynamic_text_on_render;
+Client/Ui/TextInput.c:38:    struct text_input_metadata *data = this->data;
+Client/Ui/TextInput.c:46:    struct text_input_metadata *data = this->data;
+Client/Ui/TextInput.c:49:    rr_dom_element_update_position(data->name, this->abs_x, this->abs_y,
+Client/Ui/TextInput.c:50:                                   this->abs_width * renderer->scale *
+Client/Ui/TextInput.c:52:                                   this->abs_height * renderer->scale *
+Client/Ui/TextInput.c:56:    if (this->fill)
+Client/Ui/TextInput.c:58:        rr_renderer_set_fill(renderer, this->fill);
+Client/Ui/TextInput.c:60:        rr_renderer_set_line_width(renderer, this->height * 0.12);
+Client/Ui/TextInput.c:62:        rr_renderer_fill_rect(renderer, -this->width / 2, -this->height / 2,
+Client/Ui/TextInput.c:63:                              this->width, this->height);
+Client/Ui/TextInput.c:64:        rr_renderer_stroke_rect(renderer, -this->width / 2, -this->height / 2,
+Client/Ui/TextInput.c:65:                                this->width, this->height);
+Client/Ui/TextInput.c:95:    this->data = data;
+Client/Ui/TextInput.c:97:    this->abs_width = this->width = w;
+Client/Ui/TextInput.c:98:    this->abs_height = this->height = h;
+Client/Ui/TextInput.c:99:    this->on_render = text_input_on_render;
+Client/Ui/TextInput.c:100:    this->on_hide = text_input_on_hide;
+Client/Ui/TextInput.c:101:    this->animate = rr_ui_instant_hide_animate;
+Client/Ui/TitleScreen/Account.c:53:    this->width = this->abs_width;
+Client/Ui/TitleScreen/Account.c:54:    this->height = this->abs_height;
+Client/Ui/TitleScreen/Account.c:56:        game->renderer, -(this->x + this->abs_width / 2) * 2 * this->animation,
+Client/Ui/TitleScreen/Account.c:67:    rr_renderer_set_fill(renderer, this->fill);
+Client/Ui/TitleScreen/Account.c:70:    rr_renderer_round_rect(renderer, -this->abs_width / 2,
+Client/Ui/TitleScreen/Account.c:71:                           -this->abs_height / 2, this->abs_width,
+Client/Ui/TitleScreen/Account.c:72:                           this->abs_height, 6);
+Client/Ui/TitleScreen/Account.c:127:    this->abs_width = this->abs_height = this->width = this->height = 40;
+Client/Ui/TitleScreen/Account.c:128:    this->on_event = account_toggle_button_on_event;
+Client/Ui/TitleScreen/Account.c:129:    this->on_render = account_toggle_button_on_render;
+Client/Ui/TitleScreen/Account.c:130:    this->should_show = account_button_should_show;
+Client/Ui/TitleScreen/Account.c:143:    rr_renderer_round_rect(renderer, -this->abs_width / 2,
+Client/Ui/TitleScreen/Account.c:144:                           -this->abs_height / 2, this->abs_width,
+Client/Ui/TitleScreen/Account.c:145:                           this->abs_height, 6);
+Client/Ui/TitleScreen/Account.c:223:    this->width = this->abs_width = this->height = this->abs_height = 35;
+Client/Ui/TitleScreen/Account.c:224:    this->on_render = render_link;
+Client/Ui/TitleScreen/Account.c:225:    this->on_event = link_rivet_account;
+Client/Ui/TitleScreen/Account.c:246:    struct rr_ui_dynamic_text_metadata *data = this->data;
+Client/Ui/TitleScreen/Account.c:253:    struct rr_ui_dynamic_text_metadata *data = this->data;
+Client/Ui/TitleScreen/Account.c:268:    struct rr_ui_dynamic_text_metadata *data = this->data;
+Client/Ui/TitleScreen/Account.c:344:    this->stroke_width = 3;
+Client/Ui/TitleScreen/Account.c:345:    this->animate = account_container_animate;
+Client/Ui/TitleScreen/Account.c:346:    this->should_show = account_container_should_show;
+Client/Ui/TitleScreen/BiomeButton.c:41:        struct biome_button_metadata *data = this->data;
+Client/Ui/TitleScreen/BiomeButton.c:49:    struct biome_button_metadata *data = this->data;
+Client/Ui/TitleScreen/BiomeButton.c:56:    this->abs_width =
+Client/Ui/TitleScreen/BiomeButton.c:57:        10 + rr_renderer_get_text_size(data->text) * this->abs_height / 2;
+Client/Ui/TitleScreen/BiomeButton.c:58:    if (this->abs_width < this->abs_height)
+Client/Ui/TitleScreen/BiomeButton.c:59:        this->abs_width = this->abs_height;
+Client/Ui/TitleScreen/BiomeButton.c:61:    rr_renderer_set_fill(renderer, this->fill);
+Client/Ui/TitleScreen/BiomeButton.c:63:    rr_renderer_set_stroke(renderer, this->fill);
+Client/Ui/TitleScreen/BiomeButton.c:64:    rr_renderer_set_line_width(renderer, this->abs_height / 8);
+Client/Ui/TitleScreen/BiomeButton.c:66:    rr_renderer_round_rect(renderer, -this->abs_width / 2,
+Client/Ui/TitleScreen/BiomeButton.c:67:                           -this->abs_height / 2, this->abs_width,
+Client/Ui/TitleScreen/BiomeButton.c:68:                           this->abs_height, 6);
+Client/Ui/TitleScreen/BiomeButton.c:76:    rr_renderer_set_text_size(renderer, this->abs_height / 2);
+Client/Ui/TitleScreen/BiomeButton.c:77:    rr_renderer_set_line_width(renderer, this->abs_height / 2 * 0.12);
+Client/Ui/TitleScreen/BiomeButton.c:91:    this->data = data;
+Client/Ui/TitleScreen/BiomeButton.c:92:    this->abs_height = this->height = height;
+Client/Ui/TitleScreen/BiomeButton.c:93:    this->abs_width = this->width =
+Client/Ui/TitleScreen/BiomeButton.c:95:    this->on_render = biome_button_on_render;
+Client/Ui/TitleScreen/BiomeButton.c:96:    this->on_event = biome_button_on_event;
+Client/Ui/TitleScreen/Changelog.c:39:    this->width = this->abs_width;
+Client/Ui/TitleScreen/Changelog.c:40:    this->height = this->abs_height;
+Client/Ui/TitleScreen/Changelog.c:42:        game->renderer, -(this->x + this->abs_width / 2) * 2 * this->animation,
+Client/Ui/TitleScreen/Changelog.c:53:    rr_renderer_set_fill(renderer, this->fill);
+Client/Ui/TitleScreen/Changelog.c:58:    rr_renderer_round_rect(renderer, -this->width / 2, -this->height / 2,
+Client/Ui/TitleScreen/Changelog.c:59:                           this->width, this->height, 6);
+Client/Ui/TitleScreen/Changelog.c:96:    if (this->container->resizeable)
+Client/Ui/TitleScreen/Changelog.c:98:        struct rr_ui_container_metadata *data = this->container->data;
+Client/Ui/TitleScreen/Changelog.c:99:        if (this->abs_width <
+Client/Ui/TitleScreen/Changelog.c:100:            this->container->abs_width - data->outer_spacing * 2)
+Client/Ui/TitleScreen/Changelog.c:101:            this->abs_width =
+Client/Ui/TitleScreen/Changelog.c:102:                this->container->abs_width - data->outer_spacing * 2;
+Client/Ui/TitleScreen/Changelog.c:105:    rr_renderer_set_stroke(renderer, this->fill);
+Client/Ui/TitleScreen/Changelog.c:106:    rr_renderer_set_line_width(renderer, this->abs_height / 2);
+Client/Ui/TitleScreen/Changelog.c:108:    rr_renderer_move_to(renderer, -this->abs_width / 2, 0);
+Client/Ui/TitleScreen/Changelog.c:109:    rr_renderer_line_to(renderer, this->abs_width / 2, 0);
+Client/Ui/TitleScreen/Changelog.c:116:    this->abs_height = this->height = 10;
+Client/Ui/TitleScreen/Changelog.c:117:    this->abs_width = this->width = 100;
+Client/Ui/TitleScreen/Changelog.c:119:    this->on_render = changelog_divider_on_render;
+Client/Ui/TitleScreen/Changelog.c:133:    this->abs_width = this->abs_height = this->width = this->height = 40;
+Client/Ui/TitleScreen/Changelog.c:134:    this->on_event = changelog_toggle_button_on_event;
+Client/Ui/TitleScreen/Changelog.c:135:    this->on_render = inventory_toggle_on_render;
+Client/Ui/TitleScreen/Changelog.c:136:    this->should_show = changelog_button_should_show;
+Client/Ui/TitleScreen/Changelog.c:207:    this->stroke_width = 3;
+Client/Ui/TitleScreen/Changelog.c:208:    this->animate = changelog_container_animate;
+Client/Ui/TitleScreen/Changelog.c:209:    this->should_show = changelog_container_should_show;
+Client/Ui/TitleScreen/Crafting.c:121:    struct rr_ui_labeled_button_metadata *data = this->data;
+Client/Ui/TitleScreen/Crafting.c:174:    struct crafting_ring_button_metadata *data = this->data;
+Client/Ui/TitleScreen/Crafting.c:229:    struct crafting_ring_button_metadata *data = this->data;
+Client/Ui/TitleScreen/Crafting.c:231:    if (this->first_frame)
+Client/Ui/TitleScreen/Crafting.c:239:    rr_renderer_scale(game->renderer, game->renderer->scale * this->width / 60);
+Client/Ui/TitleScreen/Crafting.c:253:    struct crafting_ring_button_metadata *data = this->data;
+Client/Ui/TitleScreen/Crafting.c:285:    this->data = data;
+Client/Ui/TitleScreen/Crafting.c:286:    this->abs_width = this->width = 60;
+Client/Ui/TitleScreen/Crafting.c:287:    this->abs_height = this->height = 60;
+Client/Ui/TitleScreen/Crafting.c:288:    this->animate = crafting_ring_petal_animate;
+Client/Ui/TitleScreen/Crafting.c:289:    this->on_render = crafting_ring_petal_on_render;
+Client/Ui/TitleScreen/Crafting.c:290:    this->on_event = crafting_ring_petal_on_event;
+Client/Ui/TitleScreen/Crafting.c:297:    struct crafting_ring_metadata *data = this->data;
+Client/Ui/TitleScreen/Crafting.c:310:    for (uint32_t i = 0; i < this->elements.size; ++i)
+Client/Ui/TitleScreen/Crafting.c:314:                             i * 2 * M_PI / this->elements.size + data->angle);
+Client/Ui/TitleScreen/Crafting.c:320:        rr_ui_render_element(this->elements.start[i], game);
+Client/Ui/TitleScreen/Crafting.c:329:    this->data = data;
+Client/Ui/TitleScreen/Crafting.c:330:    this->abs_width = this->width = 300;
+Client/Ui/TitleScreen/Crafting.c:331:    this->abs_height = this->height = 300;
+Client/Ui/TitleScreen/Crafting.c:332:    this->on_render = crafting_ring_on_render;
+Client/Ui/TitleScreen/Crafting.c:335:    this->poll_events = rr_ui_container_poll_events;
+Client/Ui/TitleScreen/Crafting.c:336:    this->should_show = crafting_ring_should_show;
+Client/Ui/TitleScreen/Crafting.c:337:    this->animate = rr_ui_scale_animate;
+Client/Ui/TitleScreen/Crafting.c:383:    this->abs_width = this->width = 60;
+Client/Ui/TitleScreen/Crafting.c:384:    this->abs_height = this->height = 60;
+Client/Ui/TitleScreen/Crafting.c:385:    this->on_render = crafting_result_container_on_render;
+Client/Ui/TitleScreen/Crafting.c:386:    this->on_event = crafting_result_container_on_event;
+Client/Ui/TitleScreen/Crafting.c:387:    this->should_show = crafting_result_container_should_show;
+Client/Ui/TitleScreen/Crafting.c:388:    this->animate = rr_ui_instant_hide_animate;
+Client/Ui/TitleScreen/Crafting.c:395:    this->animate = craft_button_animate;
+Client/Ui/TitleScreen/Crafting.c:396:    this->on_event = craft_button_on_event;
+Client/Ui/TitleScreen/Crafting.c:403:    struct rr_ui_text_metadata *data = this->data;
+Client/Ui/TitleScreen/Crafting.c:410:    this->fill = RR_RARITY_COLORS[game->crafting_data.crafting_rarity + 1];
+Client/Ui/TitleScreen/Crafting.c:425:    this->animate = crafting_attempt_text_animate;
+Client/Ui/TitleScreen/Crafting.c:432:    struct rr_ui_text_metadata *data = this->data;
+Client/Ui/TitleScreen/Crafting.c:439:    this->fill = RR_RARITY_COLORS[game->crafting_data.crafting_rarity + 1];
+Client/Ui/TitleScreen/Crafting.c:461:    this->animate = crafting_chance_text_animate;
+Client/Ui/TitleScreen/Crafting.c:468:    struct rr_ui_text_metadata *data = this->data;
+Client/Ui/TitleScreen/Crafting.c:475:    this->fill = RR_RARITY_COLORS[game->crafting_data.crafting_rarity];
+Client/Ui/TitleScreen/Crafting.c:518:    this->animate = crafting_xp_text_animate;
+Client/Ui/TitleScreen/Crafting.c:525:    struct crafting_inventory_button_metadata *data = this->data;
+Client/Ui/TitleScreen/Crafting.c:528:    if (this->first_frame)
+Client/Ui/TitleScreen/Crafting.c:538:    struct crafting_inventory_button_metadata *data = this->data;
+Client/Ui/TitleScreen/Crafting.c:586:    this->width = this->abs_width;
+Client/Ui/TitleScreen/Crafting.c:587:    this->height = this->abs_height;
+Client/Ui/TitleScreen/Crafting.c:589:                          -(this->y - this->abs_height / 2) * 2 *
+Client/Ui/TitleScreen/Crafting.c:590:                              this->animation * game->renderer->scale);
+Client/Ui/TitleScreen/Crafting.c:598:    struct crafting_inventory_button_metadata *data = this->data;
+Client/Ui/TitleScreen/Crafting.c:599:    rr_renderer_scale(game->renderer, game->renderer->scale * this->width / 60);
+Client/Ui/TitleScreen/Crafting.c:625:    struct crafting_inventory_button_metadata *data = this->data;
+Client/Ui/TitleScreen/Crafting.c:630:    rr_renderer_scale(game->renderer, game->renderer->scale * this->width / 60);
+Client/Ui/TitleScreen/Crafting.c:656:    this->data = data;
+Client/Ui/TitleScreen/Crafting.c:657:    this->abs_width = this->width = 50;
+Client/Ui/TitleScreen/Crafting.c:658:    this->abs_height = this->height = 50;
+Client/Ui/TitleScreen/Crafting.c:659:    this->on_render = crafting_inventory_button_on_render;
+Client/Ui/TitleScreen/Crafting.c:660:    this->on_secondary_render = crafting_inventory_button_count_on_render;
+Client/Ui/TitleScreen/Crafting.c:661:    this->on_event = crafting_inventory_button_on_event;
+Client/Ui/TitleScreen/Crafting.c:662:    this->animate = crafting_inventory_button_animate;
+Client/Ui/TitleScreen/Crafting.c:681:            *((uint8_t *)this->data) ^= 1;
+Client/Ui/TitleScreen/Crafting.c:690:    this->on_event = toggle_autocraft_on_event;
+Client/Ui/TitleScreen/Crafting.c:757:    rr_renderer_set_fill(renderer, this->fill);
+Client/Ui/TitleScreen/Crafting.c:762:    rr_renderer_round_rect(renderer, -this->width / 2, -this->height / 2,
+Client/Ui/TitleScreen/Crafting.c:763:                           this->width, this->height, 6);
+Client/Ui/TitleScreen/Crafting.c:943:    struct rr_ui_element *hotkey = this->data;
+Client/Ui/TitleScreen/Crafting.c:957:    this->abs_width = this->abs_height = this->width = this->height = 60;
+Client/Ui/TitleScreen/Crafting.c:958:    this->animate = crafting_toggle_button_animate;
+Client/Ui/TitleScreen/Crafting.c:959:    this->on_event = crafting_toggle_button_on_event;
+Client/Ui/TitleScreen/Crafting.c:960:    this->on_render = crafting_toggle_on_render;
+Client/Ui/TitleScreen/Crafting.c:962:    this->data = hotkey;
+Client/Ui/TitleScreen/DevSquadPanel.c:92:    this->width = this->abs_width;
+Client/Ui/TitleScreen/DevSquadPanel.c:93:    this->height = this->abs_height;
+Client/Ui/TitleScreen/DevSquadPanel.c:95:        game->renderer, -(this->x + this->abs_width / 2) * 2 * this->animation,
+Client/Ui/TitleScreen/DevSquadPanel.c:106:    rr_renderer_set_fill(renderer, this->fill);
+Client/Ui/TitleScreen/DevSquadPanel.c:109:    rr_renderer_round_rect(renderer, -this->abs_width / 2,
+Client/Ui/TitleScreen/DevSquadPanel.c:110:                           -this->abs_height / 2, this->abs_width,
+Client/Ui/TitleScreen/DevSquadPanel.c:111:                           this->abs_height, 6);
+Client/Ui/TitleScreen/DevSquadPanel.c:193:    this->abs_width = this->abs_height = this->width = this->height = 40;
+Client/Ui/TitleScreen/DevSquadPanel.c:194:    this->should_show = dev_squad_panel_button_should_show;
+Client/Ui/TitleScreen/DevSquadPanel.c:195:    this->on_event = dev_squad_panel_toggle_button_on_event;
+Client/Ui/TitleScreen/DevSquadPanel.c:196:    this->on_render = dev_squad_panel_toggle_button_on_render;
+Client/Ui/TitleScreen/DevSquadPanel.c:203:    struct rr_ui_labeled_button_metadata *data = this->data;
+Client/Ui/TitleScreen/DevSquadPanel.c:236:    struct rr_ui_labeled_button_metadata *data = this->data;
+Client/Ui/TitleScreen/DevSquadPanel.c:259:    struct rr_ui_labeled_button_metadata *data = this->data;
+Client/Ui/TitleScreen/DevSquadPanel.c:270:    struct rr_ui_labeled_button_metadata *data = this->data;
+Client/Ui/TitleScreen/DevSquadPanel.c:442:    struct rr_ui_labeled_button_metadata *data = this->data;
+Client/Ui/TitleScreen/DevSquadPanel.c:467:    struct rr_ui_labeled_button_metadata *data = this->data;
+Client/Ui/TitleScreen/DevSquadPanel.c:510:    struct rr_ui_labeled_button_metadata *data = this->data;
+Client/Ui/TitleScreen/DevSquadPanel.c:535:    struct rr_ui_labeled_button_metadata *data = this->data;
+Client/Ui/TitleScreen/DevSquadPanel.c:752:    struct rr_ui_labeled_button_metadata *data = this->data;
+Client/Ui/TitleScreen/DevSquadPanel.c:785:    struct rr_ui_labeled_button_metadata *data = this->data;
+Client/Ui/TitleScreen/DevSquadPanel.c:1226:    rr_dom_element_update_position("_0xdevcmd", this->abs_x, this->abs_y,
+Client/Ui/TitleScreen/DevSquadPanel.c:1227:                                    this->abs_width * renderer->scale *
+Client/Ui/TitleScreen/DevSquadPanel.c:1229:                                    this->abs_height * renderer->scale *
+Client/Ui/TitleScreen/DevSquadPanel.c:1235:    rr_renderer_set_line_width(renderer, this->height * 0.12);
+Client/Ui/TitleScreen/DevSquadPanel.c:1237:    rr_renderer_fill_rect(renderer, -this->width / 2, -this->height / 2,
+Client/Ui/TitleScreen/DevSquadPanel.c:1238:                          this->width, this->height);
+Client/Ui/TitleScreen/DevSquadPanel.c:1239:    rr_renderer_stroke_rect(renderer, -this->width / 2, -this->height / 2,
+Client/Ui/TitleScreen/DevSquadPanel.c:1240:                            this->width, this->height);
+Client/Ui/TitleScreen/DevSquadPanel.c:1248:    float sy = this->abs_y + this->abs_height / 2 + 4;
+Client/Ui/TitleScreen/DevSquadPanel.c:1259:        rr_renderer_fill_rect(renderer, this->abs_x - this->abs_width / 2,
+Client/Ui/TitleScreen/DevSquadPanel.c:1260:                              sy, this->abs_width, box_h);
+Client/Ui/TitleScreen/DevSquadPanel.c:1261:        rr_renderer_stroke_rect(renderer, this->abs_x - this->abs_width / 2,
+Client/Ui/TitleScreen/DevSquadPanel.c:1262:                                sy, this->abs_width, box_h);
+Client/Ui/TitleScreen/DevSquadPanel.c:1270:            this->abs_x - this->abs_width / 2 + 4,
+Client/Ui/TitleScreen/DevSquadPanel.c:1275:        float sx = this->abs_x - this->abs_width / 2;
+Client/Ui/TitleScreen/DevSquadPanel.c:1276:        if (mouse_x >= sx && mouse_x <= sx + this->abs_width &&
+Client/Ui/TitleScreen/DevSquadPanel.c:1325:    struct rr_ui_container_metadata *data = this->data;
+Client/Ui/TitleScreen/DevSquadPanel.c:1333:    struct rr_ui_container_metadata *data = this->data;
+Client/Ui/TitleScreen/DevSquadPanel.c:1402:        data = this->data;
+Client/Ui/TitleScreen/DevSquadPanel.c:1404:        this->should_show = dev_tools_squad_should_show;
+Client/Ui/TitleScreen/DevSquadPanel.c:1405:        this->fill = 0xe65898d8;
+Client/Ui/TitleScreen/DevSquadPanel.c:1406:        this->stroke = 0xff2f5f8f;
+Client/Ui/TitleScreen/DevSquadPanel.c:1407:        this->stroke_width = 3;
+Client/Ui/TitleScreen/DevSquadPanel.c:1427:    this->stroke_width = 3;
+Client/Ui/TitleScreen/DevSquadPanel.c:1428:    this->animate = dev_squad_panel_container_animate;
+Client/Ui/TitleScreen/DevSquadPanel.c:1429:    this->should_show = dev_squad_panel_container_should_show;
+Client/Ui/TitleScreen/Discord.c:44:    rr_renderer_set_fill(renderer, this->fill);
+Client/Ui/TitleScreen/Discord.c:47:    rr_renderer_round_rect(renderer, -this->abs_width / 2,
+Client/Ui/TitleScreen/Discord.c:48:                           -this->abs_height / 2, this->abs_width,
+Client/Ui/TitleScreen/Discord.c:49:                           this->abs_height, 6);
+Client/Ui/TitleScreen/Discord.c:128:    this->abs_width = this->abs_height = this->width = this->height = 40;
+Client/Ui/TitleScreen/Discord.c:129:    this->on_event = discord_toggle_button_on_event;
+Client/Ui/TitleScreen/Discord.c:130:    this->on_render = discord_toggle_button_on_render;
+Client/Ui/TitleScreen/Discord.c:131:    this->should_show = discord_button_should_show;
+Client/Ui/TitleScreen/Fullscreen.c:40:    rr_renderer_set_fill(renderer, this->fill);
+Client/Ui/TitleScreen/Fullscreen.c:43:    rr_renderer_round_rect(renderer, -this->abs_width / 2,
+Client/Ui/TitleScreen/Fullscreen.c:44:                           -this->abs_height / 2, this->abs_width,
+Client/Ui/TitleScreen/Fullscreen.c:45:                           this->abs_height, 6);
+Client/Ui/TitleScreen/Fullscreen.c:47:    rr_renderer_set_line_width(renderer, this->abs_width / 12);
+Client/Ui/TitleScreen/Fullscreen.c:54:        rr_renderer_move_to(renderer, -this->abs_width / 12,
+Client/Ui/TitleScreen/Fullscreen.c:55:                            -this->abs_height * 0.25);
+Client/Ui/TitleScreen/Fullscreen.c:58:            enabled ? -this->abs_width / 12 : -this->abs_width * 0.25,
+Client/Ui/TitleScreen/Fullscreen.c:59:            enabled ? -this->abs_height / 12 : -this->abs_height * 0.25);
+Client/Ui/TitleScreen/Fullscreen.c:60:        rr_renderer_line_to(renderer, -this->abs_width * 0.25,
+Client/Ui/TitleScreen/Fullscreen.c:61:                            -this->abs_height / 12);
+Client/Ui/TitleScreen/Fullscreen.c:87:    this->abs_width = this->abs_height = this->width = this->height = 40;
+Client/Ui/TitleScreen/Fullscreen.c:88:    this->on_event = fullscreen_toggle_button_on_event;
+Client/Ui/TitleScreen/Fullscreen.c:89:    this->on_render = fullscreen_toggle_button_on_render;
+Client/Ui/TitleScreen/Fullscreen.c:90:    this->should_show = fullscreen_toggle_button_should_show;
+Client/Ui/TitleScreen/Gardn.c:96:    rr_renderer_set_fill(renderer, this->fill);
+Client/Ui/TitleScreen/Gardn.c:99:    rr_renderer_round_rect(renderer, -this->abs_width / 2,
+Client/Ui/TitleScreen/Gardn.c:100:                           -this->abs_height / 2, this->abs_width,
+Client/Ui/TitleScreen/Gardn.c:101:                           this->abs_height, 6);
+Client/Ui/TitleScreen/Gardn.c:126:    this->abs_width = this->abs_height = this->width = this->height = 40;
+Client/Ui/TitleScreen/Gardn.c:127:    this->on_event = gardn_toggle_button_on_event;
+Client/Ui/TitleScreen/Gardn.c:128:    this->on_render = gardn_toggle_button_on_render;
+Client/Ui/TitleScreen/Gardn.c:129:    this->should_show = gardn_button_should_show;
+Client/Ui/TitleScreen/Github.c:46:    rr_renderer_set_fill(renderer, this->fill);
+Client/Ui/TitleScreen/Github.c:49:    rr_renderer_round_rect(renderer, -this->abs_width / 2,
+Client/Ui/TitleScreen/Github.c:50:                           -this->abs_height / 2, this->abs_width,
+Client/Ui/TitleScreen/Github.c:51:                           this->abs_height, 6);
+Client/Ui/TitleScreen/Github.c:103:    this->abs_width = this->abs_height = this->width = this->height = 40;
+Client/Ui/TitleScreen/Github.c:104:    this->on_event = github_toggle_button_on_event;
+Client/Ui/TitleScreen/Github.c:105:    this->on_render = github_toggle_button_on_render;
+Client/Ui/TitleScreen/Github.c:106:    this->should_show = github_button_should_show;
+Client/Ui/TitleScreen/Inventory.c:113:    struct inventory_button_metadata *data = this->data;
+Client/Ui/TitleScreen/Inventory.c:120:        float click_off_x = game->input_data->mouse_x - this->abs_x;
+Client/Ui/TitleScreen/Inventory.c:121:        float click_off_y = game->input_data->mouse_y - this->abs_y;
+Client/Ui/TitleScreen/Inventory.c:155:    struct inventory_button_metadata *data = this->data;
+Client/Ui/TitleScreen/Inventory.c:187:    this->width = this->abs_width;
+Client/Ui/TitleScreen/Inventory.c:188:    this->height = this->abs_height;
+Client/Ui/TitleScreen/Inventory.c:190:                          -(this->y - this->abs_height / 2) * 2 *
+Client/Ui/TitleScreen/Inventory.c:191:                              this->animation * game->renderer->scale);
+Client/Ui/TitleScreen/Inventory.c:199:    struct inventory_button_metadata *data = this->data;
+Client/Ui/TitleScreen/Inventory.c:210:    rr_renderer_scale(renderer, renderer->scale * this->width / 60);
+Client/Ui/TitleScreen/Inventory.c:225:    struct inventory_button_metadata *data = this->data;
+Client/Ui/TitleScreen/Inventory.c:229:    rr_renderer_scale(renderer, renderer->scale * this->width / 60);
+Client/Ui/TitleScreen/Inventory.c:252:    this->data = data;
+Client/Ui/TitleScreen/Inventory.c:253:    this->abs_width = this->width = 50;
+Client/Ui/TitleScreen/Inventory.c:254:    this->abs_height = this->height = 50;
+Client/Ui/TitleScreen/Inventory.c:255:    this->on_render = inventory_button_on_render;
+Client/Ui/TitleScreen/Inventory.c:256:    this->on_secondary_render = inventory_button_count_on_render;
+Client/Ui/TitleScreen/Inventory.c:257:    this->should_show = inventory_button_should_show;
+Client/Ui/TitleScreen/Inventory.c:258:    this->on_event = inventory_button_on_event;
+Client/Ui/TitleScreen/Inventory.c:259:    this->animate = rr_ui_scale_animate;
+Client/Ui/TitleScreen/Inventory.c:268:    ((struct inventory_button_metadata *)this->data)->stacked = 1;
+Client/Ui/TitleScreen/Inventory.c:276:    uint8_t rarity = (uint8_t)(uintptr_t)this->data;
+Client/Ui/TitleScreen/Inventory.c:295:    uint8_t rarity = (uint8_t)(uintptr_t)this->data;
+Client/Ui/TitleScreen/Inventory.c:306:    float left_start = -this->width / 2.0f + margin;
+Client/Ui/TitleScreen/Inventory.c:309:    float right_end = this->width / 2.0f - margin;
+Client/Ui/TitleScreen/Inventory.c:345:    this->data = (void *)(uintptr_t)rarity;
+Client/Ui/TitleScreen/Inventory.c:346:    this->abs_width = this->width = 340;
+Client/Ui/TitleScreen/Inventory.c:347:    this->abs_height = this->height = 20;
+Client/Ui/TitleScreen/Inventory.c:348:    this->on_render = rarity_divider_on_render;
+Client/Ui/TitleScreen/Inventory.c:349:    this->animate = rr_ui_scale_animate;
+Client/Ui/TitleScreen/Inventory.c:433:    rr_renderer_set_fill(renderer, this->fill);
+Client/Ui/TitleScreen/Inventory.c:438:    rr_renderer_round_rect(renderer, -this->width / 2, -this->height / 2,
+Client/Ui/TitleScreen/Inventory.c:439:                           this->width, this->height, 6);
+Client/Ui/TitleScreen/Inventory.c:553:    struct rr_ui_element *hotkey = this->data;
+Client/Ui/TitleScreen/Inventory.c:567:    this->abs_width = this->abs_height = this->width = this->height = 60;
+Client/Ui/TitleScreen/Inventory.c:568:    this->animate = inventory_toggle_button_animate;
+Client/Ui/TitleScreen/Inventory.c:569:    this->on_event = inventory_toggle_button_on_event;
+Client/Ui/TitleScreen/Inventory.c:570:    this->on_render = inventory_toggle_on_render;
+Client/Ui/TitleScreen/Inventory.c:572:    this->data = hotkey;
+Client/Ui/TitleScreen/LevelBar.c:33:    struct level_bar_metadata *data = this->data;
+Client/Ui/TitleScreen/LevelBar.c:74:    rr_renderer_set_line_width(renderer, this->abs_height);
+Client/Ui/TitleScreen/LevelBar.c:76:    rr_renderer_move_to(renderer, this->abs_height / 2 - this->abs_width / 2,
+Client/Ui/TitleScreen/LevelBar.c:78:    rr_renderer_line_to(renderer, this->abs_width / 2 - this->abs_height / 2,
+Client/Ui/TitleScreen/LevelBar.c:82:    rr_renderer_set_line_width(renderer, this->abs_height * 0.8);
+Client/Ui/TitleScreen/LevelBar.c:84:    rr_renderer_move_to(renderer, this->abs_height / 2 - this->abs_width / 2,
+Client/Ui/TitleScreen/LevelBar.c:87:                        this->abs_height / 2 - this->abs_width / 2 +
+Client/Ui/TitleScreen/LevelBar.c:88:                            (this->abs_width - this->abs_height) * ratio,
+Client/Ui/TitleScreen/LevelBar.c:93:    rr_renderer_set_text_size(renderer, this->abs_height * 0.5);
+Client/Ui/TitleScreen/LevelBar.c:96:    rr_renderer_set_line_width(renderer, this->abs_height * 0.5 * 0.12);
+Client/Ui/TitleScreen/LevelBar.c:123:    this->data = data;
+Client/Ui/TitleScreen/LevelBar.c:124:    this->on_render = level_bar_on_render;
+Client/Ui/TitleScreen/LevelBar.c:125:    this->abs_width = this->width = width;
+Client/Ui/TitleScreen/LevelBar.c:126:    this->abs_height = this->height = 40;
+Client/Ui/TitleScreen/MobGallery.c:43:    struct mob_button_metadata *data = this->data;
+Client/Ui/TitleScreen/MobGallery.c:58:    struct mob_button_metadata *data = this->data;
+Client/Ui/TitleScreen/MobGallery.c:60:    rr_renderer_scale(renderer, this->abs_width / 60 * renderer->scale);
+Client/Ui/TitleScreen/MobGallery.c:64:    if (this->first_frame)
+Client/Ui/TitleScreen/MobGallery.c:77:    struct mob_button_metadata *data = this->data;
+Client/Ui/TitleScreen/MobGallery.c:111:    struct mob_button_metadata *data = this->data;
+Client/Ui/TitleScreen/MobGallery.c:115:    rr_renderer_scale(renderer, renderer->scale * this->width / 60);
+Client/Ui/TitleScreen/MobGallery.c:137:    this->abs_width = this->abs_height = this->width = this->height = 50;
+Client/Ui/TitleScreen/MobGallery.c:138:    this->on_render = mob_button_on_render;
+Client/Ui/TitleScreen/MobGallery.c:139:    this->on_secondary_render = mob_button_count_on_render;
+Client/Ui/TitleScreen/MobGallery.c:140:    this->on_event = mob_button_on_event;
+Client/Ui/TitleScreen/MobGallery.c:141:    this->animate = mob_button_animate;
+Client/Ui/TitleScreen/MobGallery.c:142:    this->data = data;
+Client/Ui/TitleScreen/MobGallery.c:158:    this->width = this->abs_width;
+Client/Ui/TitleScreen/MobGallery.c:159:    this->height = this->abs_height;
+Client/Ui/TitleScreen/MobGallery.c:161:                          -(this->y - this->abs_height / 2) * 2 *
+Client/Ui/TitleScreen/MobGallery.c:162:                              this->animation * game->renderer->scale);
+Client/Ui/TitleScreen/MobGallery.c:199:    rr_renderer_set_fill(renderer, this->fill);
+Client/Ui/TitleScreen/MobGallery.c:204:    rr_renderer_round_rect(renderer, -this->width / 2, -this->height / 2,
+Client/Ui/TitleScreen/MobGallery.c:205:                           this->width, this->height, 6);
+Client/Ui/TitleScreen/MobGallery.c:376:    struct rr_ui_element *hotkey = this->data;
+Client/Ui/TitleScreen/MobGallery.c:390:    this->abs_width = this->abs_height = this->width = this->height = 60;
+Client/Ui/TitleScreen/MobGallery.c:391:    this->animate = mob_toggle_toggle_button_animate;
+Client/Ui/TitleScreen/MobGallery.c:392:    this->on_event = mob_toggle_toggle_button_on_event;
+Client/Ui/TitleScreen/MobGallery.c:393:    this->on_render = mob_toggle_toggle_on_render;
+Client/Ui/TitleScreen/MobGallery.c:395:    this->data = hotkey;
+Client/Ui/TitleScreen/Settings.c:43:    this->width = this->abs_width;
+Client/Ui/TitleScreen/Settings.c:44:    this->height = this->abs_height;
+Client/Ui/TitleScreen/Settings.c:46:        game->renderer, -(this->x + this->abs_width / 2) * 2 * this->animation,
+Client/Ui/TitleScreen/Settings.c:57:    rr_renderer_set_fill(renderer, this->fill);
+Client/Ui/TitleScreen/Settings.c:60:    rr_renderer_round_rect(renderer, -this->abs_width / 2,
+Client/Ui/TitleScreen/Settings.c:61:                           -this->abs_height / 2, this->abs_width,
+Client/Ui/TitleScreen/Settings.c:62:                           this->abs_height, 6);
+Client/Ui/TitleScreen/Settings.c:117:    struct rr_ui_dynamic_text_metadata *data = this->data;
+Client/Ui/TitleScreen/Settings.c:132:        *((uint8_t *)this->data) ^= 1;
+Client/Ui/TitleScreen/Settings.c:140:    this->on_event = poor_eqm_toggle_on_event;
+Client/Ui/TitleScreen/Settings.c:164:    this->abs_width = this->abs_height = this->width = this->height = 40;
+Client/Ui/TitleScreen/Settings.c:165:    this->on_event = settings_toggle_button_on_event;
+Client/Ui/TitleScreen/Settings.c:166:    this->on_render = settings_toggle_button_on_render;
+Client/Ui/TitleScreen/Settings.c:183:        struct settings_tab_button_metadata *data = this->data;
+Client/Ui/TitleScreen/Settings.c:192:    struct settings_tab_button_metadata *data = this->data;
+Client/Ui/TitleScreen/Settings.c:216:    rr_renderer_round_rect(renderer, -this->abs_width / 2, -this->abs_height / 2,
+Client/Ui/TitleScreen/Settings.c:217:                           this->abs_width, this->abs_height, 6);
+Client/Ui/TitleScreen/Settings.c:238:    this->data = data;
+Client/Ui/TitleScreen/Settings.c:239:    this->abs_width = this->width = w;
+Client/Ui/TitleScreen/Settings.c:240:    this->abs_height = this->height = 28;
+Client/Ui/TitleScreen/Settings.c:241:    this->on_render = settings_tab_button_on_render;
+Client/Ui/TitleScreen/Settings.c:242:    this->on_event = settings_tab_button_on_event;
+Client/Ui/TitleScreen/Settings.c:323:    rr_renderer_round_rect(renderer, -this->abs_width / 2, -this->abs_height / 2,
+Client/Ui/TitleScreen/Settings.c:324:                           this->abs_width, this->abs_height, 6);
+Client/Ui/TitleScreen/Settings.c:341:    this->abs_width = this->width = 200;
+Client/Ui/TitleScreen/Settings.c:342:    this->abs_height = this->height = 34;
+Client/Ui/TitleScreen/Settings.c:343:    this->on_render = settings_discord_btn_on_render;
+Client/Ui/TitleScreen/Settings.c:344:    this->on_event = settings_discord_btn_on_event;
+Client/Ui/TitleScreen/Settings.c:457:    this->stroke_width = 3;
+Client/Ui/TitleScreen/Settings.c:458:    this->animate = settings_container_animate;
+Client/Ui/TitleScreen/Settings.c:459:    this->should_show = settings_container_should_show;
+Client/Ui/TitleScreen/Squad.c:97:    struct squad_flower_metadata *data = this->data;
+Client/Ui/TitleScreen/Squad.c:105:    struct rr_ui_choose_element_metadata *data = this->data;
+Client/Ui/TitleScreen/Squad.c:117:    this->data = data;
+Client/Ui/TitleScreen/Squad.c:118:    this->width = this->abs_width = this->height = this->abs_height = size;
+Client/Ui/TitleScreen/Squad.c:120:    this->on_render = render_flower;
+Client/Ui/TitleScreen/Squad.c:121:    this->animate = flower_animate;
+Client/Ui/TitleScreen/Squad.c:135:    struct squad_loadout_button_metadata *data = this->data;
+Client/Ui/TitleScreen/Squad.c:142:    struct squad_loadout_button_metadata *data = this->data;
+Client/Ui/TitleScreen/Squad.c:148:    rr_renderer_scale(game->renderer, (1 - this->animation));
+Client/Ui/TitleScreen/Squad.c:154:    struct squad_loadout_button_metadata *data = this->data;
+Client/Ui/TitleScreen/Squad.c:156:    rr_renderer_scale(renderer, renderer->scale * this->width / 60);
+Client/Ui/TitleScreen/Squad.c:169:    this->data = data;
+Client/Ui/TitleScreen/Squad.c:170:    this->abs_width = this->width = 16;
+Client/Ui/TitleScreen/Squad.c:171:    this->abs_height = this->height = 16;
+Client/Ui/TitleScreen/Squad.c:172:    this->on_render = squad_loadout_button_on_render;
+Client/Ui/TitleScreen/Squad.c:173:    this->animate = squad_loadout_button_animate;
+Client/Ui/TitleScreen/Squad.c:174:    this->should_show = squad_loadout_button_should_show;
+Client/Ui/TitleScreen/Squad.c:181:    struct rr_ui_choose_element_metadata *data = this->data;
+Client/Ui/TitleScreen/Squad.c:186:            this->container->fill = 0xe6888878;
+Client/Ui/TitleScreen/Squad.c:188:            this->container->fill = 0xe6a8d8a8;
+Client/Ui/TitleScreen/Squad.c:190:            this->container->fill = 0xe6d8a898;
+Client/Ui/TitleScreen/Squad.c:193:        this->container->fill = 0xe6d8c098;
+Client/Ui/TitleScreen/Squad.c:199:    struct rr_ui_container_metadata *data = this->data;
+Client/Ui/TitleScreen/Squad.c:207:    struct squad_member_metadata *data = this->data;
+Client/Ui/TitleScreen/Squad.c:231:    struct rr_ui_text_metadata *data = this->data;
+Client/Ui/TitleScreen/Squad.c:239:    struct squad_member_metadata *data = this->data;
+Client/Ui/TitleScreen/Squad.c:256:    struct squad_member_metadata *data = this->data;
+Client/Ui/TitleScreen/Squad.c:278:    struct squad_member_metadata *data = this->data;
+Client/Ui/TitleScreen/Squad.c:289:    struct squad_member_metadata *data = this->data;
+Client/Ui/TitleScreen/Squad.c:299:    struct squad_member_metadata *data = this->data;
+Client/Ui/TitleScreen/Squad.c:320:    struct squad_member_metadata *data = this->data;
+Client/Ui/TitleScreen/Squad.c:341:    struct squad_member_metadata *data = this->data;
+Client/Ui/TitleScreen/Squad.c:370:    this->should_show = kick_player_should_slow;
+Client/Ui/TitleScreen/Squad.c:375:    this->data = data;
+Client/Ui/TitleScreen/Squad.c:384:    this->should_show = member_kick_text_should_slow;
+Client/Ui/TitleScreen/Squad.c:385:    struct rr_ui_text_metadata *data = this->data;
+Client/Ui/TitleScreen/Squad.c:395:    this->should_show = block_player_should_slow;
+Client/Ui/TitleScreen/Squad.c:396:    this->animate = block_player_animate;
+Client/Ui/TitleScreen/Squad.c:401:    this->data = data;
+Client/Ui/TitleScreen/Squad.c:410:    this->should_show = transfer_ownership_should_slow;
+Client/Ui/TitleScreen/Squad.c:411:    this->animate = transfer_ownership_animate;
+Client/Ui/TitleScreen/Squad.c:416:    this->data = data;
+Client/Ui/TitleScreen/Squad.c:422:    struct rr_ui_text_metadata *data = this->data;
+Client/Ui/TitleScreen/Squad.c:487:    struct rr_ui_choose_element_metadata *data = this->data;
+Client/Ui/TitleScreen/Squad.c:489:    this->animate = background_change_animate;
+Client/Ui/TitleScreen/Squad.c:502:    this->stroke_width = 4;
+Client/Ui/TitleScreen/Squad.c:509:    struct rr_game_squad *squad = this->data;
+Client/Ui/TitleScreen/Squad.c:518:    struct rr_ui_text_metadata *data = this->data;
+Client/Ui/TitleScreen/Squad.c:533:    struct rr_ui_text_metadata *data = this->data;
+Client/Ui/TitleScreen/Squad.c:549:    this->on_render = squad_code_on_render;
+Client/Ui/TitleScreen/Squad.c:550:    this->on_event = copy_code;
+Client/Ui/TitleScreen/Squad.c:552:    this->data = data;
+Client/Ui/TitleScreen/Squad.c:560:    struct rr_game_squad *squad = this->data;
+Client/Ui/TitleScreen/Squad.c:575:    struct rr_ui_dynamic_text_metadata *data = this->data;
+Client/Ui/TitleScreen/Squad.c:598:    struct rr_game_squad *squad = this->container->data;
+Client/Ui/TitleScreen/Squad.c:599:    this->stop_event_propagation = is_local_wave_owner(game, squad);
+Client/Ui/TitleScreen/Squad.c:600:    rr_ui_set_background(this, this->stop_event_propagation ? 0xff8d6a28 :
+Client/Ui/TitleScreen/Squad.c:607:    struct rr_game_squad *squad = this->container->data;
+Client/Ui/TitleScreen/Squad.c:634:    struct rr_game_squad *squad = this->container->data;
+Client/Ui/TitleScreen/Squad.c:642:    struct rr_ui_labeled_button_metadata *data = this->data;
+Client/Ui/TitleScreen/Squad.c:643:    struct rr_game_squad *squad = this->container->data;
+Client/Ui/TitleScreen/Squad.c:654:    struct rr_game_squad *squad = this->container->data;
+Client/Ui/TitleScreen/Squad.c:655:    struct rr_ui_labeled_button_metadata *data = this->data;
+Client/Ui/TitleScreen/Squad.c:687:    this->data = squad;
+Client/Ui/TitleScreen/Squad.c:688:    this->should_show = wave_controls_should_show;
+Client/Ui/TitleScreen/Squad.c:710:    this->data = squad;
+Client/Ui/TitleScreen/Squad.c:711:    this->should_show = squad_container_should_show;
+Client/Ui/TitleScreen/Squad.c:719:    struct rr_ui_labeled_button_metadata *data = this->data;
+Client/Ui/TitleScreen/Squad.c:736:    struct rr_ui_labeled_button_metadata *data = this->data;
+Client/Ui/TitleScreen/Squad.c:746:    struct rr_ui_labeled_button_metadata *data = this->data;
+Client/Ui/TitleScreen/Squad.c:791:    struct rr_ui_labeled_button_metadata *data = this->data;
+Client/Ui/TitleScreen/Squad.c:846:    struct rr_ui_labeled_button_metadata *data = this->data;
+Client/Ui/TitleScreen/Squad.c:896:    struct rr_ui_labeled_button_metadata *data = this->data;
+Client/Ui/TitleScreen/Squad.c:923:    struct rr_ui_labeled_button_metadata *data = this->data;
+Client/Ui/TitleScreen/Squad.c:950:    struct rr_ui_labeled_button_metadata *data = this->data;
+Client/Ui/TitleScreen/Squad.c:996:    this->animate = ready_button_animate;
+Client/Ui/TitleScreen/Squad.c:997:    this->on_event = squad_join_button_on_event;
+Client/Ui/TitleScreen/Squad.c:998:    ((struct rr_ui_labeled_button_metadata *)this->data)->title_button_kind = 1;
+Client/Ui/TitleScreen/Squad.c:999:    this->stroke = 0xff2f5f8f;
+Client/Ui/TitleScreen/Squad.c:1000:    this->stroke_width = 3;
+Client/Ui/TitleScreen/Squad.c:1008:    this->animate = ready_button_animate;
+Client/Ui/TitleScreen/Squad.c:1009:    this->on_event = squad_create_button_on_event;
+Client/Ui/TitleScreen/Squad.c:1010:    ((struct rr_ui_labeled_button_metadata *)this->data)->title_button_kind = 2;
+Client/Ui/TitleScreen/Squad.c:1011:    this->stroke = 0xff2f5f8f;
+Client/Ui/TitleScreen/Squad.c:1012:    this->stroke_width = 3;
+Client/Ui/TitleScreen/Squad.c:1019:    this->animate = enter_game_button_animate;
+Client/Ui/TitleScreen/Squad.c:1020:    this->on_event = join_button_on_event;
+Client/Ui/TitleScreen/Squad.c:1021:    this->stroke = 0xff259701;
+Client/Ui/TitleScreen/Squad.c:1022:    this->stroke_width = 3;
+Client/Ui/TitleScreen/Squad.c:1029:    this->animate = ready_button_animate;
+Client/Ui/TitleScreen/Squad.c:1030:    this->on_event = copy_code_on_event;
+Client/Ui/TitleScreen/Squad.c:1031:    this->should_show = copy_button_should_show;
+Client/Ui/TitleScreen/Squad.c:1038:    this->animate = join_code_button_animate;
+Client/Ui/TitleScreen/Squad.c:1039:    this->on_event = join_code_on_event;
+Client/Ui/TitleScreen/Squad.c:1047:    this->on_event = toggle_private_on_event;
+Client/Ui/TitleScreen/Squad.c:1055:    this->on_event = toggle_expose_code_on_event;
+Client/Ui/TitleScreen/Squad.c:1076:    struct rr_ui_labeled_button_metadata *data = this->data;
+Client/Ui/TitleScreen/Squad.c:1129:    struct rr_ui_labeled_button_metadata *data = this->data;
+Client/Ui/TitleScreen/Squad.c:1140:    struct rr_ui_labeled_button_metadata *data = this->data;
+Client/Ui/TitleScreen/Squad.c:1151:    this->animate = biome_button_animate;
+Client/Ui/TitleScreen/Squad.c:1152:    this->on_event = biome_squad_create_button_on_event;
+Client/Ui/TitleScreen/Squad.c:1154:    ((struct rr_ui_labeled_button_metadata *)this->data)->biome = biome;
+Client/Ui/TitleScreen/Squad.c:1161:    this->animate = wave_mode_button_animate;
+Client/Ui/TitleScreen/Squad.c:1162:    this->on_event = wave_mode_button_on_event;
+Client/Ui/TitleScreen/Squad.c:1169:    struct rr_ui_labeled_button_metadata *data = this->data;
+Client/Ui/TitleScreen/Squad.c:1184:    struct rr_ui_labeled_button_metadata *data = this->data;
+Client/Ui/TitleScreen/Squad.c:1192:    this->animate = ancient_mode_button_animate;
+Client/Ui/TitleScreen/Squad.c:1193:    this->on_event = ancient_mode_button_on_event;
+Client/Ui/ToggleBox.c:30:        *((uint8_t *)this->data) ^= 1;
+Client/Ui/ToggleBox.c:38:    if (*((uint8_t *)this->data))
+Client/Ui/ToggleBox.c:45:    rr_renderer_round_rect(renderer, -this->abs_width / 2,
+Client/Ui/ToggleBox.c:46:                           -this->abs_height / 2, this->abs_width,
+Client/Ui/ToggleBox.c:47:                           this->abs_height, 6);
+Client/Ui/ToggleBox.c:55:    this->data = pointer;
+Client/Ui/ToggleBox.c:56:    this->abs_width = this->abs_height = this->width = this->height = 30;
+Client/Ui/ToggleBox.c:57:    this->on_event = toggle_box_on_event;
+Client/Ui/ToggleBox.c:58:    this->on_render = toggle_box_render;
+Client/Ui/Tooltip/Mob.c:33:    struct rr_ui_dynamic_text_metadata *data = this->data;
+Client/Ui/Tooltip/Mob.c:44:    struct rr_id_rarity_pair *data = this->data;
+Client/Ui/Tooltip/Mob.c:46:    rr_renderer_scale(renderer, renderer->scale * this->width / 60);
+Client/Ui/Tooltip/Mob.c:57:    this->data = data;
+Client/Ui/Tooltip/Mob.c:58:    this->abs_width = this->abs_height = this->width = this->height = 40;
+Client/Ui/Tooltip/Mob.c:59:    this->on_render = inventory_button_on_render;
+Client/Ui/Tooltip/Mob.c:204:    struct rr_ui_container_metadata *data = this->data;
+Client/Ui/Tooltip/Petal.c:30:    struct rr_ui_dynamic_text_metadata *data = this->data;                     \
+Client/Ui/Tooltip/Petal.c:54:    struct rr_ui_dynamic_text_metadata *data = this->data;
+Client/Ui/Tooltip/Petal.c:102:    struct rr_ui_dynamic_text_metadata *data = this->data;
+Client/Ui/Tooltip/Petal.c:203:    struct rr_ui_container_metadata *data = this->data;
+Client/Ui/Tooltip/Squad.c:42:    struct squad_loadout_button_metadata *data = this->data;
+Client/Ui/Tooltip/Squad.c:49:    struct squad_loadout_button_metadata *data = this->data;
+Client/Ui/Tooltip/Squad.c:55:    rr_renderer_scale(game->renderer, (1 - this->animation));
+Client/Ui/Tooltip/Squad.c:61:    struct squad_loadout_button_metadata *data = this->data;
+Client/Ui/Tooltip/Squad.c:63:    rr_renderer_scale(renderer, renderer->scale * this->width / 60);
+Client/Ui/Tooltip/Squad.c:76:    this->data = data;
+Client/Ui/Tooltip/Squad.c:77:    this->abs_width = this->width = top ? 30 : 25;
+Client/Ui/Tooltip/Squad.c:78:    this->abs_height = this->height = top ? 30 : 25;
+Client/Ui/Tooltip/Squad.c:79:    this->on_render = squad_loadout_button_on_render;
+Client/Ui/Tooltip/Squad.c:80:    this->animate = squad_loadout_button_animate;
+Client/Ui/Tooltip/Squad.c:81:    this->should_show = squad_loadout_button_should_show;
+Client/Ui/Tooltip/Squad.c:87:    struct rr_ui_choose_element_metadata *data = this->data;
+Client/Ui/Tooltip/Squad.c:105:    struct rr_ui_choose_element_metadata *data = this->data;
+Client/Ui/Tooltip/Squad.c:167:    this->poll_events = rr_ui_no_focus;
+Client/Ui/_TextInput.c:45:    struct rr_ui_text_input_metadata *data = this->data;
+Client/Ui/_TextInput.c:54:        struct rr_ui_text_input_metadata *data = this->data;
+Client/Ui/_TextInput.c:64:    struct rr_ui_text_input_metadata *data = this->data;
+Client/Ui/_TextInput.c:96:                    this->abs_x - this->abs_width * 0.48 * renderer->scale;
+Client/Ui/_TextInput.c:106:                    diff -= rr_renderer_get_text_size(buf) * this->abs_height *
+Client/Ui/_TextInput.c:116:                this->abs_x - this->abs_width * 0.48 * renderer->scale;
+Client/Ui/_TextInput.c:126:                diff -= rr_renderer_get_text_size(buf) * this->abs_height *
+Client/Ui/_TextInput.c:216:    rr_renderer_set_line_width(renderer, this->height * 0.12);
+Client/Ui/_TextInput.c:218:    rr_renderer_rect(renderer, -this->abs_width / 2, -this->abs_height / 2,
+Client/Ui/_TextInput.c:219:                     this->abs_width, this->abs_height);
+Client/Ui/_TextInput.c:228:        float start_x = -this->abs_width * 0.48;
+Client/Ui/_TextInput.c:236:            start_x += rr_renderer_get_text_size(buf) * this->abs_height * 0.8;
+Client/Ui/_TextInput.c:243:            len += rr_renderer_get_text_size(buf) * this->abs_height * 0.8;
+Client/Ui/_TextInput.c:247:        rr_renderer_fill_rect(renderer, start_x, -this->abs_height * 0.48, len,
+Client/Ui/_TextInput.c:248:                              this->abs_height * 0.96);
+Client/Ui/_TextInput.c:255:    rr_renderer_set_text_size(renderer, this->height * 0.8);
+Client/Ui/_TextInput.c:258:    rr_renderer_set_line_width(renderer, this->height * 0.8 * 0.12);
+Client/Ui/_TextInput.c:259:    rr_renderer_stroke_text(renderer, data->out, -this->abs_width * 0.48, 0);
+Client/Ui/_TextInput.c:260:    rr_renderer_fill_text(renderer, data->out, -this->abs_width * 0.48, 0);
+Client/Ui/_TextInput.c:270:        caret_x += rr_renderer_get_text_size(buf) * this->abs_height * 0.8;
+Client/Ui/_TextInput.c:274:    rr_renderer_move_to(renderer, -this->abs_width * 0.48 + caret_x,
+Client/Ui/_TextInput.c:275:                        -this->abs_height * 0.48);
+Client/Ui/_TextInput.c:276:    rr_renderer_line_to(renderer, -this->abs_width * 0.48 + caret_x,
+Client/Ui/_TextInput.c:277:                        this->abs_height * 0.48);
+Client/Ui/__TextInput.c:115:    struct rr_ui_text_input_metadata *data = this->data;
+Client/Ui/__TextInput.c:125:    struct rr_ui_text_input_metadata *data = this->data;
+Client/Ui/__TextInput.c:155:        float left_x = this->abs_x - this->abs_width * 0.48 * renderer->scale;
+Client/Ui/__TextInput.c:165:            diff -= rr_renderer_get_text_size(buf) * this->abs_height *
+Client/Ui/__TextInput.c:172:    rr_renderer_rect(renderer, -this->width / 2, -this->height / 2, this->width,
+Client/Ui/__TextInput.c:173:                     this->height);
+Client/Ui/__TextInput.c:185:        rr_renderer_get_text_size(data->buffer) * this->abs_height;
+Client/Ui/__TextInput.c:187:        rr_fclamp(this->abs_width * 0.96 - text_length, -1000, 0);
+Client/Ui/__TextInput.c:189:    rr_renderer_translate(renderer, data->relative_x - this->abs_width * 0.48,
+Client/Ui/__TextInput.c:193:    rr_renderer_set_fill(renderer, this->fill);
+Client/Ui/__TextInput.c:194:    rr_renderer_set_stroke(renderer, this->stroke);
+Client/Ui/__TextInput.c:195:    rr_renderer_set_text_size(renderer, this->abs_height);
+Client/Ui/__TextInput.c:196:    rr_renderer_set_line_width(renderer, this->abs_height * 0.12);
+Client/Ui/__TextInput.c:201:        rr_renderer_set_stroke(renderer, this->fill);
+Client/Ui/__TextInput.c:203:        rr_renderer_move_to(renderer, text_length, -this->abs_height * 0.5);
+Client/Ui/__TextInput.c:204:        rr_renderer_line_to(renderer, text_length, this->abs_height * 0.5);
+Client/Ui/__TextInput.c:232:    this->data = data;
+Client/Ui/__TextInput.c:233:    this->abs_width = this->width = w;
+Client/Ui/__TextInput.c:234:    this->abs_height = this->height = h;
+Client/Ui/__TextInput.c:235:    this->on_render = text_input_on_render;
+Client/Ui/__TextInput.c:236:    this->on_event = text_input_on_event;
+Client/Ui/__TextInput.c:237:    this->animate = rr_ui_instant_hide_animate;
+Client/Ui/__TextInput.c:238:    this->fill = 0xff222222;
+Client/Ui/__TextInput.c:239:    this->stroke = 0xffffffff;

@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ammonite Mob - Florr.io Mob</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    font-family: Arial, sans-serif;
+    background-color: #121520;
+    background-image:
+      linear-gradient(45deg, #181c2b 25%, transparent 25%),
+      linear-gradient(-45deg, #181c2b 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #181c2b 75%),
+      linear-gradient(-45deg, transparent 75%, #181c2b 75%);
+    background-size: 24px 24px;
+    background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+    overflow: auto;
+  }
+  body.theme-transparent { background: transparent; }
+  body.theme-dark { background: #090c15; }
+  body.theme-game {
+    background-color: #1ea761;
+    background-image:
+      linear-gradient(rgba(0,0,0,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,0,0,0.06) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+  body.theme-ocean {
+    background-color: #0b2236;
+    background-image:
+      radial-gradient(circle at 50% 50%, #113654 0%, #081725 100%);
+  }
+  #vp { max-width: 100%; display: flex; justify-content: center; align-items: center; }
+  canvas { display: block; max-width: 95vw; max-height: 80vh; object-fit: contain; }
+  .toolbar { margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .btn {
+    background: rgba(22, 28, 48, 0.85);
+    color: #ffd36b;
+    border: 1px solid #4a5c8a;
+    padding: 7px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: bold;
+    backdrop-filter: blur(8px);
+    transition: all 0.2s ease;
+  }
+  .btn:hover { background: #2a3860; color: #fff; border-color: #ffd36b; transform: translateY(-1px); }
+  .btn-export { background: #235238; color: #79f5a3; border-color: #388a59; }
+  .btn-export:hover { background: #2f6f4c; color: #fff; border-color: #79f5a3; }
+</style>
+</head>
+<body>
+
+<div id="vp">
+  <canvas id="c" width="1200" height="650"></canvas>
+</div>
+
+<div class="toolbar">
+  <button class="btn btn-export" id="btnExport">💾 Tải ảnh PNG trong suốt</button>
+  <button class="btn" id="btnRib">Gân vỏ</button>
+  <button class="btn" id="btnBg">Đổi nền xem thử</button>
+</div>
+
+<script>
+const cv = document.getElementById("c"), ctx = cv.getContext("2d");
+
+// BẢNG MÀU: VỎ CŨ ĐẬM SẼ VẪN ĐƯỢC GIỮ, CON BÊN TRONG & MẮT ĐƯỢC PHỤC HỒI NGUYÊN BẢN CŨ
+const PAL = {
+  SHELL: "#b68334",          // Vỏ: màu hổ phách sẫm sâu thẳm ấm áp
+  SHELL_BORDER: "#7a4d13",   // Viền vỏ: sậm cứng cáp rõ nét
+  RIB: "#8b5619",            // Gân vỏ: đậm hơn vỏ, tạo gồ xoắn rõ rệt
+  BODY: "#E08E70",           // Đầu + xúc tu: Giữ nguyên màu cam gạch cũ phẳng
+  BODY_BORDER: "#AD654B",    // Viền thân: Giữ nguyên màu nâu gạch cũ
+  EYE: "#AD654B"             // Mắt: Khe hẹp nguyên bản cũ không bo lồi tròn
+};
+
+let T = 0;
+let RIB_STYLE = 0;
+
+// ========================================================
+// HÌNH HỌC VỎ: XOẮN ỐC LOGARIT
+// ========================================================
+const G = 2.3;
+const B = Math.log(G) / (2 * Math.PI);
+const C = (G - 1) / (G + 1) + 0.03;
+const TH0 = -Math.PI;
+const TH1 = 1.5 * Math.PI + 4 * Math.PI;
+const R_END = 107;
+const R0 = R_END / Math.exp(B * TH1);
+const rOf = th => R0 * Math.exp(B * th);
+const P = (rho, th) => [rho * Math.cos(th), -rho * Math.sin(th)];
+
+const SHELL = (() => {
+  const out = [], inn = [];
+  for (let th = TH0; th < TH1; th += 0.04) {
+    const r = rOf(th);
+    out.push(P(r * (1 + C), th));
+    inn.push(P(r * (1 - C), th));
+  }
+  const r = rOf(TH1);
+  out.push(P(r * (1 + C), TH1));
+  inn.push(P(r * (1 - C), TH1));
+  return { out, inn };
+})();
+
+// MIỆNG VÀ TIẾP TUYẾN KHỚP MỞ
+const MOUTH = (() => {
+  const [x, y] = P(rOf(TH1), TH1);
+  const dx = B * Math.cos(TH1) - Math.sin(TH1);
+  const dy = -(B * Math.sin(TH1) + Math.cos(TH1));
+  return { x, y, ang: Math.atan2(dy, dx) };
+})();
+
+// Cải tiến: Miệng vỏ ốc tròn bo cong, giữ nguyên phần vỏ
+function shellPath(c) {
+  c.beginPath();
+  SHELL.out.forEach(([x, y], i) => { if (i) c.lineTo(x, y); else c.moveTo(x, y); });
+  
+  const p0 = SHELL.out[SHELL.out.length - 1];
+  const p3 = SHELL.inn[SHELL.inn.length - 1];
+  const capR = rOf(TH1) * C;
+  const fx = Math.cos(MOUTH.ang), fy = Math.sin(MOUTH.ang);
+  c.bezierCurveTo(
+    p0[0] + fx * capR * 0.45, p0[1] + fy * capR * 0.45, 
+    p3[0] + fx * capR * 0.45, p3[1] + fy * capR * 0.45, 
+    p3[0], p3[1]
+  );
+
+  for (let i = SHELL.inn.length - 1; i >= 0; i--) c.lineTo(SHELL.inn[i][0], SHELL.inn[i][1]);
+  c.closePath();
+}
+
+// ========================================================
+// GÂN VỎ
+// ========================================================
+const RIB_STYLES = [
+  { name: "Gân cong lưỡi liềm (2 mũi bằng nhau)", bulge: 0.36 },
+  { name: "Gân thẳng hình thoi",                    bulge: 0 },
+  { name: "Không gân",                              bulge: null }
+];
+
+function buildRibs(bulge) {
+  const polys = [];
+  if (bulge === null) return polys;
+  const DTH = 0.33;
+  for (let th = TH1 - 0.35; th > TH0 + 1; th -= DTH) {
+    const r = rOf(th);
+    const A = r * C * 0.82 - 3;
+    if (A < 3.5) continue;
+    const Bf = A * bulge;
+    const Tk = Math.max(3, A * 0.42);
+    const N = 14, outer = [], inner = [];
+    for (let i = 0; i <= N; i++) {
+      const u = -1 + 2 * i / N;
+      const q = 1 - u * u;
+      const rho = r + u * A;
+      outer.push(P(rho, th + Bf * q / rho));
+      inner.push(P(rho, th + (Bf - Tk) * q / rho));
+    }
+    polys.push(outer.concat(inner.reverse()));
+  }
+  return polys;
+}
+const RIB_CACHE = RIB_STYLES.map(s => buildRibs(s.bulge));
+
+function drawRibs(c) {
+  const polys = RIB_CACHE[RIB_STYLE];
+  if (!polys.length) return;
+  c.fillStyle = PAL.RIB;
+  c.beginPath();
+  for (const poly of polys) {
+    poly.forEach(([x, y], i) => { if (i) c.lineTo(x, y); else c.moveTo(x, y); });
+    c.closePath();
+  }
+  c.fill();
+}
+
+// ========================================================
+// ĐẦU + XÚC TU (GIỮ 100% THUẬT TOÁN VÀ BO TRÒN TỰ NHIÊN BAN ĐẦU)
+// ========================================================
+const HEAD_IN = 10;
+
+function drawTentacle(c, bx, by, ang0, len, widthFn, amp, speed, phase, N) {
+  const ds = len / N;
+  const cx = [bx], cy = [by], ca = [ang0];
+  let x = bx, y = by;
+  for (let i = 1; i <= N; i++) {
+    const s = i / N;
+    const a = ang0 + amp * Math.sin(T * speed - s * 4.5 + phase) * s;
+    x += ds * Math.cos(a);
+    y += ds * Math.sin(a);
+    cx.push(x); cy.push(y); ca.push(a);
+  }
+  c.beginPath();
+  for (let i = 0; i <= N; i++) {
+    const w = widthFn(i / N);
+    const px = cx[i] - Math.sin(ca[i]) * w, py = cy[i] + Math.cos(ca[i]) * w;
+    if (i) c.lineTo(px, py); else c.moveTo(px, py);
+  }
+  const wt = widthFn(1), at = ca[N];
+  for (let k = 1; k < 8; k++) {
+    const an = at + Math.PI / 2 - Math.PI * k / 8;
+    c.lineTo(cx[N] + wt * Math.cos(an), cy[N] + wt * Math.sin(an));
+  }
+  for (let i = N; i >= 0; i--) {
+    const w = widthFn(i / N);
+    c.lineTo(cx[i] + Math.sin(ca[i]) * w, cy[i] - Math.cos(ca[i]) * w);
+  }
+  c.closePath();
+  c.fill();
+  c.stroke();
+}
+
+const shortArm = w0 => s => w0 * (1 - 0.35 * s);
+const longArm = s => {
+  const stalk = 5;
+  const t = (s - 0.72) / 0.28;
+  if (t <= 0) return stalk;
+  return stalk + 8.5 * Math.sqrt(Math.max(0, 1 - (2 * t - 1) * (2 * t - 1)));
+};
+
+function drawHeadBehindShell(c) {
+  c.save();
+  c.translate(MOUTH.x, MOUTH.y);
+  c.rotate(MOUTH.ang);
+  c.translate(-HEAD_IN, 0);
+
+  c.fillStyle = PAL.BODY;
+  c.strokeStyle = PAL.BODY_BORDER;
+  c.lineWidth = 6;
+
+  // 6 xúc tu ngắn
+  [-1, 1, -0.7, 0.7, -0.42, 0.42].forEach((t, k) => {
+    drawTentacle(c, 56 + 12 * (1 - Math.abs(t)), t * 15, t * 0.42, 98 - Math.abs(t) * 12, shortArm(10.5), 0.3, 3.0, k * 0.9, 14);
+  });
+  // 2 xúc tu dài
+  [-1, 1].forEach((d, k) => {
+    drawTentacle(c, 60, d * 6, d * 0.08, 175, longArm, 0.42, 2.3, k * 1.7, 28);
+  });
+
+  // Đầu
+  const pulse = 1 + 0.05 * Math.sin(T * 3);
+  c.lineWidth = 8;
+  c.beginPath();
+  c.ellipse(30, 0, 64, 35 * pulse, 0, 0, Math.PI * 2);
+  c.fill();
+  c.stroke();
+  c.restore();
+}
+
+// ========================================================
+// MẮT: HOÀN TOÀN GIỮ NGUYÊN BẢN CŨ CỦA BẠN (Khe hẹp, màu nâu gạch sẫm)
+// ========================================================
+function drawEyes(c) {
+  c.save();
+  c.translate(MOUTH.x, MOUTH.y);
+  c.rotate(MOUTH.ang);
+  c.translate(-HEAD_IN, 0);
+  c.fillStyle = PAL.EYE;
+  c.strokeStyle = PAL.EYE;
+  c.lineWidth = 1.6;
+
+  for (const d of [-1, 1]) {
+    c.save();
+    c.translate(56, d * 15);
+    c.rotate(-d * 0.5);
+
+    // Sử dụng khe hẹp hình thoi nhọn của bản gốc cũ
+    c.beginPath();
+    c.moveTo(-11, 0);
+    c.quadraticCurveTo(0, -7, 11, 0);
+    c.quadraticCurveTo(0, 7, -11, 0);
+    c.closePath();
+    c.fill();
+    c.stroke();
+    c.restore();
+  }
+  c.restore();
+}
+
+// ========================================================
+// VẼ CON VẬT HOÀN THIỆN
+// ========================================================
+function drawCreature(c, x, y, sc, ang) {
+  c.save();
+  c.translate(x, y);
+  c.rotate(ang);
+  c.scale(sc, sc);
+  c.lineCap = "round";
+  c.lineJoin = "round";
+
+  drawHeadBehindShell(c);
+
+  c.fillStyle = PAL.SHELL;
+  c.strokeStyle = PAL.SHELL_BORDER;
+  c.lineWidth = 9.5;
+  shellPath(c);
+  c.fill();
+  drawRibs(c);
+  shellPath(c);
+  c.stroke();
+
+  // Bịt tâm xoắn
+  c.fillStyle = PAL.SHELL_BORDER;
+  c.beginPath();
+  c.arc(0, 0, 5, 0, Math.PI * 2);
+  c.fill();
+
+  drawEyes(c);
+  c.restore();
+}
+
+function render() {
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  const bob = 7 * Math.sin(T * 1.4);
+  const tilt = 0.035 * Math.sin(T * 1.1 + 0.8);
+  const SC = 1.35;
+  drawCreature(ctx, cv.width / 2 - 20 * SC, cv.height / 2 - 25 * SC + bob, SC, tilt);
+}
+
+function frame(ms) {
+  T = ms / 1000;
+  render();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// ========================================================
+// TƯƠNG TÁC
+// ========================================================
+const btnRib = document.getElementById("btnRib");
+const btnBg = document.getElementById("btnBg");
+const btnExport = document.getElementById("btnExport");
+
+function updateButtonLabels() {
+  btnRib.textContent = "Gân vỏ: " + RIB_STYLES[RIB_STYLE].name + " (Phím S)";
+}
+updateButtonLabels();
+
+function nextRib() {
+  RIB_STYLE = (RIB_STYLE + 1) % RIB_STYLES.length;
+  updateButtonLabels();
+}
+btnRib.addEventListener("click", nextRib);
+
+const BG_THEMES = ["", "theme-ocean", "theme-dark", "theme-game", "theme-transparent"];
+let bgIdx = 0;
+btnBg.addEventListener("click", () => {
+  bgIdx = (bgIdx + 1) % BG_THEMES.length;
+  document.body.className = BG_THEMES[bgIdx];
+});
+
+btnExport.addEventListener("click", () => {
+  const link = document.createElement("a");
+  link.download = "ammonite_mob_florr.png";
+  link.href = cv.toDataURL("image/png");
+  link.click();
+});
+
+addEventListener("keydown", e => {
+  if (e.key.toLowerCase() === "s") nextRib();
+});
+</script>
+</body>
+</html>

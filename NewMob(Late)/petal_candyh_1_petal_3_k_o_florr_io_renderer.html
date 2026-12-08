@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Petal CandyH (1 Petal 3 Kẹo) — Florr.io Renderer</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #181c17;
+    color: #eef5ec;
+    font-family: system-ui, -apple-system, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 14px;
+    gap: 12px;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    background: #232922;
+    border: 1px solid #394437;
+    padding: 7px 12px;
+    border-radius: 8px;
+  }
+  button {
+    background: #2f382d;
+    color: #eef5ec;
+    border: 1px solid #4a5947;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  button:hover { border-color: #fa8136; }
+  button.active {
+    background: #fa8136;
+    color: #fff;
+    border-color: #ba5c21;
+  }
+  .divider {
+    width: 1px;
+    height: 22px;
+    background: #3e4a3c;
+    margin: 0 2px;
+  }
+  canvas {
+    max-width: 100%;
+    height: auto;
+    border-radius: 10px;
+    border: 1px solid #394437;
+    background-image:
+      linear-gradient(45deg, #20261f 25%, transparent 25%),
+      linear-gradient(-45deg, #20261f 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #20261f 75%),
+      linear-gradient(-45deg, transparent 75%, #20261f 75%);
+    background-size: 24px 24px;
+    background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <button id="btnV1" class="active" onclick="selectVariant(1)">Mẫu Chính: 1 Petal Chứa 3 Loại Kẹo (1)</button>
+  <button id="btnV2" onclick="selectVariant(2)">Mẫu Phụ: 1 Petal Chứa 3 Kẹo Xoắn (2)</button>
+  <button id="btnAll" onclick="selectVariant(0)">Xem Cả 2 Mẫu Cạnh Nhau (0)</button>
+  <div class="divider"></div>
+  <button id="btnSlot" class="active" onclick="toggleSlot()">Khung Nền: BẬT (B)</button>
+  <button onclick="exportPNG()">Tải PNG (E)</button>
+</div>
+
+<canvas id="candyCanvas" width="960" height="540"></canvas>
+
+<script>
+const canvas = document.getElementById('candyCanvas');
+const ctx = canvas.getContext('2d');
+
+const SLOT_COLORS = {
+  slotBorder: '#65BF57',
+  slotBevel:  '#71D762',
+  slotFill:   '#7EEF6D'
+};
+
+const state = {
+  variant: 1,   // Mặc định hiển thị 1 Petal có 3 cái kẹo to rõ chính giữa
+  showSlot: true
+};
+
+function drawPetalSlot(c) {
+  if (!state.showSlot) return;
+
+  c.save();
+  c.beginPath();
+  c.roundRect(-100, -100, 200, 200, 14);
+  c.fillStyle = SLOT_COLORS.slotBorder;
+  c.fill();
+
+  c.beginPath();
+  c.roundRect(-88, -88, 176, 176, 5);
+  c.fillStyle = SLOT_COLORS.slotBevel;
+  c.fill();
+
+  c.beginPath();
+  c.roundRect(-87, -87, 174, 174, 4);
+  c.fillStyle = SLOT_COLORS.slotFill;
+  c.fill();
+  c.restore();
+}
+
+// 1. Viên kẹo bọc giấy xoắn 2 đầu (Wrapped Twist Candy)
+function drawWrappedCandy(c, x, y, rot, sc, bodyCol, bodyStroke, wrapCol, wrapStroke, stripeCol) {
+  c.save();
+  c.translate(x, y);
+  c.rotate(rot);
+  c.scale(sc, sc);
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+
+  for (const dir of [-1, 1]) {
+    c.beginPath();
+    c.moveTo(dir * 22, 0);
+    c.lineTo(dir * 48, -21);
+    c.quadraticCurveTo(dir * 54, -7, dir * 46, 0);
+    c.quadraticCurveTo(dir * 54,  7, dir * 48, 21);
+    c.closePath();
+    c.fillStyle = wrapCol;
+    c.fill();
+    c.lineWidth = 6.8;
+    c.strokeStyle = wrapStroke;
+    c.stroke();
+
+    c.beginPath();
+    c.moveTo(dir * 29, 0);
+    c.lineTo(dir * 42, 0);
+    c.lineWidth = 4.2;
+    c.strokeStyle = wrapStroke;
+    c.stroke();
+  }
+
+  function traceCore() {
+    c.beginPath();
+    c.ellipse(0, 0, 30, 22, 0, 0, Math.PI * 2);
+  }
+
+  traceCore();
+  c.fillStyle = bodyCol;
+  c.fill();
+
+  c.save();
+  traceCore();
+  c.clip();
+
+  c.beginPath();
+  c.moveTo(-12, -25);
+  c.quadraticCurveTo(-3, 0, -12, 25);
+  c.moveTo(12, -25);
+  c.quadraticCurveTo(21, 0, 12, 25);
+  c.lineWidth = 8.0;
+  c.strokeStyle = wrapCol;
+  c.stroke();
+
+  c.beginPath();
+  c.moveTo(0, -25);
+  c.quadraticCurveTo(7, 0, 0, 25);
+  c.lineWidth = 5.8;
+  c.strokeStyle = stripeCol;
+  c.stroke();
+  c.restore();
+
+  traceCore();
+  c.lineWidth = 7.2;
+  c.strokeStyle = bodyStroke;
+  c.stroke();
+
+  c.restore();
+}
+
+// 2. Kẹo mút tròn xoắn ốc (Swirl Lollipop)
+function drawLollipop(c, x, y, rot, sc) {
+  c.save();
+  c.translate(x, y);
+  c.rotate(rot);
+  c.scale(sc, sc);
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+
+  // Que kẹo
+  c.beginPath();
+  c.moveTo(0, 18);
+  c.lineTo(0, 62);
+  c.lineWidth = 14.0;
+  c.strokeStyle = '#9E8E7B';
+  c.stroke();
+  c.lineWidth = 7.2;
+  c.strokeStyle = '#FFFDF7';
+  c.stroke();
+
+  const R = 35;
+  c.beginPath();
+  c.arc(0, -12, R, 0, Math.PI * 2);
+  c.fillStyle = '#FF5983';
+  c.fill();
+
+  c.save();
+  c.beginPath();
+  c.arc(0, -12, R, 0, Math.PI * 2);
+  c.clip();
+
+  c.translate(0, -12);
+  c.beginPath();
+  for (let a = 0; a <= Math.PI * 3.5; a += 0.12) {
+    const r = a * 3.15;
+    const px = Math.cos(a) * r;
+    const py = Math.sin(a) * r;
+    if (a === 0) c.moveTo(px, py);
+    else c.lineTo(px, py);
+  }
+  c.lineWidth = 8.0;
+  c.strokeStyle = '#FFE14A';
+  c.stroke();
+  c.restore();
+
+  c.beginPath();
+  c.arc(0, -12, R, 0, Math.PI * 2);
+  c.lineWidth = 7.2;
+  c.strokeStyle = '#AD2B4D';
+  c.stroke();
+
+  // Nơ cổ que kẹo
+  for (const dir of [-1, 1]) {
+    c.beginPath();
+    c.moveTo(0, 26);
+    c.lineTo(dir * 16, 19);
+    c.lineTo(dir * 14, 33);
+    c.closePath();
+    c.fillStyle = '#9B4DFF';
+    c.fill();
+    c.lineWidth = 4.8;
+    c.strokeStyle = '#5E24A8';
+    c.stroke();
+  }
+
+  c.restore();
+}
+
+// 3. Kẹo bắp 3 màu (Candy Corn)
+function drawCandyCorn(c, x, y, rot, sc) {
+  c.save();
+  c.translate(x, y);
+  c.rotate(rot);
+  c.scale(sc, sc);
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+
+  function traceHull() {
+    c.beginPath();
+    c.moveTo(0, -50);
+    c.bezierCurveTo(20, -24, 41, 16, 35, 35);
+    c.bezierCurveTo(29, 48, -29, 48, -35, 35);
+    c.bezierCurveTo(-41, 16, -20, -24, 0, -50);
+    c.closePath();
+  }
+
+  traceHull();
+  c.fillStyle = '#FA8136';
+  c.fill();
+
+  c.save();
+  traceHull();
+  c.clip();
+
+  c.beginPath();
+  c.moveTo(-42, -56);
+  c.lineTo(42, -56);
+  c.lineTo(42, -16);
+  c.quadraticCurveTo(0, -9, -42, -16);
+  c.closePath();
+  c.fillStyle = '#FFF8EB';
+  c.fill();
+  c.lineWidth = 5.2;
+  c.strokeStyle = '#BA5C21';
+  c.stroke();
+
+  c.beginPath();
+  c.moveTo(-44, 15);
+  c.quadraticCurveTo(0, 22, 44, 15);
+  c.lineTo(44, 55);
+  c.lineTo(-44, 55);
+  c.closePath();
+  c.fillStyle = '#FFE14A';
+  c.fill();
+  c.lineWidth = 5.2;
+  c.strokeStyle = '#BA5C21';
+  c.stroke();
+  c.restore();
+
+  traceHull();
+  c.lineWidth = 7.5;
+  c.strokeStyle = '#9E4514';
+  c.stroke();
+
+  c.restore();
+}
+
+// MẪU 1: 1 PETAL CHỨA 3 LOẠI KẸO HALLOWEEN (Lollipop + Candy Corn + Kẹo Xoắn)
+function drawThreeCandyClusterMixed(c) {
+  c.save();
+  // Bố cục tam giác 3 kẹo cân đối trong 1 ô Petal
+  drawLollipop(c, -26, -14, -0.42, 0.78);
+  drawCandyCorn(c, 29, -12, 0.36, 0.78);
+  drawWrappedCandy(c, 2, 29, -0.16, 0.82, '#FA8136', '#9E3E14', '#9B4DFF', '#5E24A8', '#FFE14A');
+  c.restore();
+}
+
+// MẪU 2: 1 PETAL CHỨA 3 VIÊN KẸO BỌC GIẤY XOẮN 3 MÀU HALLOWEEN
+function drawThreeWrappedCandiesCluster(c) {
+  c.save();
+  // Kẹo trên trái (Tím - Vàng)
+  drawWrappedCandy(c, -24, -22, -0.62, 0.68, '#9B4DFF', '#5E24A8', '#FA8136', '#9E3E14', '#FFE14A');
+  // Kẹo trên phải (Xanh Ngọc - Tím)
+  drawWrappedCandy(c,  26, -16,  0.48, 0.68, '#47D1FF', '#1F7FA3', '#FF5983', '#AD2B4D', '#FFFDF7');
+  // Kẹo dưới giữa (Cam Bí - Tím)
+  drawWrappedCandy(c,   0,  26, -0.15, 0.76, '#FA8136', '#9E3E14', '#9B4DFF', '#5E24A8', '#FFE14A');
+  c.restore();
+}
+
+function drawSingleCandyHSlot(c, variantIndex, cx, cy, scale) {
+  c.save();
+  c.translate(cx, cy);
+  c.scale(scale, scale);
+
+  drawPetalSlot(c);
+  if (variantIndex === 1) drawThreeCandyClusterMixed(c);
+  else drawThreeWrappedCandiesCluster(c);
+
+  c.restore();
+}
+
+function render() {
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  if (state.variant === 0) {
+    drawSingleCandyHSlot(ctx, 1, w * 0.27, h * 0.50, 1.85);
+    drawSingleCandyHSlot(ctx, 2, w * 0.73, h * 0.50, 1.85);
+  } else {
+    drawSingleCandyHSlot(ctx, state.variant, w * 0.50, h * 0.50, 2.30);
+  }
+}
+
+function selectVariant(v) {
+  state.variant = v;
+  document.getElementById('btnAll').classList.toggle('active', v === 0);
+  document.getElementById('btnV1').classList.toggle('active', v === 1);
+  document.getElementById('btnV2').classList.toggle('active', v === 2);
+  render();
+}
+
+function toggleSlot() {
+  state.showSlot = !state.showSlot;
+  const btn = document.getElementById('btnSlot');
+  btn.classList.toggle('active', state.showSlot);
+  btn.textContent = state.showSlot ? 'Khung Nền: BẬT (B)' : 'Khung Nền: TẮT (B)';
+  render();
+}
+
+function exportPNG() {
+  render();
+  const a = document.createElement('a');
+  a.href = canvas.toDataURL('image/png');
+  const suffix = state.variant === 0 ? 'both_3candy_petals' : ('3candy_petal_v' + state.variant);
+  a.download = 'candyh_' + suffix + '.png';
+  a.click();
+}
+
+window.addEventListener('keydown', (e) => {
+  if (e.key === '0') selectVariant(0);
+  else if (e.key === '1') selectVariant(1);
+  else if (e.key === '2') selectVariant(2);
+  else if (e.key.toLowerCase() === 'b') toggleSlot();
+  else if (e.key.toLowerCase() === 'e') exportPNG();
+});
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+RR_DEFINE_MAZE(HELL_CREEK_ANCIENT, 80) = {
+//                     11  13  15  17  19  21  23  25  27  29  31  33  35  37  39
+// 1 2 3 4 5 6 7 8 9 10  12  14  16  18  20  22  24  26  28  30  32  34  36  38
+{_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_}, // 0
+{_,Q,Q,Q,Q,Q,t,t,t,t,q,q,q,t,t,q,q,q,q,t,t,q,q,q,q,q,q,q,q,t,t,t,t,t,t,t,t,t,t,_}, // 1
+{_,Q,Q,Q,T,T,T,T,q,q,q,T,q,T,q,q,T,T,q,T,q,q,T,T,T,T,T,T,T,t,t,T,T,T,T,T,T,T,T,_}, // 2
+{_,Q,Q,Q,q,T,T,q,q,T,T,T,q,T,q,T,T,Q,Q,T,q,T,T,T,t,t,t,t,T,T,t,t,t,t,T,T,T,T,T,_}, // 3
+{_,Q,T,q,q,q,T,T,q,q,T,T,q,T,q,T,Q,Q,Q,T,q,T,T,T,t,T,T,t,t,T,t,t,T,T,T,t,t,t,t,_}, // 4
+{_,Q,T,T,q,q,T,T,T,q,q,T,q,T,q,T,T,Q,T,T,q,T,T,T,T,T,T,T,t,T,T,t,t,t,t,t,t,T,t,_}, // 5
+{_,T,T,T,q,q,T,Q,Q,q,q,T,T,T,q,q,T,T,T,q,q,T,T,T,T,T,T,T,t,T,t,t,t,t,T,T,T,T,t,_}, // 6
+{_,A,T,T,T,A,A,Q,Q,q,A,A,T,A,A,q,q,q,q,q,A,A,T,T,T,T,T,A,t,A,t,t,t,A,A,A,A,A,A,_}, // 7
+{_,T,T,T,T,A,A,Q,Q,A,A,T,T,A,A,A,A,A,A,A,A,A,A,T,T,T,A,A,t,A,A,A,A,A,A,A,A,A,A,_}, // 8
+{_,T,T,A,A,A,A,A,A,A,T,T,A,A,q,q,q,q,q,q,q,A,A,A,A,A,A,A,A,A,A,A,A,A,A,A,A,A,A,_}, // 9
+{_,t,T,A,t,t,A,A,t,t,T,A,A,Q,Q,q,q,q,q,q,q,q,A,A,A,A,A,A,A,A,A,A,A,A,A,A,A,A,A,_}, // 10
+{_,t,t,t,t,t,t,t,t,t,a,a,Q,Q,Q,a,a,a,a,q,q,q,q,a,a,a,a,a,a,a,a,a,a,A,A,a,A,a,A,_}, // 11
+{_,t,a,a,a,a,t,t,t,a,a,a,a,a,a,a,T,T,T,T,T,T,T,a,a,a,a,a,a,a,a,a,a,a,A,A,A,a,a,_}, // 12
+{_,t,t,t,t,a,a,a,a,a,t,t,t,t,t,T,T,T,T,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,A,A,a,a,_}, // 13
+{_,A,a,t,t,t,t,t,t,t,t,t,t,t,t,T,T,a,a,a,t,t,a,t,t,a,a,a,a,a,a,a,a,a,a,a,a,a,a,_}, // 14
+{_,A,a,a,a,a,t,t,t,a,a,a,a,a,t,T,a,a,t,t,t,t,t,t,t,t,a,a,a,a,a,a,a,a,a,a,a,a,a,_}, // 15
+{_,A,A,A,A,a,a,t,t,a,T,t,t,a,a,a,a,t,t,a,a,t,a,a,t,t,t,a,a,a,a,a,a,a,a,a,a,a,a,_}, // 16
+{_,A,a,a,A,A,a,a,a,a,a,a,t,t,t,a,a,t,t,t,a,A,A,a,a,t,t,t,a,a,a,a,a,a,a,a,a,a,a,_}, // 17
+{_,A,a,a,a,A,a,a,t,t,t,a,a,a,t,t,a,a,T,T,a,A,A,A,a,t,t,t,T,T,a,a,a,a,a,a,a,a,a,_}, // 18
+{_,A,a,a,A,A,a,t,t,t,t,t,t,a,a,t,t,a,a,a,a,a,A,A,a,t,t,t,T,T,T,a,a,a,a,a,a,a,a,_}, // 19
+{_,A,X,A,A,A,X,X,X,X,X,X,A,A,X,X,A,A,A,A,A,A,A,X,X,X,t,t,T,T,T,X,X,X,X,X,X,X,X,_}, // 20
+{_,A,X,A,t,t,t,t,t,t,T,X,A,A,A,X,A,X,X,A,A,A,X,X,X,X,X,X,X,X,X,X,t,t,t,X,X,X,X,_}, // 21
+{_,A,X,X,X,X,X,X,t,t,X,X,X,X,A,X,A,X,X,X,X,X,X,X,X,X,X,X,t,t,t,t,t,t,t,T,T,X,X,_}, // 22
+{_,A,X,X,X,X,X,X,X,X,X,a,a,a,a,X,A,A,X,X,X,X,A,t,t,t,t,t,t,t,X,X,X,X,X,X,X,X,X,_}, // 23
+{_,a,X,X,X,X,X,X,X,X,a,a,X,a,a,X,A,A,A,A,A,A,A,X,X,X,X,X,X,X,X,X,X,X,X,X,X,X,X,_}, // 24
+{_,a,X,X,X,X,X,X,X,a,a,a,X,A,A,X,a,X,A,A,A,X,X,X,a,a,a,a,a,X,A,A,X,X,X,X,X,X,X,_}, // 25
+{_,a,X,X,X,X,X,X,a,a,X,X,X,X,A,X,a,X,X,X,X,X,a,a,a,X,X,X,a,a,A,A,X,X,X,X,X,X,X,_}, // 26
+{_,a,X,X,X,X,X,X,a,X,X,a,a,X,X,X,a,a,a,a,a,a,a,X,X,X,a,a,a,X,A,A,X,X,X,X,X,X,X,_}, // 27
+{_,a,X,X,X,X,X,X,X,X,a,a,a,a,a,X,X,X,X,X,X,X,X,X,a,a,a,X,X,X,X,X,X,X,X,X,X,X,X,_}, // 28
+{_,a,X,X,X,X,X,X,X,X,a,a,X,a,a,a,a,a,a,a,a,a,a,a,a,a,X,X,X,X,X,X,X,X,X,X,X,X,X,_}, // 29
+{_,a,X,X,X,X,X,X,X,X,a,a,X,X,X,X,X,X,X,X,X,X,X,X,X,X,X,X,X,X,X,X,X,X,X,X,X,X,X,_}, // 30
+{_,a,X,X,X,X,X,X,X,X,x,X,X,x,x,x,x,x,x,x,x,x,x,x,x,x,x,X,X,x,x,x,x,X,X,X,X,X,X,_}, // 31
+{_,a,X,X,X,X,X,X,X,X,x,x,X,x,x,x,x,x,x,x,x,x,x,x,x,x,x,X,X,x,x,M,M,M,M,M,M,M,M,_}, // 32
+{_,a,X,X,X,X,X,X,X,X,X,x,X,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,X,x,x,x,x,M,M,M,M,M,M,_}, // 33
+{_,X,X,X,X,X,X,X,X,X,X,X,X,x,x,x,x,x,x,x,x,x,x,X,X,x,X,x,X,x,x,x,M,M,M,M,M,M,M,_}, // 34
+{_,X,X,X,X,X,X,X,X,X,x,X,X,x,x,x,x,x,x,x,x,x,x,x,x,x,X,X,X,x,x,x,M,M,M,M,M,M,M,_}, // 35
+{_,X,X,X,X,X,X,X,X,X,x,X,X,x,x,x,x,x,x,x,x,x,x,X,X,x,x,X,X,x,x,x,M,M,M,M,M,M,M,_}, // 36
+{_,X,X,X,X,X,X,X,X,X,x,x,x,x,x,x,x,x,x,x,x,x,x,x,X,X,x,x,x,x,x,x,M,M,M,M,M,M,M,_}, // 37
+{_,X,X,X,X,X,X,X,X,X,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,M,M,M,M,M,M,M,M,_}, // 38
+{_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_}, // 39
+};
+
+// === CHECKPOINTS (StaticData.c Format) ===
+// Format: {x, y, w, h, spawnX, spawnY, level}
+// {
+//    {38, 38, 1, 1, 38, 38, 1},  // 0
+//    {20, 31, 2, 2, 20, 31, 120},  // 1
+//    {1, 37, 2, 2, 1, 37, 160},  // 2
+//    {38, 20, 1, 1, 38, 20, 160},  // 3
+//    {1, 16, 1, 1, 1, 16, 200},  // 4
+//    {33, 9, 2, 2, 33, 9, 200},  // 5
+//    {12, 31, 1, 1, 12, 31, 160},  // 6
+//    {6, 25, 1, 1, 6, 25, 160},  // 7
+//    {16, 24, 1, 1, 16, 24, 200},  // 8
+//    {12, 23, 1, 1, 12, 23, 180},  // 9
+// }

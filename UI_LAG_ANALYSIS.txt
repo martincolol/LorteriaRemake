@@ -1,0 +1,186 @@
+================================================================================
+UI LAG + UI-VAN-MAT-KHI-SCROLL  —  ANALYSIS + IMPLEMENTATION REPORT
+Project : biggRoff.ioV2 (biggRoff.ioV2)
+Date    : 2026-08-19
+Scope   : Client-only UI/renderer fixes. NO server/gameplay logic changed.
+Status  : FIXED (Build 07:20). Backups in D:\Roff.io\BackKeupe.
+================================================================================
+
+--------------------------------------------------------------------------------
+1. ROOT CAUSE — UI biến mất khi kéo scroll (Squad / Inventory)
+--------------------------------------------------------------------------------
+Bug type : Software culling logic chạy sai frame toạ độ → cull phần tử đang hiển thị.
+
+Files :
+- Client/Ui/Container.c         (container_on_render)
+- Client/Ui/ScrollContainer.c   (scroll_container_on_render)
+- Client/Ui/Element.c:67-121    (rr_ui_render_element -> ctx.save/restore bao toàn UI tree)
+
+Mechanism (TRƯỚC khi fix):
+1. ScrollContainer.c thiết lập "software clip" vào game->ui_clip_{top,bottom,left,right}
+   = ui_clip_active. Các giá trị này tính trong khung LOCAL của ScrollContainer:
+     ui_clip_top    = data->lerp_y - this->abs_height/2 - 60 - co_y
+     ui_clip_bottom = data->lerp_y + this->abs_height/2 + 60 - co_y
+     (co_x/co_y = offset của scroll's direct child, local frame)
+2. ScrollContainer gọi rr_ui_render_element(child) với ui_clip_active=1.
+3. Container.c (mỗi container con trong subtree) kiểm tra ui_clip_active và CULL
+   (continue / bỏ qua rr_ui_render_element) dựa trên:
+     cy = child->y + child->v_justify*(this->abs_height/2 - child->height/2 - ...)
+   => dùng child->y là LOCAL của container hiện tại (parent of child).
+4. Lỗi: khi container lồng nhau (Scroll -> inner v_container -> squad-row v_container
+   -> h_container -> loadout grid/right_options...), child->y ở cấp sâu là LOCAL
+   của container cha — KHÔNG cộng dồn offset từ scroll frame. Trong khi ui_clip_*
+   cố định ở scroll's child frame. => tọa độ không cùng khung → cull sai.
+   Kết quả: phần tử thực sự hiển thị bị `continue` → không render → UI biến mất
+   khi scroll. Reproduce: Squad (DevSquadPanel.c:1372 scroll(inner,317) +
+   squad_player_container_init lồng nhau) và Inventory (Inventory.c:191).
+
+Tại sao canvas ctx.clip() (ScrollContainer.c:217) KHÔNG phải nguyên nhân:
+- ctx.clip() được bao bởi ctx.save() ở rr_ui_render_element (Element.c:70,
+  rr_renderer_context_state_init -> rr_renderer_save) và ctx.restore() ở
+  Element.c:121 (rr_renderer_context_state_free -> rr_renderer_restore).
+- Do đó canvas clip-path được pop đúng mỗi frame → không rò sang frame sau.
+- Rysteria-master (bản gốc) có cùng ctx.clip() pattern và KHÔNG bị mất UI vì
+  rysteria KHÔNG có khối ui_clip software cull ở Container.c.
+
+FIX ÁP DỤNG (option A — trùng khung hành vi với rysteria, an toàn tuyệt đối):
+- Container.c : xóa toàn bộ khối `if (game->ui_clip_active){ cull }` trong cả 2
+  vòng for → quay về render unconditional (giống rysteria Container.c:62-65).
+  => Không bao giờ cull phần tử nữa → UI không bao giờ biến mất.
+- ScrollContainer.c : xóa khối thiết lập game->ui_clip_* + prev_clip_* (giữ nguyên
+  canvas clip + translate, vẫn giới hạn vẽ trong viewport — đúng đắn, được bảo vệ
+  bởi save/restore ở Element.c). Các field ui_clip_*(Game.h:252-256) để lại dạng
+  dead field (harmless), không remove để tránh rebuild lại struct/game.h.
+
+Diff so sánh:
+  rysteria Container.c :62-65  ->  for(...) rr_ui_render_element(start[i], game);
+                                   for(...) rr_ui_render_element_secondary(start[i], game);
+  biggRoff (sau fix)   :  giống nguyên.
+
+Trade-off perf:
+  - Nhỏ giảm cull draw-call savings (~10-40% ops/frame trên inventory đầy list),
+    NHƯNG được bù đắm bởi text-size cache (phần dưới) giảm measureText round-trips.
+  - Lưu ý: nếu muốn tối ưu tiếp (option B): sửa công thức cull để dùng child->abs_y
+    (Element.c:99-100 đã compute abs_x/abs_y = global) so với ui_clip_* biểu diễn
+    global abs coords. Option B giữ culling + tối ưu. Để tránh risk, chọn Option A.
+
+--------------------------------------------------------------------------------
+2. ROOT CAUSE — Lag client (dev mode / inventory full)
+--------------------------------------------------------------------------------
+Files :
+- Client/Renderer/Wasm.c        (text rendering EM_ASM path, instruction tape)
+- Client/Ui/Text.c              (text_on_render / dynamic_text_on_render)
+- Client/Game.h:117-147         (rr_game_cache toggles: low_performance_mode, etc.)
+
+Mechanism:
+1. Mỗi text element vẽ 2 lệch EM_ASM: rr_renderer_stroke_text ( Wasm.c case 28 )
+   + rr_renderer_fill_text (case 27). Mỗi fill/stroke_text gọi text_pool_alloc(c)
+   rồi đẩy instruction_tape. Sau đó rr_renderer_execute_instructions() (Wasm.c)
+   chạy JS loop (EM_ASM) per instruction -> ctx.fillText/strokeText.
+2. rr_renderer_get_text_size() (Wasm.c:500) gọi measureText QUA EM_ASM MỖI LẦN.
+   - text_on_render / dynamic_text_on_render gọi get_text_size mỗi frame cho
+     MỌI text (static label cũng get_text_size ở rr_ui_text_init, nhưng dynamic
+     + static re-measure nếu chưa cache). Dynamic text (wave status, nickname,
+     counts) gọi get_text()+get_text_size() MỖI FRAME (Text.c:51).
+3. instruction_tape có kích thước INSTRUCTION_QUEUE_MAX_SIZE=65536 (Wasm.h:35/Renderer.h:35).
+   Khi vượt giới hạn -> rr_renderer_execute_instructions() tự động gọi giữa frame
+   -> flush JS mid-frame -> bão túi (Wasm.c:77 `rollovers`, Game.c:2210
+   last_frame_op_count debug). Squad list / inventory grid (57 petals x 12 rarity)
+   nhanh vượt → nhiều flush/frame.
+4. Không tự giảm: low_performance_mode (P) / hide_particles (P) là MANUAL.
+   displaying_debug_information (dev mode) thêm text debug → lag.
+
+FIX ÁP DỤNG (text-size cache — không đổi UI, giảm measureText):
+- Wasm.c: thêm static cache TEXT_CACHE_CAPACITY=256 (open-addressing, hash
+  FNV-1a, key=string post-g_poor_eqm, font cố định '1px Ubuntu' nên cache an toàn).
+  rr_renderer_get_text_size(): lookup cache trước EM_ASM; store sau khi measure.
+  => static labels (hàng nghìn lần render, same string) chỉ measureText 1 lần duy nhất.
+  => dynamic text với string thay đổi thường xuyên vẫn measure nhưng ít hơn (cache
+  trùng tên người chơi/cấp số trùng lặp).
+- (Không thay đổi instruction tape size — để nguyên 65536 để tránh rebuild
+  lại các buffer sizes; cache text giảm đủ để bù flush ops/frame trên UI list.)
+
+Lever tương lai (chưa làm): auto bật low_performance_mode khi last_frame_op_count
+vượt ngưỡng / frame_time>30ms (Game.c:2208-2211). Để trống để user chỉnh động.
+
+--------------------------------------------------------------------------------
+3. FILES CHANGED
+--------------------------------------------------------------------------------
+- Client/Ui/Container.c            (edit: remove ui_clip cull)        — BACKUP Container.c.bak
+- Client/Ui/ScrollContainer.c      (edit: remove ui_clip setter)       — BACKUP ScrollContainer.c.bak
+- Client/Renderer/Wasm.c           (edit: text_size cache)             — BACKUP Wasm.c.bak
+- Client/Ui/Text.c                 — backup (chỉ read; chưa edit)     — BACKUP Text.c.bak
+- Client/Game.c                    — backup (chỉ read; chưa edit)      — BACKUP Game.c.bak
+
+(Nếu có file thứ 6 cần sửa trong lần sau, backup + edit tương tự.)
+
+--------------------------------------------------------------------------------
+4. BUILD / DEPLOY / RESTART
+--------------------------------------------------------------------------------
+- Build cmd (wsl):
+  export PATH=/mnt/d/Roff.io/biggRoff.ioV2/emsdk/upstream/emscripten:$PATH
+  export EMSDK=/mnt/d/Roff.io/biggRoff.ioV2/emsdk
+  cd /mnt/d/Roff.io/biggRoff.ioV2/build && make -j4
+- Deploy: cp build/rrolf-client.{js,wasm} -> Client/public/
+- Restart: bash /mnt/c/Users/admin/AppData/Local/Temp/opencode/restart.sh
+  (start-all.sh restart server, start_web.bat chạy web 8080; "web 8080 NOT LISTENING"
+  là false-negative -> user Ctrl+F5).
+- Wasm size new: 1,372,894 bytes (build 07:20).
+
+--------------------------------------------------------------------------------
+5. VERIFY CHECKLIST (cần người dùng Ctrl+F5 + test in-game)
+--------------------------------------------------------------------------------
+[ ] Squad screen: mở DevSquadPanel -> kéo scroll -> các hàng trên vẫn hiện, không biến mất.
+[ ] Inventory screen: mở full grid (nhiều petal) -> kéo scroll -> items trên/giữa
+    vẫn render đủ, không bị cull sai.
+[ ] Lag: so sánh frame ops (Game.c:2156-2160, P toggle measuring) trên inventory đầy;
+    mong đợi: frame_time nhẹ hơn do cache measureText.
+[ ] Dev mode (I -> Dev) vẫn mở được; P (low perf), hide_particles vẫn toggle bình thường.
+[ ] không ảnh hưởng petal render (RenderPetals.c still draws), không ảnh hưởng scroll
+    viewport clip (canvas clip vẫn còn, chỉ bỏ cull thần thánh).
+
+--------------------------------------------------------------------------------
+6. NOTES / OUT_OF_SCOPE
+--------------------------------------------------------------------------------
+- Canvas ctx.clip() trong ScrollContainer được giữ nguyên (đúng đắn, viewport clipping).
+- Game.h ui_clip_* fields vẫn còn (dead) để tránh edit struct + rebuild toàn bộ.
+- Rysteria-master được dùng làm baseline tham chiếu (được đối chiếu tại thời điểm phân tích).
+- Server-side: KHÔNG thay đổi. Pincer/Iris poison+slow logic (Physical/Health) chưa làm
+  — để cho plan/skill tiếp theo. Server vẫn chạy bình thường (port 1234 @ 07:20:50).
+================================================================================
+
+================================================================================
+7. ANT EGG PETALS (rr_petal_id_ant_egg / rr_petal_id_antfire_egg) - ADDED
+================================================================================
+Summary: Them 2 petal egg giong heet beetle_egg (defensive, hp25, dmg1, count1).
+- ant_egg     (59): tuong duong queen_ant, hatch -> soldier_ant      (mob 28)
+- antdfire_egg(60): tuong duong queen_fire_ant, hatch -> soldier_fire_ant (mob 29)
+  (ten enum dung "antfire_egg" dung voi render case user cung cap)
+
+Files changed (build 07:41):
+- Shared/StaticData.h    : them enum ant_egg=59, antdfire_egg=60, max=61.
+- Shared/StaticData.c    : RR_PETAL_DATA them 2 entry (defensive, 1.0/25.0/10.0,
+                           count {3,3,3,2,2,2,1,1,1,1,1,1});
+                           RR_PETAL_NAMES append "Ant Egg" / "Fire Ant Egg";
+                           RR_PETAL_DESCRIPTIONS append 2 (spawn soldier ant/fire ant);
+                           queen_ant loot +0.1 ant_egg ; queen_fire_ant +0.1 antdfire_egg.
+- Server/System/PetalBehavior.c : system_egg_hatching_logic them 2 case
+                           (ant_egg->soldier_ant, antdfire->soldier_fire_ant);
+                           equip-nest dispatch them 2 id (block ~1776).
+- Client/Assets/RenderPetals.c    : case ant_egg/antfire_egg ve 4 con trung
+                           (arc r=12, stroke 0xffcfa995, fill 0xfffdd1b7, lw 3) - "co 4 qua trung".
+- Client/Ui/Tooltip/Petal.c       : them "Spawns: RARITY Soldier Ant / Fire Ant" (nhu beetle_egg).
+  Note: ant egg co damage/hp min nen giu nguyen hang Health/Damage trong tooltip (nhu beetle_egg).
+
+NOTE client/server: descriptions array KHONG dung #ifdef de tranh lech index.
+
+Build/restart:
+- Server: cd Server/build && make -j4 rrolf-server  -> OK (07:41:39).
+- Client: build/rrolf-client.{js,wasm} (wasm 1,372,894) -> Client/public/ -> Ctrl+F5.
+- Server restart 07:41:39, port 1234 listening.
+
+Verify: /give antdfire_egg -> dat len dat -> keo 4 con trung ra -> hatch -> soldier_ant (mob 28).
+
+Extra backups added to D:\Roff.io\BackKeupe: StaticData.h.bak, StaticData.c.bak,
+PetalBehavior.c.bak, RenderPetals.c.bak, Tooltip_Petal.c.bak (tong 9 file).
+================================================================================

@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mosasaurus Boss - Florr.io Mob</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    font-family: Arial, sans-serif;
+    /* Nền ca-rô trong suốt mặc định */
+    background-color: #0d1724;
+    background-image: 
+      linear-gradient(45deg, #132133 25%, transparent 25%), 
+      linear-gradient(-45deg, #132133 25%, transparent 25%), 
+      linear-gradient(45deg, transparent 75%, #132133 75%), 
+      linear-gradient(-45deg, transparent 75%, #132133 75%);
+    background-size: 24px 24px;
+    background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+    overflow: auto;
+  }
+  body.theme-transparent {
+    background: transparent;
+  }
+  body.theme-dark {
+    background: #080d14;
+  }
+  body.theme-game {
+    background-color: #1ea761;
+    background-image: 
+      linear-gradient(rgba(0,0,0,0.06) 1px, transparent 1px), 
+      linear-gradient(90deg, rgba(0,0,0,0.06) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+  body.theme-ocean {
+    background-color: #0b2236;
+    background-image: 
+      radial-gradient(circle at 50% 50%, #113654 0%, #081725 100%);
+  }
+  #vp {
+    max-width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  canvas {
+    display: block;
+    max-width: 95vw;
+    max-height: 80vh;
+    object-fit: contain;
+  }
+  .toolbar {
+    margin-top: 16px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .btn {
+    background: rgba(18, 32, 51, 0.9);
+    color: #ffd36b;
+    border: 1px solid #335980;
+    padding: 7px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: bold;
+    backdrop-filter: blur(8px);
+    transition: all 0.2s ease;
+  }
+  .btn:hover {
+    background: #23456d;
+    color: #ffffff;
+    border-color: #ffd36b;
+    transform: translateY(-1px);
+  }
+  .btn-export {
+    background: #1e553a;
+    color: #7bf5aa;
+    border-color: #2f8154;
+  }
+  .btn-export:hover {
+    background: #27704c;
+    color: #ffffff;
+    border-color: #7bf5aa;
+  }
+</style>
+</head>
+<body>
+
+<div id="vp">
+  <!-- Canvas trong suốt, render hoàn chỉnh Mosasaurus Boss -->
+  <canvas id="c" width="1350" height="700"></canvas>
+</div>
+
+<div class="toolbar">
+  <button class="btn btn-export" id="btnExport">💾 Tải ảnh PNG trong suốt</button>
+  <button class="btn" id="btnStripe">Hoa văn: Yên lưng sẫm</button>
+  <button class="btn" id="btnVein">Gân chân vịt: Bật (Phím V)</button>
+  <button class="btn" id="btnBg">Đổi nền xem thử</button>
+</div>
+
+<script>
+const cv = document.getElementById("c"), ctx = cv.getContext("2d");
+
+// BẢNG MÀU ĐẠI DƯƠNG TỰ NHIÊN (VỪA PHẢI, TƯƠI SẮC, KHÔNG BỊ TỐI ĐEN)
+const PAL = {
+  FILL: "#2e6db4",     // Thân: xanh biển thẳm sắc sảo
+  BORDER: "#204e84",   // Viền: đậm hơn cùng tông xanh
+  FLIP: "#4388d2",     // Mái chèo: xanh biển tươi sáng
+  FLIP_RIB: "rgba(255,255,255,0.32)", // Gân ngón chân vịt
+  BAND: "#235691",     // Yên lưng xanh sẫm
+  MARK: "#183e6b",     // Vết mắt to & lỗ mũi màu xanh biển đậm
+  LIP: "rgba(24,62,107,0.60)" // Đường khép môi trên mõm
+};
+
+let SHOW_VEIN = true;
+let T = 0;
+
+// ========================================================
+// 1. ĐƯỜNG BIÊN THÂN MOSASAURUS
+// ========================================================
+const START = [480, 0];
+const SEGS = [
+  // 1. Chóp mõm bo tròn, bè
+  [480, 12,  474, 22,  452, 26],
+  // 2. Mõm dài, dẹt, chắc khỏe
+  [430, 29,  405, 32,  380, 36],
+  // 3. Hàm trên loe mạnh về phía hốc mắt
+  [350, 41,  322, 52,  296, 62],
+  // 4. Gò má / khớp hàm nở rộng nhất của đầu
+  [278, 67,  262, 72,  244, 70],
+  // 5. Thắt gáy
+  [234, 69,  226, 64,  215, 64],
+  // 6. Cổ nở vào vai vạm vỡ
+  [195, 76,  160, 96,  110, 108],
+  // 7. Thân ngực ngư lôi rộng khỏe
+  [50, 118,  -20, 118, -90, 112],
+  // 8. Hông thuôn vào khớp chậu
+  [-140, 104, -190, 90, -240, 74]
+];
+const HEAD_SEGS = 5;
+
+function bodyPath(c) {
+  c.beginPath();
+  c.moveTo(START[0], -START[1]);
+  for (const s of SEGS) c.bezierCurveTo(s[0], -s[1], s[2], -s[3], s[4], -s[5]);
+  for (const p of TAIL.pts) c.lineTo(p.x + p.nx * p.w, p.y + p.ny * p.w);
+  for (let i = TAIL.pts.length - 1; i >= 0; i--) {
+    const p = TAIL.pts[i];
+    c.lineTo(p.x - p.nx * p.w, p.y - p.ny * p.w);
+  }
+  for (let i = SEGS.length - 1; i >= 0; i--) {
+    const s = SEGS[i], p = i ? SEGS[i - 1] : [0, 0, 0, 0, START[0], START[1]];
+    c.bezierCurveTo(s[2], s[3], s[0], s[1], p[4], p[5]);
+  }
+  c.closePath();
+}
+
+// ========================================================
+// 1b. LẤY MẪU BIÊN ĐẦU
+// ========================================================
+const HEAD = (() => {
+  const pts = [];
+  let px = START[0], py = START[1], len = 0;
+  for (let i = 0; i < HEAD_SEGS; i++) {
+    const s = SEGS[i];
+    for (let k = 0; k <= 30; k++) {
+      if (i > 0 && k === 0) continue;
+      const t = k / 30, u = 1 - t;
+      const x = u*u*u*px + 3*u*u*t*s[0] + 3*u*t*t*s[2] + t*t*t*s[4];
+      const y = u*u*u*py + 3*u*u*t*s[1] + 3*u*t*t*s[3] + t*t*t*s[5];
+      let dx = 3*u*u*(s[0]-px) + 6*u*t*(s[2]-s[0]) + 3*t*t*(s[4]-s[2]);
+      let dy = 3*u*u*(s[1]-py) + 6*u*t*(s[3]-s[1]) + 3*t*t*(s[5]-s[3]);
+      const m = Math.hypot(dx, dy) || 1;
+      dx /= m; dy /= m;
+      if (pts.length) len += Math.hypot(x - pts[pts.length - 1].x, y - pts[pts.length - 1].y);
+      pts.push({ x, y, tx: dx, ty: dy, nx: dy, ny: -dx, len });
+    }
+    px = s[4]; py = s[5];
+  }
+  return pts;
+})();
+
+// ========================================================
+// 1c. ĐUÔI
+// ========================================================
+function buildTail(p2y, p3y) {
+  const P = [[-240, 0], [-390, 0], [-550, p2y], [-700, p3y]];
+  const pos = t => { const u = 1 - t; return [0, 1].map(k => u*u*u*P[0][k] + 3*u*u*t*P[1][k] + 3*u*t*t*P[2][k] + t*t*t*P[3][k]); };
+  const der = t => { const u = 1 - t; return [0, 1].map(k => 3*u*u*(P[1][k]-P[0][k]) + 6*u*t*(P[2][k]-P[1][k]) + 3*t*t*(P[3][k]-P[2][k])); };
+  const N = 400, ts = [0], as = [0];
+  let prev = pos(0), L = 0;
+  for (let i = 1; i <= N; i++) {
+    const p = pos(i / N);
+    L += Math.hypot(p[0] - prev[0], p[1] - prev[1]);
+    ts.push(i / N); as.push(L); prev = p;
+  }
+  const A = 0.5 * L, W0 = 74, WN = 32, S0 = -0.28, S1 = -0.14;
+  const wid = a => {
+    if (a <= A) {
+      const u = a / A;
+      const h00 = 2*u*u*u - 3*u*u + 1, h10 = u*u*u - 2*u*u + u, h01 = -2*u*u*u + 3*u*u, h11 = u*u*u - u*u;
+      return W0 * h00 + S0 * A * h10 + WN * h01 + S1 * A * h11;
+    }
+    const u = (a - A) / (L - A);
+    return WN * (1 - u) + 22 * Math.pow(Math.sin(Math.PI * (1 - Math.pow(1 - u, 1.5))), 2);
+  };
+  const M = 160, pts = [];
+  let k = 0;
+  for (let j = 0; j <= M; j++) {
+    const a = L * j / M;
+    while (k < N - 1 && as[k + 1] < a) k++;
+    const f = (a - as[k]) / ((as[k + 1] - as[k]) || 1);
+    const t = ts[k] + (ts[k + 1] - ts[k]) * f;
+    const p = pos(t), d = der(t), m = Math.hypot(d[0], d[1]) || 1;
+    const tx = d[0] / m, ty = d[1] / m;
+    pts.push({ x: p[0], y: p[1], tx, ty, nx: -ty, ny: tx, w: wid(a) });
+  }
+  return { pts, L, end: pts[pts.length - 1] };
+}
+let TAIL = buildTail(0, 0);
+
+function tailAt(a) {
+  const q = Math.min(Math.max(a, 0), TAIL.L) / TAIL.L * (TAIL.pts.length - 1);
+  const i = Math.min(Math.floor(q), TAIL.pts.length - 2), f = q - i;
+  const A = TAIL.pts[i], B = TAIL.pts[i + 1];
+  const lp = (u, v) => u + (v - u) * f;
+  return { x: lp(A.x, B.x), y: lp(A.y, B.y), nx: lp(A.nx, B.nx), ny: lp(A.ny, B.ny), w: lp(A.w, B.w) };
+}
+
+function drawLipLine(c) {
+  const inner = HEAD.filter(p => p.x >= 275).map(p => [p.x - p.nx * 10, p.y - p.ny * 10]);
+  c.save();
+  c.strokeStyle = PAL.LIP;
+  c.lineWidth = 3;
+  c.lineCap = "round";
+  c.lineJoin = "round";
+  c.beginPath();
+  for (let i = inner.length - 1; i >= 0; i--) {
+    if (i === inner.length - 1) c.moveTo(inner[i][0], inner[i][1]);
+    else c.lineTo(inner[i][0], inner[i][1]);
+  }
+  for (let i = 0; i < inner.length; i++) {
+    c.lineTo(inner[i][0], -inner[i][1]);
+  }
+  c.stroke();
+  c.restore();
+}
+
+// ========================================================
+// 2. MÁI CHÈO
+// ========================================================
+const FLIPPERS = [
+  { x: 95,   y: 62, a: 0.78, s: 1.30, front: true },
+  { x: -195, y: 50, a: 0.70, s: 1.12, front: false }
+];
+
+function frontFlipperPath(c) {
+  c.beginPath();
+  c.moveTo(14, 0);
+  c.bezierCurveTo(26, 35, 34, 85, 28, 130);
+  c.bezierCurveTo(24, 160, 8, 185, -10, 196);
+  c.bezierCurveTo(-26, 170, -36, 130, -34, 90);
+  c.bezierCurveTo(-32, 55, -22, 22, -14, 0);
+  c.closePath();
+}
+
+function rearFlipperPath(c) {
+  c.beginPath();
+  c.moveTo(12, 0);
+  c.bezierCurveTo(22, 30, 32, 70, 28, 105);
+  c.bezierCurveTo(26, 128, 10, 144, -8, 146);
+  c.bezierCurveTo(-26, 138, -32, 100, -28, 66);
+  c.bezierCurveTo(-25, 38, -16, 16, -12, 0);
+  c.closePath();
+}
+
+const FRONT_RIBS = { sx: [8, 4, 0, -4, -8],
+  ends: [[18, 150], [10, 168], [-5, 181], [-17, 164], [-26, 125]] };
+const REAR_RIBS = { sx: [6, 2, -2, -6],
+  ends: [[19, 105], [9, 128], [-6, 136], [-18, 112]] };
+
+function drawRibs(c, front) {
+  const R = front ? FRONT_RIBS : REAR_RIBS;
+  R.ends.forEach(([ex, ey], i) => {
+    const sx = R.sx[i];
+    c.beginPath();
+    c.moveTo(sx, 14);
+    c.quadraticCurveTo(sx + (ex - sx) * 0.2, ey * 0.55, ex, ey);
+    c.stroke();
+  });
+}
+
+function drawFlipper(c, f, d, vein, da = 0) {
+  c.save();
+  c.translate(f.x, d * f.y);
+  c.scale(1, d);
+  c.rotate(f.a + da);
+  c.scale(f.s, f.s);
+
+  const path = f.front ? frontFlipperPath : rearFlipperPath;
+
+  c.fillStyle = PAL.FLIP;
+  c.strokeStyle = PAL.BORDER;
+  c.lineWidth = 9 / f.s;
+  path(c);
+  c.fill();
+  c.stroke();
+
+  if (vein) {
+    c.save();
+    path(c);
+    c.clip();
+    c.strokeStyle = PAL.FLIP_RIB;
+    c.lineWidth = 2.4 / f.s;
+    c.lineCap = "round";
+    drawRibs(c, f.front);
+    c.restore();
+  }
+  c.restore();
+}
+
+// ========================================================
+// 3. HOA VĂN LƯNG
+// ========================================================
+const BODY_HW = (() => {
+  const pts = [];
+  let px = SEGS[HEAD_SEGS - 1][4], py = SEGS[HEAD_SEGS - 1][5];
+  for (let i = HEAD_SEGS; i <= 7; i++) {
+    const s = SEGS[i];
+    for (let k = 0; k <= 20; k++) {
+      if (i > HEAD_SEGS && k === 0) continue;
+      const t = k / 20, u = 1 - t;
+      pts.push([
+        u*u*u*px + 3*u*u*t*s[0] + 3*u*t*t*s[2] + t*t*t*s[4],
+        u*u*u*py + 3*u*u*t*s[1] + 3*u*t*t*s[3] + t*t*t*s[5]
+      ]);
+    }
+    px = s[4]; py = s[5];
+  }
+  return x => {
+    for (let i = 1; i < pts.length; i++) {
+      if (pts[i][0] <= x) {
+        const a = pts[i - 1], b = pts[i];
+        return a[1] + (b[1] - a[1]) * ((a[0] - x) / ((a[0] - b[0]) || 1));
+      }
+    }
+    return pts[pts.length - 1][1];
+  };
+})();
+
+const D_BODY = 205 - (-240);
+function spineAt(d) {
+  if (d <= D_BODY) {
+    const x = 205 - d;
+    return { x, y: 0, nx: 0, ny: -1, w: BODY_HW(x) };
+  }
+  return tailAt(d - D_BODY);
+}
+
+function drawDorsalPattern(c) {
+  c.save();
+  const DEND = D_BODY + TAIL.L * 0.92;
+  const wave = d => Math.sin(d * Math.PI * 2 / 46);
+  const half = d => {
+    const sp = spineAt(d);
+    const head = Math.min(1, Math.max(0, d / 45));
+    const tail = Math.min(1, Math.max(0, (DEND - d) / 55));
+    return sp.w * 0.5 * Math.sqrt(head) * Math.sqrt(tail) * (1 + 0.14 * wave(d));
+  };
+
+  c.fillStyle = PAL.BAND;
+  c.beginPath();
+  for (let d = 0; d <= DEND; d += 3) {
+    const sp = spineAt(d), h = half(d);
+    const x = sp.x + sp.nx * h, y = sp.y + sp.ny * h;
+    if (d === 0) c.moveTo(x, y); else c.lineTo(x, y);
+  }
+  for (let d = Math.floor(DEND / 3) * 3; d >= 0; d -= 3) {
+    const sp = spineAt(d), h = half(d);
+    c.lineTo(sp.x - sp.nx * h, sp.y - sp.ny * h);
+  }
+  c.closePath();
+  c.fill();
+
+  c.fillStyle = PAL.MARK;
+  let d = 30;
+  while (d < DEND - 40) {
+    const sp = spineAt(d);
+    const r = Math.max(2, Math.min(10, half(d) * 0.18));
+    c.beginPath();
+    c.arc(sp.x, sp.y, r, 0, Math.PI * 2);
+    c.fill();
+    d += r * 3.2;
+  }
+  c.restore();
+}
+
+function drawTailTriangles(c) {
+  const L = TAIL.L;
+  const a1 = 0.54 * L, a3 = 0.74 * L, aTip = 0.78 * L;
+  const HEIGHT = 62;
+  const pt = (a, off, side) => {
+    const sp = tailAt(a);
+    return [sp.x + side * sp.nx * (sp.w + off), sp.y + side * sp.ny * (sp.w + off)];
+  };
+  c.fillStyle = PAL.FLIP;
+  c.strokeStyle = PAL.BORDER;
+  c.lineWidth = 9;
+  c.lineJoin = "round";
+  for (const side of [-1, 1]) {
+    const b1 = pt(a1, -6, side), b2 = pt(a3, -6, side), tip = pt(aTip, HEIGHT, side);
+    c.beginPath();
+    c.moveTo(b1[0], b1[1]);
+    c.lineTo(tip[0], tip[1]);
+    c.lineTo(b2[0], b2[1]);
+    c.closePath();
+    c.fill();
+    c.stroke();
+  }
+}
+
+function drawMosasaurus(c, x, y, sc, ang) {
+  c.save();
+  c.translate(x, y);
+  c.rotate(ang);
+  c.scale(sc, sc);
+  c.translate(110, 0);
+
+  c.lineCap = "round";
+  c.lineJoin = "round";
+
+  // 1. 4 mái chèo
+  const flapF = 0.24 * Math.sin(T * 2.4), flapR = 0.2 * Math.sin(T * 2.4 - 1.3);
+  for (const d of [-1, 1]) {
+    drawFlipper(c, FLIPPERS[0], d, SHOW_VEIN, flapF);
+    drawFlipper(c, FLIPPERS[1], d, SHOW_VEIN, flapR);
+  }
+
+  // 1b. Vây đuôi tam giác
+  drawTailTriangles(c);
+
+  // 2. Thân chính + đầu + đuôi
+  c.fillStyle = PAL.FILL;
+  c.strokeStyle = PAL.BORDER;
+  c.lineWidth = 9.5;
+  bodyPath(c);
+  c.fill();
+  c.stroke();
+
+  // 3. Hoa văn lưng: yên lưng sẫm
+  drawDorsalPattern(c);
+
+  // 4. Đường khép môi quanh mõm
+  drawLipLine(c);
+
+  // 5. Hai lỗ mũi nhỏ
+  c.fillStyle = PAL.MARK;
+  for (const d of [-1, 1]) {
+    c.beginPath();
+    c.ellipse(420, d * 10, 4.6, 2.5, -d * 0.2, 0, Math.PI * 2);
+    c.fill();
+  }
+
+  // 6. ĐÔI MẮT TO RÕ - VẾT MẮT FLORR.IO UY LỰC
+  c.fillStyle = PAL.MARK;
+  for (const d of [-1, 1]) {
+    c.save();
+    c.translate(330, d * 27);
+    c.rotate(-d * 0.28);
+    c.scale(1.75, 1.75);
+    c.beginPath();
+    c.moveTo(-14, 0);
+    c.quadraticCurveTo(0, d * 16, 14, 0);
+    c.quadraticCurveTo(0, d * 5, -14, 0);
+    c.fill();
+    c.restore();
+  }
+
+  c.restore();
+}
+
+function render() {
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  const cx = cv.width / 2;
+  const cy = cv.height / 2;
+  drawMosasaurus(ctx, cx, cy, 1, 0);
+}
+
+// ANIMATION: đuôi uốn lượn + 4 mái chèo vỗ
+function frame(ms) {
+  T = ms / 1000;
+  const w = T * 2.4;
+  TAIL = buildTail(16 * Math.sin(w), 56 * Math.sin(w - 1.2));
+  render();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// TƯƠNG TÁC
+const btnStripe = document.getElementById("btnStripe");
+const btnVein = document.getElementById("btnVein");
+const btnBg = document.getElementById("btnBg");
+const btnExport = document.getElementById("btnExport");
+
+btnVein.addEventListener("click", () => {
+  SHOW_VEIN = !SHOW_VEIN;
+  btnVein.textContent = "Gân chân vịt: " + (SHOW_VEIN ? "Bật" : "Tắt") + " (Phím V)";
+  render();
+});
+
+const BG_THEMES = ["", "theme-ocean", "theme-dark", "theme-game", "theme-transparent"];
+let bgIdx = 0;
+btnBg.addEventListener("click", () => {
+  bgIdx = (bgIdx + 1) % BG_THEMES.length;
+  document.body.className = BG_THEMES[bgIdx];
+});
+
+// Tải ảnh PNG trong suốt
+btnExport.addEventListener("click", () => {
+  const link = document.createElement("a");
+  link.download = "mosasaurus_boss_florr.png";
+  link.href = cv.toDataURL("image/png");
+  link.click();
+});
+
+addEventListener("keydown", e => {
+  if (e.key.toLowerCase() === "v") {
+    SHOW_VEIN = !SHOW_VEIN;
+    btnVein.textContent = "Gân chân vịt: " + (SHOW_VEIN ? "Bật" : "Tắt") + " (Phím V)";
+    render();
+  }
+});
+</script>
+</body>
+</html>

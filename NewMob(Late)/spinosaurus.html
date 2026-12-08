@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spinosaurus – florr.io mob</title>
+<style>
+  :root { --bg:#161a20; --panel:#20252d; --line:#333b47; --text:#e9edf2; --muted:#9aa5b4; --accent:#9DB45F; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { min-height:100vh; display:flex; flex-direction:column; align-items:center; gap:14px; padding:16px; }
+  h1 { margin:4px 0 0; font-size:20px; font-weight:700; }
+  .sub { margin:0; color:var(--muted); font-size:13px; text-align:center; max-width:64ch; line-height:1.5; }
+  #stage { display:block; width:min(100%, 820px); aspect-ratio:1/1; border-radius:14px; border:1px solid var(--line); }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+  button { font:inherit; font-size:14px; color:var(--text); background:var(--panel);
+    border:1px solid var(--line); border-radius:10px; padding:9px 14px; cursor:pointer; }
+  button:hover { border-color:var(--accent); }
+  button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  button[aria-pressed="true"] { background:#2b3a1c; border-color:var(--accent); }
+  kbd { font:inherit; font-size:12px; color:var(--muted); margin-left:6px; }
+</style>
+</head>
+<body>
+  <h1>Spinosaurus – florr.io mob</h1>
+  <p class="sub">Nhìn từ trên xuống. Mặc định là render tĩnh. Phím tắt: Space animation thân, T animation đuôi (riêng), P họa tiết, B đổi nền, E xuất PNG.</p>
+  <canvas id="stage" width="1200" height="1200" role="img" aria-label="Spinosaurus nhìn từ trên xuống theo phong cách florr.io"></canvas>
+  <div class="bar">
+    <button id="btnAnim" type="button" aria-pressed="false">▶️ Animation thân <kbd>Space</kbd></button>
+    <button id="btnTail" type="button" aria-pressed="false">🦎 Animation đuôi <kbd>T</kbd></button>
+    <button id="btnPat"  type="button" aria-pressed="true">🌿 Họa tiết <kbd>P</kbd></button>
+    <button id="btnBg"   type="button">🎨 Nền <kbd>B</kbd></button>
+    <button id="btnPng"  type="button">💾 Xuất PNG trong suốt <kbd>E</kbd></button>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =====================================================================
+   *  SPINOSAURUS – florr.io style (top-down, flat vector)
+   *  Quy tắc: không gradient, không đen thuần, viền = màu nền tối hơn ~15% (như T-Rex),
+   *  lineCap/lineJoin = round, mắt = vết đặc MỘT màu (màu viền) nghiêng vào trong.
+   *  Hệ tọa độ local: gốc ở giữa thân, mũi quay về +x, canvas 1200x1200.
+   *
+   *  Bố cục học theo mob T-Rex (trex_and_tred.html):
+   *    - THÂN = một khối bầu dục gọn (torso) + CỔ là khối thon riêng xếp chồng lên phía trước
+   *      (thấy rõ đầu cổ tròn nằm trên thân) → không còn "bầu béo" liền một cục.
+   *    - CHÂN SAU = đùi tròn phình ra mép sườn + cẳng thon + bàn chân 3 ngón hướng trước;
+   *      hai chân tiến/lùi đối pha nhau.
+   *    - TAY = chi ngắn nhô ra từ phần ngực, khuỷu chìa ra rồi cẳng duỗi về trước, 3 ngón nhọn.
+   *    - ĐẦU = khối riêng: sọ phình → mõm thon dần (hình nêm), mào mũi mảnh.
+   *
+   *  Các bộ phận tách rời (mỗi bộ phận có hàm vẽ + tham số animation riêng):
+   *    drawTail  – đuôi, khớp xoay ở hông, animation riêng (st.tail)
+   *    drawHindLeg / drawArm – chi một hình liền (st.anim)
+   *    drawTorso / drawNeck – thân + cổ; drawSail – dải sống lưng; drawHead – đầu
+   * ===================================================================== */
+  const SIZE = 1200;
+
+  // ---------- 1) Bảng màu (flat) ----------
+  // Bảng màu học theo T-Rex: L = màu ruột, D = viền (chỉ tối hơn ~15%), M = họa tiết (tối hơn ~8%),
+  // nhưng chuyển sang tông XANH LÁ đất. Mắt dùng đúng màu viền (D) như T-Rex.
+  const PAL = {
+    body: '#6D8D49',   // thân xanh lá đất, đã đậm hơn một chút (trước là #7A9956)
+    head: '#6D8D49',   // đầu cùng màu thân như T-Rex
+    sail: '#BF7A36',   // dải sống lưng + mào mũi (cam đất, đậm hơn một chút)
+  };
+  // Làm tối màu k (0..1) nhưng giữ sắc → viền không bao giờ là đen thuần
+  function shade(hex, k) {
+    const n = parseInt(hex.slice(1), 16), f = 1 - k;
+    return '#' + [(n >> 16) & 255, (n >> 8) & 255, n & 255]
+      .map(v => Math.round(v * f).toString(16).padStart(2, '0')).join('');
+  }
+  const BORDER = {
+    body: shade(PAL.body, 0.18),          // gần D của T-Rex (≈ 0.155), đậm hơn chút theo yêu cầu
+    head: shade(PAL.head, 0.18),
+    sail: shade(PAL.sail, 0.2),
+  };
+  const MARK = shade(PAL.body, 0.1);      // gần M của T-Rex (≈ 0.08): vệt lưỡi liềm trên lưng/đuôi
+
+  // ---------- 2) Tiện ích toán ----------
+  const clamp  = (v, a, b) => Math.min(b, Math.max(a, v));
+  const smooth = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+
+  // Nội suy Hermite mượt qua các key [x, độ rộng] → dùng để "điêu khắc" silhouette
+  function makeProfile(keys) {
+    const n = keys.length, m = [];
+    for (let i = 0; i < n; i++) {
+      const a = keys[Math.max(0, i - 1)], b = keys[Math.min(n - 1, i + 1)];
+      m.push((b[1] - a[1]) / (b[0] - a[0]));
+    }
+    return x => {
+      if (x <= keys[0][0]) return keys[0][1];
+      if (x >= keys[n - 1][0]) return keys[n - 1][1];
+      let i = 0;
+      while (x > keys[i + 1][0]) i++;
+      const x0 = keys[i][0], h = keys[i + 1][0] - x0, t = (x - x0) / h, t2 = t * t, t3 = t2 * t;
+      const v = (2 * t3 - 3 * t2 + 1) * keys[i][1] + (t3 - 2 * t2 + t) * h * m[i]
+              + (-2 * t3 + 3 * t2) * keys[i + 1][1] + (t3 - t2) * h * m[i + 1];
+      return Math.max(0, v);
+    };
+  }
+
+  // THÂN: bầu dục gọn (tỉ lệ ~2:1, thon hơn bản cũ), mông tròn ở phía sau
+  const TORSO = { cx: -8, rx: 151, ry: 77 };      // thân dài thêm 20% (rx 126 → 151): đầu/tay dời tới trước 25, chân/đuôi lùi ra sau 25
+  // THÂN dạng THÙNG (siêu elip, TP > 2 → hai mép gần song song, hai đầu bo tròn đầy thay vì nhọn như elip),
+  // ngực thon nhẹ so với hông (TAPER); một đường cong liền, không gấp khúc.
+  const TP = 2.7, TAPER = 0.12;
+  const torsoHalf = x => {
+    const t = (x - TORSO.cx) / TORSO.rx;
+    if (Math.abs(t) >= 1) return 0;
+    return TORSO.ry * Math.pow(1 - Math.pow(Math.abs(t), TP), 1 / TP) * (1 - TAPER * smooth((t + 0.2) / 1.2));
+  };
+  // CỔ: khối thon riêng, đầu sau bo tròn nằm đè lên thân, thon dần về phía đầu
+  const NECK = { x0: 43, x1: 225 };
+  const neckW = makeProfile([[43,0],[47,20],[59,31],[81,35],[135,31],[185,27],[225,25]]);
+  // Đầu Spinosaurus (local, gốc tại chốt cổ): sọ rộng → thon đều thành mõm HÌNH NÊM, ngắn và dày hơn
+  // bản cũ, chóp mũi bo tròn gọn (không loe như muỗng, không còn dáng ống cá sấu).
+  const headW = makeProfile([[-34,0],[-30,16],[-18,32],[0,42],[24,43],[46,38],[78.2,32],[118.4,26],
+                             [158.6,22],[185.4,21],[201.4,20],[212.2,15],[218.9,8],[223,0]]);   // mõm kéo dài thêm ~34%
+  // Dải sống lưng: nằm trên thân, rộng nhất ở ngực, thon dần về hông và vai
+  const sailW  = makeProfile([[-133.6,0.0],[-124.0,10.8],[-85.6,25.2],[-23.2,32.4],[36.8,33.6],[84.8,26.4],[113.6,13.2],[125.6,0.0]]);
+  // Mào mũi: mảnh, chạy dọc sống mõm
+  const crestW = makeProfile([[34,0],[44,3.5],[84.9,5.5],[125,4.5],[150.5,2.5],[161.2,0]]);
+
+  // ---------- 3) Xương sống thân (chỉ cổ đung đưa khi animation) ----------
+  function spineY(x, st) {
+    return st.anim ? 7 * Math.sin(st.T * 1.7) * smooth((x - 135) / 130) : 0;
+  }
+  const spineAng = (x, st) => Math.atan((spineY(x + 1, st) - spineY(x - 1, st)) / 2);
+  const breathe = st => st.anim ? 1 + 0.02 * Math.sin(st.T * 2.8) : 1;
+
+  // Dải (ribbon) quanh một đường tâm: trả về 2 mép trái/phải
+  function ribbon(wFn, yFn, xa, xb, n) {
+    const L = [], R = [];
+    for (let i = 0; i <= n; i++) {
+      const x = xa + (xb - xa) * i / n, y = yFn(x);
+      const a = Math.atan((yFn(x + 1) - yFn(x - 1)) / 2), w = wFn(x);
+      const nx = -Math.sin(a), ny = Math.cos(a);
+      L.push([x + nx * w, y + ny * w]);
+      R.push([x - nx * w, y - ny * w]);
+    }
+    return { L, R };
+  }
+  function ribbonPath(g, r) {
+    g.beginPath();
+    g.moveTo(r.L[0][0], r.L[0][1]);
+    for (const p of r.L) g.lineTo(p[0], p[1]);
+    for (let i = r.R.length - 1; i >= 0; i--) g.lineTo(r.R[i][0], r.R[i][1]);
+    g.closePath();
+  }
+
+  // ---------- 4) Hàm vẽ cơ bản (fill phẳng + viền) ----------
+  function fillStroke(g, fill, stroke, lw) {
+    g.fillStyle = fill; g.fill();
+    g.lineWidth = lw; g.strokeStyle = stroke; g.stroke();
+  }
+  // Vệt lưỡi liềm hướng về +x, 2 đầu nhọn đều nhau, lùi vào trong viền (w = nửa bề rộng chỗ đặt)
+  function crescent(g, w) {
+    g.beginPath();
+    g.moveTo(-0.50 * w, -0.66 * w);
+    g.quadraticCurveTo(0.42 * w, 0, -0.50 * w, 0.66 * w);
+    g.quadraticCurveTo(0.02 * w, 0, -0.50 * w, -0.66 * w);
+    g.closePath(); g.fill();
+  }
+
+  // ---------- 5) Chi = MỘT silhouette liền khối ----------
+  // Đi tiếp từ điểm p một đoạn len theo góc aDeg (0 = về phía trước, 90 = ra ngoài, âm = vào trong).
+  // s = ±1 chọn bên phải/trái → dùng chung cho mọi đốt chi (forward kinematics)
+  function reach(p, len, aDeg, s) {
+    const a = aDeg * Math.PI / 180;
+    return [p[0] + len * Math.cos(a), p[1] + s * len * Math.sin(a)];
+  }
+  // Hình thang bo tròn nối 2 khớp (bán kính r1 → r2): thon dần, không có "cục" tròn rời
+  function taperPath(p1, r1, p2, r2) {
+    return g => {
+      const th = Math.atan2(p2[1] - p1[1], p2[0] - p1[0]);
+      const L = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+      const al = Math.acos(clamp((r1 - r2) / L, -1, 1));
+      g.arc(p2[0], p2[1], r2, th - al, th + al);
+      g.arc(p1[0], p1[1], r1, th + al, th + 2 * Math.PI - al);
+      g.closePath();
+    };
+  }
+  function ovalPath(x, y, rx, ry) { return g => g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); }
+  // Mũi NHỌN (ngón chân / ngón tay): hình nón từ gốc tròn (bán kính r) tới đỉnh nhọn, cùng màu thân, không móng.
+  // grow > 0 → bản nở ra dùng làm viền (đỉnh kéo dài thêm một chút để viền ôm sát mũi nhọn)
+  function spikePath(sp, grow) {
+    const apex = reach(sp.base, sp.len + grow * 0.9, sp.aDeg, sp.s);
+    return taperPath(sp.base, sp.r + grow, apex, 0.01);
+  }
+  // Gộp nhiều hình thành một: lớp 1 tô + viền dày màu viền, lớp 2 đè màu ruột → chỉ còn viền bao ngoài.
+  // spikes = các mũi nhọn: viền của chúng nằm ở lớp 1, ruột ở lớp 2 nên vẫn liền khối với chi
+  function solidLimb(g, parts, fill, border, bw, spikes = []) {
+    g.save();
+    g.lineJoin = 'round'; g.fillStyle = border; g.strokeStyle = border; g.lineWidth = bw * 2;
+    for (const f of parts) { g.beginPath(); f(g); g.fill(); g.stroke(); }
+    for (const sp of spikes) { g.beginPath(); spikePath(sp, sp.grow !== undefined ? sp.grow : bw)(g); g.fill(); }
+    g.fillStyle = fill;
+    for (const f of parts) { g.beginPath(); f(g); g.fill(); }
+    for (const sp of spikes) { g.beginPath(); spikePath(sp, 0)(g); g.fill(); }
+    g.restore();
+  }
+  // ---------- 6) Các bộ phận (thứ tự layer: dưới → trên) ----------
+
+  // Layer 0: ĐUÔI TÁCH RỜI. Một chuỗi đốt gắn vào khớp hông; mỗi đốt xoay thêm một góc trễ pha → sóng chạy dọc đuôi.
+  // Chỉ phụ thuộc st.tail và st.T → có thể gọi/animate hoàn toàn độc lập với thân.
+  const TAIL = {
+    pivot: [-123, 0],                    // khớp hông (nằm dưới thân), đã dời vào thân 10px (trước là -108)
+    len: 336, segs: 14,                  // chiều dài và số đốt (nhiều đốt = mềm hơn)
+    curve: 0,                            // đuôi thẳng khi đứng yên (chỉ cong khi bật animation đuôi)
+    sway: 0.10, wave: 0.08,              // biên độ quét cả đuôi / sóng từng đốt (rad)
+    w: makeProfile([[0,46],[60,42],[120,34],[186,26],[252,17],[306,8],[326.4,4],[336,0]])
+  };
+  function tailPose(st) {
+    const n = TAIL.segs, L = TAIL.len / n, pts = [TAIL.pivot.slice()], ang = [];
+    let th = Math.PI;                                                    // hướng ra sau
+    if (st.tail) th -= TAIL.sway * Math.sin(st.T * 1.6);                 // cả đuôi quét quanh khớp hông
+    for (let i = 0; i < n; i++) {
+      let bend = TAIL.curve;
+      if (st.tail) bend += TAIL.wave * Math.sin(st.T * 2.3 - i * 0.45) * (0.4 + 0.6 * i / n);
+      th -= bend;
+      ang.push(th);
+      pts.push([pts[i][0] + L * Math.cos(th), pts[i][1] + L * Math.sin(th)]);
+    }
+    return { pts, ang, L };
+  }
+  // Lấy điểm + hướng (đã làm mượt giữa các đốt) tại khoảng cách d tính từ khớp hông
+  function sampleSpine(pose, d) {
+    const { pts, ang, L } = pose, n = ang.length;
+    const u = clamp(d / L, 0, n - 1e-6), i = Math.floor(u), f = u - i;
+    const a0 = ang[Math.max(0, i - 1)], a1 = ang[i], a2 = ang[Math.min(n - 1, i + 1)];
+    const a = f < 0.5 ? a1 + ((a0 + a1) / 2 - a1) * (1 - 2 * f) : a1 + ((a1 + a2) / 2 - a1) * (2 * f - 1);
+    return { x: pts[i][0] + f * L * Math.cos(ang[i]), y: pts[i][1] + f * L * Math.sin(ang[i]), a };
+  }
+  function drawTail(g, st, patterns) {
+    const pose = tailPose(st), Lp = [], Rp = [], N = 60;
+    for (let i = 0; i <= N; i++) {
+      const d = TAIL.len * i / N, sp = sampleSpine(pose, d), w = TAIL.w(d);
+      const nx = -Math.sin(sp.a), ny = Math.cos(sp.a);
+      Lp.push([sp.x + nx * w, sp.y + ny * w]);
+      Rp.push([sp.x - nx * w, sp.y - ny * w]);
+    }
+    ribbonPath(g, { L: Lp, R: Rp });
+    fillStroke(g, PAL.body, BORDER.body, 9);
+    if (patterns) {                                                      // lưỡi liềm nối tiếp nhịp với thân (cách đều 34)
+      g.fillStyle = MARK;
+      for (let d = 51; d <= 300; d += 34) {
+        const w = TAIL.w(d);
+        if (w < 14) break;
+        const sp = sampleSpine(pose, d);
+        g.save(); g.translate(sp.x, sp.y); g.rotate(sp.a + Math.PI);     // +π: lưỡi liềm hướng về phía đầu
+        crescent(g, w);
+        g.restore();
+      }
+    }
+  }
+
+  // Layer 1a: CHÂN SAU (học theo T-Rex): đùi tròn phình ra mép sườn → cẳng thon chéo ra trước → bàn chân
+  // hướng THẲNG về trước với 3 ngón NHỌN xòe nhẹ (không móng). Một silhouette liền.
+  // Animation: hai chân đối pha; đùi lùi khi bàn chân tiến (và ngược lại), gần như không văng ngang.
+  function drawHindLeg(g, s, st) {
+    const ph = st.anim ? st.T * 3.4 + (s > 0 ? 0 : Math.PI) : 0;
+    const sw = st.anim ? Math.sin(ph) : 0;
+    const thigh = [-87 - 6 * sw, s * (torsoHalf(-87) + 4)];                                // tâm đùi
+    const LK = 0.805;                                                     // hệ số chiều dài chân (cẳng, bàn, ngón); +15% so với bản trước (0.7)
+    const ankle = [thigh[0] + LK * (42 + 22 * sw),                       // cổ chân: khoảng cách từ đùi nhân LK
+                   s * (torsoHalf(-87) + 4 + LK * (28 + (st.anim ? 2 * Math.cos(ph) : 0)))];
+    const ball  = [ankle[0] + 22 * LK, ankle[1]];                        // gốc 3 ngón
+    const SP = 28;                                                       // góc xòe giữa các ngón (độ)
+    const toes  = [[-1, 38 * LK], [1, 38 * LK], [0, 46 * LK]];          // [hướng, chiều dài]: ngón giữa dài nhất
+    const parts = [
+      ovalPath(thigh[0], thigh[1], 43.7, 40.3),                              // đùi tròn
+      taperPath(thigh, 28.8, ankle, 13.8),                                   // cẳng thon dần
+      ovalPath(ankle[0], ankle[1], 13.8, 11.5),                              // gót
+      taperPath(ankle, 10.4, ball, 9.2)                                       // xương bàn chân
+    ];
+    const spikes = toes.map(([k, len]) => ({ base: ball, aDeg: k * SP, s, len, r: 7.5, grow: 5.6 }));   // 3 ngón nhọn
+    solidLimb(g, parts, PAL.body, BORDER.body, 6.5, spikes);
+    g.save();                                                            // cung cơ đùi (như T-Rex), chỉ phần lộ ngoài thân
+    g.strokeStyle = BORDER.body; g.lineWidth = 4; g.lineCap = 'round';
+    g.beginPath();
+    g.arc(thigh[0], thigh[1], 24, s > 0 ? 0.2 * Math.PI : -0.8 * Math.PI, s > 0 ? 0.8 * Math.PI : -0.2 * Math.PI);
+    g.stroke();
+    g.restore();
+  }
+
+  // Layer 1b: TAY: chi trước nhô ra từ phần ngực, cánh tay trên ngắn chìa chéo ra, cẳng tay duỗi gần thẳng về trước,
+  // bàn tay tròn gọn với 3 ngón NHỌN (không móng).
+  function drawArm(g, s, st) {
+    const ph = st.anim ? st.T * 3.4 + (s > 0 ? Math.PI : 0) : 0;        // tay đối pha với chân cùng bên
+    const sh    = [100, s * (torsoHalf(100) - 2)];                                          // vai: nhô ra từ mép ngực
+    const a1 = 6 + 6 * Math.sin(ph + 1.2), a2 = a1 - 20;                // tay chụm vào trong 30° (so với trước: 36° → 6°); cẳng tay chỉ cong thêm 20°
+    const elbow = reach(sh, 26, a1, s);
+    const wrist = reach(elbow, 24, a2, s);
+    const hand  = reach(wrist, 6, a2, s);
+    const spikes = [[-1, 28], [1, 28], [0, 35]].map(([k, len]) =>        // 3 ngón nhọn xòe nhẹ, thẳng theo hướng cẳng tay
+      ({ base: hand, aDeg: a2 + k * 26, s, len, r: 6.2, grow: 4.6 }));
+    solidLimb(g, [
+      taperPath(sh, 16, elbow, 13),
+      taperPath(elbow, 13, wrist, 10),
+      ovalPath(wrist[0] + 3, wrist[1] + s * 1.2, 11, 9)                  // bàn tay tròn gọn
+    ], PAL.body, BORDER.body, 6, spikes);
+  }
+
+  // Layer 2a: THÂN – khối bầu dục gọn, MỘT đường viền
+  function drawTorso(g, st) {
+    const N = 96, b = breathe(st), L = [], R = [];
+    for (let i = 0; i <= N; i++) {
+      const x = TORSO.cx - TORSO.rx * Math.cos(Math.PI * i / N), w = torsoHalf(x) * b;
+      L.push([x, w]); R.push([x, -w]);
+    }
+    ribbonPath(g, { L, R });
+    fillStroke(g, PAL.body, BORDER.body, 9);
+  }
+  // Layer 2b: CỔ – khối thon riêng đè lên phía trước thân (đầu sau cổ bo tròn nằm trong thân, như T-Rex)
+  function drawNeck(g, st) {
+    ribbonPath(g, ribbon(neckW, x => spineY(x, st), NECK.x0, NECK.x1, 90));
+    fillStroke(g, PAL.body, BORDER.body, 9);
+  }
+
+  // Layer 3a: vệt lưỡi liềm trên thân và trên cổ (đuôi có bộ vệt riêng trong drawTail)
+  function drawCrescents(g, st) {
+    g.fillStyle = MARK;
+    for (let x = 30; x >= -140; x -= 34) {                                 // thân
+      g.save(); g.translate(x, 0);
+      crescent(g, torsoHalf(x) * breathe(st));
+      g.restore();
+    }
+    for (let x = 83; x <= 185; x += 34) {                                // cổ
+      g.save(); g.translate(x, spineY(x, st)); g.rotate(spineAng(x, st));
+      crescent(g, neckW(x));
+      g.restore();
+    }
+  }
+
+  // Layer 3b: dải sống lưng bám dáng thân + gai sườn chữ V
+  function drawSail(g, st, patterns) {
+    const yFn = x => spineY(x, st);
+    ribbonPath(g, ribbon(sailW, yFn, -133.6, 125.6, 84));
+    fillStroke(g, PAL.sail, BORDER.sail, 8);
+    if (!patterns) return;
+    g.strokeStyle = BORDER.sail; g.lineWidth = 6;
+    for (let x = -110; x <= 84; x += 26) {
+      const hw = sailW(x - 20);            // độ rộng dải tại chỗ đầu gai chạm mép
+      if (hw < 10) continue;
+      const y = yFn(x);
+      g.beginPath();
+      g.moveTo(x - 20, y - hw - 2);       // gai chỉ nhô ra 2px ngoài mép dải
+      g.lineTo(x + 11, y);
+      g.lineTo(x - 20, y + hw + 2);
+      g.stroke();
+    }
+  }
+
+  // Layer 4: ĐẦU Spinosaurus: MỘT khối liền, một viền. Sọ phình → mõm thon dần → chóp mũi loe rất nhẹ.
+  // Không răng, không lớp hàm, không lỗ mũi. Mào mũi mảnh cam chạy dọc sống mõm, 2 vết mắt đặc ở sọ.
+  function drawHead(g, st) {
+    const ang = st.anim ? 0.045 * Math.sin(st.T * 1.7 + 0.6) : 0;
+    g.save();
+    g.translate(NECK.x1, spineY(NECK.x1, st));
+    g.rotate(ang);
+    g.scale(0.9, 0.9);
+    for (const d of [-1, 1]) {                                          // gờ sừng nhỏ nhô ra ở sau sọ (vẽ trước, đầu đè lên)
+      g.beginPath();
+      g.ellipse(-10, d * 38, 10, 5.5, d * 0.45, 0, Math.PI * 2);
+      fillStroke(g, PAL.head, BORDER.head, 6);
+    }
+    ribbonPath(g, ribbon(headW, () => 0, -34, 223, 140));
+    fillStroke(g, PAL.head, BORDER.head, 9);
+    ribbonPath(g, ribbon(crestW, () => 0, 34, 161.2, 36));                // mào mũi của Spinosaurus
+    fillStroke(g, PAL.sail, BORDER.sail, 5);
+    for (const d of [-1, 1]) {                                          // vết mắt MỘT màu, nghiêng vào trong về phía trước
+      g.beginPath();
+      g.ellipse(20, d * 25, 12, 5.5, -d * 0.22, 0, Math.PI * 2);
+      g.fillStyle = BORDER.head; g.fill();                              // mắt = đúng màu viền đầu
+    }
+    g.restore();
+  }
+
+  // ---------- 7) Ghép toàn bộ mob ----------
+  function drawMob(g, size, st, patterns) {
+    const k = size / SIZE;
+    g.save();
+    g.setTransform(k, 0, 0, k, size / 2 + 17 * k, size / 2);   // căn giữa bounding box (đuôi ra sau -459, mõm ra trước ~+425)
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    drawTail(g, st, patterns);
+    drawHindLeg(g, -1, st); drawHindLeg(g, 1, st);
+    drawArm(g, -1, st); drawArm(g, 1, st);
+    drawTorso(g, st);
+    drawNeck(g, st);
+    if (patterns) drawCrescents(g, st);
+    drawSail(g, st, patterns);
+    drawHead(g, st);
+    g.restore();
+  }
+
+  // ---------- 8) Nền xem trước (không đưa vào file PNG xuất ra) ----------
+  const THEMES = [
+    { name: 'Tối',        fill: '#2b303b' },
+    { name: 'Cỏ florr',   fill: '#1ea761', grid: 'rgba(0,0,0,0.10)' },
+    { name: 'Sáng',       fill: '#e9eef3' },
+    { name: 'Trong suốt', checker: true }
+  ];
+  function drawBackground(g, size, th) {
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+    if (th.checker) {
+      const c = 30 * size / SIZE;
+      for (let j = 0; j * c < size; j++)
+        for (let i = 0; i * c < size; i++) {
+          g.fillStyle = ((i + j) & 1) ? '#c9ced6' : '#e4e7ec';
+          g.fillRect(i * c, j * c, c, c);
+        }
+    } else {
+      g.fillStyle = th.fill; g.fillRect(0, 0, size, size);
+      if (th.grid) {
+        const c = 60 * size / SIZE;
+        g.strokeStyle = th.grid; g.lineWidth = 2 * size / SIZE; g.beginPath();
+        for (let p = 0; p <= size; p += c) { g.moveTo(p, 0); g.lineTo(p, size); g.moveTo(0, p); g.lineTo(size, p); }
+        g.stroke();
+      }
+    }
+    g.restore();
+  }
+
+  // ---------- 9) UI, vòng lặp, xuất PNG ----------
+  const canvas = document.getElementById('stage');
+  const ctx = canvas.getContext('2d');
+  const btnAnim = document.getElementById('btnAnim');
+  const btnTail = document.getElementById('btnTail');
+  const btnPat  = document.getElementById('btnPat');
+  const btnBg   = document.getElementById('btnBg');
+  const btnPng  = document.getElementById('btnPng');
+  // anim = animation thân/chân/tay/đầu; tail = animation đuôi (độc lập)
+  const state = { anim: false, tail: false, patterns: true, theme: 0, T: 0 };
+  let raf = 0;
+  const pose = () => ({ T: state.T, anim: state.anim, tail: state.tail });
+  const running = () => state.anim || state.tail;
+
+  function render() {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, SIZE, SIZE);
+    drawBackground(ctx, SIZE, THEMES[state.theme]);
+    drawMob(ctx, SIZE, pose(), state.patterns);
+  }
+  function refreshUI() {
+    btnAnim.setAttribute('aria-pressed', String(state.anim));
+    btnTail.setAttribute('aria-pressed', String(state.tail));
+    btnPat.setAttribute('aria-pressed', String(state.patterns));
+    btnBg.firstChild.textContent = '🎨 Nền: ' + THEMES[state.theme].name + ' ';
+  }
+  function loop(ts) { state.T = ts / 1000; render(); raf = requestAnimationFrame(loop); }
+  // Có animation nào bật → chạy rAF; tắt hết → render tĩnh đúng một lần
+  function syncLoop() {
+    cancelAnimationFrame(raf);
+    if (running()) raf = requestAnimationFrame(loop);
+    else { state.T = 0; render(); }
+    refreshUI();
+  }
+  function toggleAnim() { state.anim = !state.anim; syncLoop(); }
+  function toggleTail() { state.tail = !state.tail; syncLoop(); }
+  function togglePatterns() { state.patterns = !state.patterns; if (!running()) render(); refreshUI(); }
+  function nextTheme() { state.theme = (state.theme + 1) % THEMES.length; if (!running()) render(); refreshUI(); }
+
+  // Xuất PNG 2400x2400, nền trong suốt (chỉ vẽ mob, không vẽ nền xem trước)
+  function exportPNG() {
+    const S = 2, out = document.createElement('canvas');
+    out.width = out.height = SIZE * S;
+    drawMob(out.getContext('2d'), SIZE * S, pose(), state.patterns);
+    out.toBlob(blob => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'spinosaurus_florr.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    }, 'image/png');
+  }
+
+  btnAnim.addEventListener('click', toggleAnim);
+  btnTail.addEventListener('click', toggleTail);
+  btnPat.addEventListener('click', togglePatterns);
+  btnBg.addEventListener('click', nextTheme);
+  btnPng.addEventListener('click', exportPNG);
+  // Bỏ focus sau khi bấm chuột để Space không kích hoạt nút lần thứ hai
+  [btnAnim, btnTail, btnPat, btnBg, btnPng].forEach(b => b.addEventListener('click', () => { if (b.blur) b.blur(); }));
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = (e.key || '').toLowerCase();
+    if (k === ' ' && e.target && e.target.tagName === 'BUTTON') return;   // để nút tự xử lý Space
+    if (k === ' ')      { e.preventDefault(); toggleAnim(); }
+    else if (k === 't') toggleTail();
+    else if (k === 'p') togglePatterns();
+    else if (k === 'b') nextTheme();
+    else if (k === 'e') exportPNG();
+  });
+
+  refreshUI();
+  render();   // render tĩnh ban đầu
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,600 @@
+Server/Client.c:91:        rr_simulation_get_arena(simulation, physical->arena);
+Server/EntityAllocation.c:60:    physical->mass = 10;
+Server/EntityAllocation.c:61:    physical->arena = arena_id;
+Server/EntityAllocation.c:62:    physical->friction = 0.75;
+Server/EntityAllocation.c:74:    rr_simulation_get_flower(this, flower_id)->saved_angle = physical->angle;
+Server/EntityAllocation.c:87:    rr_component_player_info_set_camera_x(player_info, physical->x);
+Server/EntityAllocation.c:88:    rr_component_player_info_set_camera_y(player_info, physical->y);
+Server/EntityAllocation.c:112:    physical->arena = arena;
+Server/EntityAllocation.c:113:    physical->mass = 5;
+Server/EntityAllocation.c:114:    physical->friction = 0.75;
+Server/EntityAllocation.c:120:        physical->mass = 25 * powf(1.8, rarity);
+Server/EntityAllocation.c:121:        physical->knockback_scale = 10.0f;
+Server/EntityAllocation.c:136:        physical->mass = 300;
+Server/EntityAllocation.c:237:    physical->arena = arena_id;
+Server/EntityAllocation.c:238:    physical->friction = 0.75;
+Server/EntityAllocation.c:239:    physical->mass = 25.0f * powf(6, RR_MOB_RARITY_SCALING[rarity_id].radius);
+Server/EntityAllocation.c:296:    physical->arena = arena_id;
+Server/EntityAllocation.c:297:    physical->friction = 0.75;
+Server/EntityAllocation.c:298:    physical->mass = 25.0f * powf(6, RR_MOB_RARITY_SCALING[rarity_id].radius);
+Server/EntityAllocation.c:299:    physical->slow_resist = rr_fclamp(0.075 * powf(1.6, rarity_scale->radius) - 0.075, 0, 1);
+Server/EntityAllocation.c:302:        physical->mass *= 25;
+Server/EntityAllocation.c:352:            rr_vector_from_polar(&extension, -physical->radius * 2,
+Server/EntityAllocation.c:353:                                 physical->angle);
+Server/EntityAllocation.c:358:                    this, arena_id, physical->x + extension.x * (i + 1),
+Server/EntityAllocation.c:359:                    physical->y + extension.y * (i + 1), mob_id, rarity_id,
+Server/EntityDetection.c:76:    struct rr_vector delta = {captures->x - t_physical->x,
+Server/EntityDetection.c:77:                              captures->y - t_physical->y};
+Server/EntityDetection.c:79:        rr_vector_get_magnitude(&delta) * t_physical->aggro_range_multiplier -
+Server/EntityDetection.c:80:        t_physical->radius;
+Server/EntityDetection.c:106:    struct rr_vector delta = {captures->x - t_physical->x,
+Server/EntityDetection.c:107:                              captures->y - t_physical->y};
+Server/EntityDetection.c:109:        rr_vector_get_magnitude(&delta) * t_physical->aggro_range_multiplier -
+Server/EntityDetection.c:110:        t_physical->radius;
+Server/EntityDetection.c:142:    struct rr_vector delta = {captures->x - t_physical->x,
+Server/EntityDetection.c:143:                              captures->y - t_physical->y};
+Server/EntityDetection.c:145:        rr_vector_get_magnitude(&delta) * t_physical->aggro_range_multiplier -
+Server/EntityDetection.c:146:        t_physical->radius;
+Server/EntityDetection.c:189:        simulation, seeker, physical->x, physical->y,
+Server/EntityDetection.c:190:        search_range + physical->radius, captures, filter);
+Server/EntityDetection.c:214:        &rr_simulation_get_arena(simulation, physical->arena)->spatial_hash;
+Server/EntityDetection.c:230:        simulation, seeker, physical->x, physical->y,
+Server/EntityDetection.c:231:        search_range + physical->radius, captures, filter);
+Server/EntityDetection.c:255:        &rr_simulation_get_arena(simulation, physical->arena)->spatial_hash;
+Server/EntityDetection.c:271:        simulation, seeker, physical->x, physical->y,
+Server/EntityDetection.c:272:        search_range + physical->radius, captures, filter);
+Server/EntityDetection.c:295:        &rr_simulation_get_arena(simulation, physical->arena)->spatial_hash;
+Server/EntityDetection.c:324:        rr_simulation_get_arena(simulation, physical->arena);
+Server/EntityDetection.c:325:    uint32_t grid_x = rr_fclamp(physical->x / arena->maze->grid_size,
+Server/EntityDetection.c:327:    uint32_t grid_y = rr_fclamp(physical->y / arena->maze->grid_size,
+Server/EntityDetection.c:334:    arena = rr_simulation_get_arena(simulation, physical->arena);
+Server/EntityDetection.c:335:    grid_x = rr_fclamp(physical->x / arena->maze->grid_size,
+Server/EntityDetection.c:337:    grid_y = rr_fclamp(physical->y / arena->maze->grid_size,
+Server/MobAi/Helpers.c:31:    return ((physical->x - parent_physical->x) *
+Server/MobAi/Helpers.c:32:                    (physical->x - parent_physical->x) +
+Server/MobAi/Helpers.c:33:                (physical->y - parent_physical->y) *
+Server/MobAi/Helpers.c:34:                    (physical->y - parent_physical->y) <
+Server/MobAi/Helpers.c:121:            physical, physical->angle + (rr_frand() - 0.5) * M_PI);
+Server/MobAi/Helpers.c:122:        physical->bearing_angle = physical->angle;
+Server/MobAi/Helpers.c:137:    rr_vector_from_polar(&accel, 1.0f, physical->angle);
+Server/MobAi/Helpers.c:138:    rr_vector_add(&physical->acceleration, &accel);
+Server/MobAi/Helpers.c:149:    rr_component_physical_set_angle(physical, physical->bearing_angle + add);
+Server/MobAi/Helpers.c:150:    rr_vector_from_polar(&accel, speed, physical->angle);
+Server/MobAi/Helpers.c:151:    rr_vector_add(&physical->acceleration, &accel);
+Server/MobAi/Helpers.c:173:    struct rr_vector delta = {parent_physical->x - physical->x,
+Server/MobAi/Helpers.c:174:                              parent_physical->y - physical->y};
+Server/MobAi/Helpers.c:180:    if (ai->ai_type <= rr_ai_type_passive || physical->stun_ticks > 0)
+Server/MobAi/Helpers.c:183:        rr_vector_magnitude_cmp(&delta, 250 + physical->radius) == 1)
+Server/MobAi/Helpers.c:187:        rr_vector_add(&physical->acceleration, &accel);
+Server/MobAi/Helpers.c:192:    else if (rr_vector_magnitude_cmp(&delta, 1000 + physical->radius) == 1)
+Server/MobAi/Helpers.c:197:        rr_vector_add(&physical->acceleration, &accel);
+Server/MobAi/Helpers.c:219:        struct rr_vector delta = {ai->return_pos.x - physical->x,
+Server/MobAi/Helpers.c:220:                                  ai->return_pos.y - physical->y};
+Server/MobAi/Helpers.c:221:        if (rr_vector_magnitude_cmp(&delta, physical->radius) == 1)
+Server/MobAi/Helpers.c:225:            rr_vector_add(&physical->acceleration, &accel);
+Server/MobAi/Helpers.c:240:        rr_simulation_get_arena(simulation, physical->arena);
+Server/MobAi/Helpers.c:241:    int32_t grid_x = rr_fclamp(physical->x / arena->maze->grid_size,
+Server/MobAi/Helpers.c:243:    int32_t grid_y = rr_fclamp(physical->y / arena->maze->grid_size,
+Server/MobAi/Hybrid.c:54:        struct rr_vector target_pos = {physical->x, physical->y};
+Server/MobAi/Hybrid.c:60:            physical, rr_angle_lerp(physical->angle, target_angle, 0.4));
+Server/MobAi/Hybrid.c:62:        rr_vector_from_polar(&accel, speed, physical->angle);
+Server/MobAi/Hybrid.c:63:        rr_vector_add(&physical->acceleration, &accel);
+Server/MobAi/Hybrid.c:114:                        simulation, physical->arena,
+Server/MobAi/Hybrid.c:115:                        physical->x + (physical->radius + 20.0f) * cosf(angle),
+Server/MobAi/Hybrid.c:116:                        physical->y + (physical->radius + 20.0f) * sinf(angle),
+Server/MobAi/Hybrid.c:146:        struct rr_vector target_pos = {physical->x, physical->y};
+Server/MobAi/Hybrid.c:151:            physical, rr_angle_lerp(physical->angle, target_angle, 0.4));
+Server/MobAi/Hybrid.c:153:        rr_vector_from_polar(&accel, RR_PLAYER_SPEED, physical->angle);
+Server/MobAi/Hybrid.c:154:        rr_vector_add(&physical->acceleration, &accel);
+Server/MobAi/Hybrid.c:175:            physical->bearing_angle = rr_frand() * M_PI * 2;
+Server/MobAi/Hybrid.c:187:                                 physical->bearing_angle);
+Server/MobAi/Hybrid.c:188:            rr_vector_add(&physical->acceleration, &accel);
+Server/MobAi/Hybrid.c:194:    rr_component_physical_set_angle(physical, physical->angle + 0.03f);
+Server/MobAi/Hybrid.c:214:            physical->bearing_angle = rr_frand() * M_PI * 2;
+Server/MobAi/Hybrid.c:230:        struct rr_vector delta = {physical2->x - physical->x,
+Server/MobAi/Hybrid.c:231:                                  physical2->y - physical->y};
+Server/MobAi/Hybrid.c:232:        physical->bearing_angle = rr_vector_theta(&delta);
+Server/MobAi/Hybrid.c:275:        struct rr_vector target_pos = {physical->x, physical->y};
+Server/MobAi/Hybrid.c:296:        struct rr_vector target_pos = {physical->x, physical->y};
+Server/MobAi/Hybrid.c:303:            physical, rr_angle_lerp(physical->angle, target_angle, 0.25));
+Server/MobAi/Hybrid.c:305:        rr_vector_from_polar(&accel, RR_PLAYER_SPEED * 1.3, physical->angle);
+Server/MobAi/Hybrid.c:306:        rr_vector_add(&physical->acceleration, &accel);
+Server/MobAi/Hybrid.c:341:        struct rr_vector target_pos = {physical->x, physical->y};
+Server/MobAi/Hybrid.c:347:            physical, rr_angle_lerp(physical->angle, target_angle, 0.4));
+Server/MobAi/Hybrid.c:349:        rr_vector_from_polar(&accel, RR_PLAYER_SPEED * 1.05, physical->angle);
+Server/MobAi/Hybrid.c:350:        rr_vector_add(&physical->acceleration, &accel);
+Server/MobAi/Hybrid.c:374:                simulation, physical->arena,
+Server/MobAi/Hybrid.c:375:                physical->x + physical->radius * cosf(angle),
+Server/MobAi/Hybrid.c:376:                physical->y + physical->radius * sinf(angle), rr_mob_id_trex,
+Server/MobAi/Hybrid.c:395:                    simulation, physical->arena,
+Server/MobAi/Hybrid.c:396:                    physical->x + physical->radius * cosf(2 * M_PI - angle),
+Server/MobAi/Hybrid.c:397:                    physical->y + physical->radius * sinf(2 * M_PI - angle),
+Server/MobAi/Hybrid.c:447:        struct rr_vector target_pos = {physical->x, physical->y};
+Server/MobAi/Hybrid.c:459:            rr_vector_from_polar(&accel, RR_PLAYER_SPEED, physical->angle);
+Server/MobAi/Hybrid.c:460:            rr_vector_add(&physical->acceleration, &accel);
+Server/MobAi/Hybrid.c:478:                simulation, physical->arena, physical->x, physical->y,
+Server/MobAi/Hybrid.c:484:            rr_component_physical_set_angle(physical2, physical->angle);
+Server/MobAi/Hybrid.c:490:            physical2->bearing_angle = physical->angle;
+Server/MobAi/Hybrid.c:491:            rr_vector_from_polar(&physical2->velocity, 100, physical->angle);
+Server/MobAi/Hybrid.c:501:                                 physical->angle); // recoil
+Server/MobAi/Hybrid.c:502:            rr_vector_add(&physical->acceleration, &recoil);
+Server/MobAi/Hybrid.c:512:        struct rr_vector target_pos = {physical->x, physical->y};
+Server/MobAi/Hybrid.c:521:            rr_vector_from_polar(&accel, RR_PLAYER_SPEED * 2, physical->angle);
+Server/MobAi/Hybrid.c:522:            rr_vector_add(&physical->acceleration, &accel);
+Server/MobAi/Hybrid.c:561:        struct rr_vector target_pos = {physical->x, physical->y};
+Server/MobAi/Hybrid.c:568:        rr_vector_from_polar(&accel, RR_PLAYER_SPEED, physical->angle);
+Server/MobAi/Hybrid.c:569:        rr_vector_add(&physical->acceleration, &accel);
+Server/MobAi/Hybrid.c:581:        rr_vector_from_polar(&accel, RR_PLAYER_SPEED * 1.8, physical->angle);
+Server/MobAi/Hybrid.c:582:        rr_vector_add(&physical->acceleration, &accel);
+Server/MobAi/Hybrid.c:623:        struct rr_vector target_pos = {physical->x, physical->y};
+Server/MobAi/Hybrid.c:629:            physical->bearing_angle = rr_vector_theta(&delta);
+Server/MobAi/Hybrid.c:631:            physical->bearing_angle = rr_vector_theta(&delta) + M_PI;
+Server/MobAi/Hybrid.c:651:    physical->knockback_scale = 1;
+Server/MobAi/Hybrid.c:669:        struct rr_vector target_pos = {physical->x, physical->y};
+Server/MobAi/Hybrid.c:676:        rr_vector_from_polar(&accel, RR_PLAYER_SPEED * 1.1, physical->angle);
+Server/MobAi/Hybrid.c:677:        rr_vector_add(&physical->acceleration, &accel);
+Server/MobAi/Hybrid.c:679:        if (rr_vector_magnitude_cmp(&delta, 100 + physical->radius) == -1)
+Server/MobAi/Hybrid.c:692:        physical->knockback_scale = 25;
+Server/MobAi/Hybrid.c:698:        struct rr_vector target_pos = {physical->x, physical->y};
+Server/MobAi/Hybrid.c:704:        rr_vector_from_polar(&accel, RR_PLAYER_SPEED * 1.8, physical->angle);
+Server/MobAi/Hybrid.c:705:        rr_vector_add(&physical->acceleration, &accel);
+Server/MobAi/Hybrid.c:715:        physical->knockback_scale = 125;
+Server/MobAi/Hybrid.c:721:        struct rr_vector target_pos = {physical->x, physical->y};
+Server/MobAi/Hybrid.c:727:        rr_vector_from_polar(&accel, RR_PLAYER_SPEED * 3.0, physical->angle);
+Server/MobAi/Hybrid.c:728:        rr_vector_add(&physical->acceleration, &accel);
+Server/MobAi/Hybrid.c:750:        physical->bearing_angle = rr_frand() * M_PI * 2;
+Server/MobAi/Hybrid.c:755:        struct rr_vector normal = {physical->wall_collision.x,
+Server/MobAi/Hybrid.c:756:                                   physical->wall_collision.y};
+Server/MobAi/Hybrid.c:760:            physical->bearing_angle =
+Server/MobAi/Hybrid.c:761:                (2 * angle - (M_PI + physical->bearing_angle));
+Server/MobAi/Hybrid.c:764:        rr_vector_from_polar(&physical->acceleration, RR_PLAYER_SPEED * 0.15,
+Server/MobAi/Hybrid.c:765:                             physical->bearing_angle);
+Server/MobAi/Hybrid.c:766:        rr_component_physical_set_angle(physical, physical->angle + 0.1);
+Server/MobAi/Hybrid.c:781:    physical->knockback_scale = 1;
+Server/MobAi/Hybrid.c:793:        physical->knockback_scale = 10;
+Server/MobAi/Hybrid.c:798:        struct rr_vector target_pos = {physical->x, physical->y};
+Server/MobAi/Hybrid.c:805:            rr_vector_from_polar(&delta, RR_PLAYER_SPEED * 18, physical->angle);
+Server/MobAi/Hybrid.c:806:            rr_vector_add(&physical->acceleration, &delta);
+Server/MobAi/Hybrid.c:823:        simulation, physical->arena, physical->x, physical->y,
+Server/MobAi/Hybrid.c:852:    rr_vector_add(&physical->acceleration, &recoil);
+Server/MobAi/Hybrid.c:878:        struct rr_vector target_pos = {physical->x, physical->y};
+Server/MobAi/Hybrid.c:890:            rr_vector_from_polar(&accel, RR_PLAYER_SPEED, physical->angle);
+Server/MobAi/Hybrid.c:891:            rr_vector_add(&physical->acceleration, &accel);
+Server/MobAi/Hybrid.c:896:            hornet_fire_missile(simulation, entity, physical->angle, 120,
+Server/MobAi/Hybrid.c:922:            simulation, physical->arena, physical->x + 50 * cosf(a),
+Server/MobAi/Hybrid.c:923:            physical->y + 50 * sinf(a), rr_mob_id_florr_hornet, child_rarity,
+Server/MobAi/Hybrid.c:960:    struct rr_vector delta = {physical2->x - physical->x,
+Server/MobAi/Hybrid.c:961:                              physical2->y - physical->y};
+Server/MobAi/Hybrid.c:965:    rr_vector_from_polar(&accel, RR_PLAYER_SPEED * 2.4f, physical->angle);
+Server/MobAi/Hybrid.c:974:    rr_vector_add(&physical->acceleration, &accel);
+Server/MobAi/Hybrid.c:1004:        struct rr_vector target_pos = {physical->x, physical->y};
+Server/MobAi/Hybrid.c:1012:            physical, rr_angle_lerp(physical->angle, target_angle, 0.15f));
+Server/MobAi/Hybrid.c:1017:            rr_vector_add(&physical->acceleration, &accel);
+Server/MobAi/Hybrid.c:1021:            physical->bearing_angle = target_angle;
+Server/MobAi/Hybrid.c:1031:            rr_angle_lerp(physical->angle, physical->bearing_angle + M_PI,
+Server/MobAi/Hybrid.c:1035:            hornet_fire_missile(simulation, entity, physical->angle + M_PI, 120,
+Server/MobAi/Hybrid.c:1063:            rr_angle_lerp(physical->angle, physical->bearing_angle, 0.2f));
+Server/MobAi/Hybrid.c:1069:            struct rr_vector delta = {physical2->x - physical->x,
+Server/MobAi/Hybrid.c:1070:                                      physical2->y - physical->y};
+Server/MobAi/Hybrid.c:1074:            rr_vector_add(&physical->acceleration, &accel);
+Server/MobAi/Hybrid.c:1118:        rr_component_physical_set_angle(physical, physical->angle + 0.075f);
+Server/MobAi/Hybrid.c:1121:            hornet_fire_missile(simulation, entity, physical->angle + M_PI, 120,
+Server/MobAi/Hybrid.c:1178:    float radius = physical->radius + 25;
+Server/MobAi/Hybrid.c:1192:                simulation, physical->arena,
+Server/MobAi/Hybrid.c:1193:                physical->x + radius * cosf(a),
+Server/MobAi/Hybrid.c:1194:                physical->y + radius * sinf(a),
+Server/MobAi/Hybrid.c:1246:        simulation, parent_physical->arena,
+Server/MobAi/Hybrid.c:1247:        parent_physical->x + radius * cosf(angle),
+Server/MobAi/Hybrid.c:1248:        parent_physical->y + radius * sinf(angle),
+Server/MobAi/Hybrid.c:1324:    float radius = physical->radius + 25;
+Server/MobAi/Hybrid.c:1367:        float radius = physical->radius + 25;
+Server/MobAi/Hybrid.c:1419:    if (physical->arena != captures->arena)
+Server/MobAi/Hybrid.c:1443:            simulation, physical->arena, 0};
+Server/MobAi/Hybrid.c:1448:                      rr_mob_id_ant_fire_egg, physical->radius + 20,
+Server/MobAi/Hybrid.c:1449:                      physical->angle + M_PI);
+Server/MobAi/Hybrid.c:1502:    rr_simulation_alloc_mob(simulation, physical->arena, physical->x,
+Server/MobAi/Hybrid.c:1503:                            physical->y, (enum rr_mob_id)hatch, mob->rarity,
+Server/Server.c:594:    struct rr_vector delta = {player_info->camera_x - physical->x,
+Server/Server.c:595:                              player_info->camera_y - physical->y};
+Server/Server.c:596:    if (rr_vector_magnitude_cmp(&delta, 1024 + physical->radius) == -1)
+Server/Simulation.c:212:    struct rr_vector delta = {captures->x - t_physical->x,
+Server/Simulation.c:213:                              captures->y - t_physical->y};
+Server/Simulation.c:293:    if (physical->bubbling_to_death)
+Server/Simulation.c:300:    uint32_t sx = rr_fclamp((physical->x - FOV) / arena->maze->grid_size, 0,
+Server/Simulation.c:302:    uint32_t sy = rr_fclamp((physical->y - FOV) / arena->maze->grid_size, 0,
+Server/Simulation.c:304:    uint32_t ex = rr_fclamp((physical->x + FOV) / arena->maze->grid_size, 0,
+Server/Simulation.c:306:    uint32_t ey = rr_fclamp((physical->y + FOV) / arena->maze->grid_size, 0,
+Server/Simulation.c:326:    if (physical->arena != 1)
+Server/Simulation.c:337:            rr_fclamp(physical->x / arena->maze->grid_size, 0,
+Server/Simulation.c:339:            rr_fclamp(physical->y / arena->maze->grid_size, 0,
+Server/SpatialHash.c:44:        rr_fclamp(physical->x, physical->radius,
+Server/SpatialHash.c:45:                  this->size * SPATIAL_HASH_GRID_SIZE - physical->radius) /
+Server/SpatialHash.c:48:        rr_fclamp(physical->y, physical->radius,
+Server/SpatialHash.c:49:                  this->size * SPATIAL_HASH_GRID_SIZE - physical->radius) /
+Server/System/Ai.c:67:        struct rr_vector diff = {physical->x - t_physical->x,
+Server/System/Ai.c:68:                                 physical->y - t_physical->y};
+Server/System/Ai.c:87:    if (physical->stun_ticks > 0)
+Server/System/Ai.c:89:        physical->knockback_scale = 1;
+Server/System/Camera.c:103:            rr_component_player_info_set_camera_x(player_info, physical->x);
+Server/System/Camera.c:104:            rr_component_player_info_set_camera_y(player_info, physical->y);
+Server/System/Camera.c:105:            rr_component_player_info_set_arena(player_info, physical->arena);
+Server/System/Centipede.c:32:    struct rr_vector parent_vector = {physical->x, physical->y};
+Server/System/Centipede.c:37:        float radius = physical->radius;
+Server/System/Centipede.c:41:        struct rr_vector delta = {physical->x - parent_vector.x,
+Server/System/Centipede.c:42:                                  physical->y - parent_vector.y};
+Server/System/Centipede.c:46:        rr_vector_set_magnitude(&delta, radius + physical->radius + 0.01f);
+Server/System/Centipede.c:50:        rr_vector_set(&parent_vector, physical->x, physical->y);
+Server/System/Checkpoints.c:27:    if (physical->bubbling_to_death)
+Server/System/Checkpoints.c:30:        rr_simulation_get_arena(this, physical->arena);
+Server/System/Checkpoints.c:39:    uint32_t grid_x = rr_fclamp(physical->x / arena->maze->grid_size,
+Server/System/Checkpoints.c:41:    uint32_t grid_y = rr_fclamp(physical->y / arena->maze->grid_size,
+Server/System/CollisionDetection.c:41:    physical->colliding_with_size = 0;
+Server/System/CollisionDetection.c:45:        if (physical->arena != rr_simulation_get_physical(this, owner)->arena)
+Server/System/CollisionDetection.c:61:        &rr_simulation_get_arena(this, physical->arena)->spatial_hash, entity);
+Server/System/CollisionResolution.c:73:    // physical->acceleration_scale *= rr_lerp(web->slow_factor, 1,
+Server/System/CollisionResolution.c:74:    // physical->slow_resist);
+Server/System/CollisionResolution.c:78:    physical->web_slowdown *= slow_factor;
+Server/System/CollisionResolution.c:89:    physical->arena = arena;
+Server/System/CollisionResolution.c:96:    rr_vector_set(&physical->velocity, 0, 0);
+Server/System/CollisionResolution.c:97:    rr_vector_set(&physical->collision_velocity, 0, 0);
+Server/System/CollisionResolution.c:243:    for (uint64_t i = 0; i < physical->colliding_with_size; ++i)
+Server/System/CollisionResolution.c:244:        colliding_with_function(physical->colliding_with[i], &captures);
+Server/System/CollisionResolution.c:253:    rr_vector_set(&physical->collision_velocity, 0, 0);
+Server/System/Drops.c:55:    struct rr_vector delta = {physical->x - captures->flower_physical->x,
+Server/System/Drops.c:56:                              physical->y - captures->flower_physical->y};
+Server/System/Drops.c:58:                                           physical->radius) == 1)
+Server/System/Drops.c:94:    if (flower_physical->bubbling_to_death)
+Server/System/Drops.c:101:        rr_simulation_get_arena(this, flower_physical->arena);
+Server/System/Drops.c:107:        flower_physical->radius + player_info->modifiers.drop_pickup_radius;
+Server/System/Drops.c:109:    rr_spatial_hash_query(&arena->spatial_hash, flower_physical->x,
+Server/System/Drops.c:110:                          flower_physical->y, captures.pickup_dist,
+Server/System/Health.c:56:    if (physical->pincer_slow_ticks > 0)
+Server/System/Health.c:58:        physical->web_slowdown = physical->pincer_slow_factor;
+Server/System/Health.c:59:        --physical->pincer_slow_ticks;
+Server/System/Health.c:67:        animation->x = physical->x;
+Server/System/Health.c:68:        animation->y = physical->y;
+Server/System/Health.c:159:    animation->points[0].x = petal_physical->x;
+Server/System/Health.c:160:    animation->points[0].y = petal_physical->y;
+Server/System/Health.c:192:        physical->stun_ticks = 4;
+Server/System/Health.c:194:        animation->points[captures.length].x = physical->x;
+Server/System/Health.c:195:        animation->points[captures.length].y = physical->y;
+Server/System/Health.c:198:            simulation, petal->parent_id, physical->x,
+Server/System/Health.c:199:            physical->y, 400 + physical->radius,
+Server/System/Health.c:237:    struct rr_vector delta = {physical->x - target_physical->x,
+Server/System/Health.c:238:                              physical->y - target_physical->y};
+Server/System/Health.c:240:    if (rr_vector_magnitude_cmp(&delta, radius + target_physical->radius) == 1)
+Server/System/Health.c:268:        rr_simulation_get_arena(simulation, physical->arena);
+Server/System/Health.c:271:    rr_spatial_hash_query(&arena->spatial_hash, physical->x, physical->y,
+Server/System/Health.c:277:    animation->x = physical->x;
+Server/System/Health.c:278:    animation->y = physical->y;
+Server/System/Health.c:322:            physical->pachy_stun_ticks = 125;
+Server/System/Health.c:360:            physical->stun_ticks =
+Server/System/Health.c:363:                (1 - physical->slow_resist);
+Server/System/Health.c:426:                            target_physical->pincer_slow_ticks = 62;
+Server/System/Health.c:427:                            target_physical->pincer_slow_factor = 0.1f;
+Server/System/Health.c:431:                            target_physical->pincer_slow_ticks = 62;
+Server/System/Health.c:432:                            target_physical->pincer_slow_factor = 0.7f;
+Server/System/Health.c:611:    for (uint32_t i = 0; i < physical->colliding_with_size; ++i)
+Server/System/Health.c:612:        colliding_with_function(physical->colliding_with[i], &captures);
+Server/System/PetalBehavior.c:109:    struct rr_vector delta = {physical->x - target_physical->x,
+Server/System/PetalBehavior.c:110:                              physical->y - target_physical->y};
+Server/System/PetalBehavior.c:112:    if (rr_vector_magnitude_cmp(&delta, radius + target_physical->radius) == 1)
+Server/System/PetalBehavior.c:141:        if (ai->aggro_range < radius + target_physical->radius)
+Server/System/PetalBehavior.c:142:            ai->aggro_range = radius + target_physical->radius;
+Server/System/PetalBehavior.c:159:        rr_simulation_get_arena(simulation, physical->arena);
+Server/System/PetalBehavior.c:162:    rr_spatial_hash_query(&arena->spatial_hash, physical->x, physical->y,
+Server/System/PetalBehavior.c:168:    animation->x = physical->x;
+Server/System/PetalBehavior.c:169:    animation->y = physical->y;
+Server/System/PetalBehavior.c:197:    struct rr_vector delta = {physical->x - target_physical->x,
+Server/System/PetalBehavior.c:198:                              physical->y - target_physical->y};
+Server/System/PetalBehavior.c:200:    if (rr_vector_magnitude_cmp(&delta, radius + target_physical->radius) == 1)
+Server/System/PetalBehavior.c:221:        rr_simulation_get_arena(simulation, physical->arena);
+Server/System/PetalBehavior.c:224:    rr_spatial_hash_query(&arena->spatial_hash, physical->x, physical->y,
+Server/System/PetalBehavior.c:248:    return ((physical->x - parent_physical->x) *
+Server/System/PetalBehavior.c:249:                    (physical->x - parent_physical->x) +
+Server/System/PetalBehavior.c:250:                (physical->y - parent_physical->y) *
+Server/System/PetalBehavior.c:251:                    (physical->y - parent_physical->y) <
+Server/System/PetalBehavior.c:274:    if (physical->shell_ignore_ticks > 0)
+Server/System/PetalBehavior.c:276:    struct rr_vector delta = {physical->x - seeker_physical->x,
+Server/System/PetalBehavior.c:277:                              physical->y - seeker_physical->y};
+Server/System/PetalBehavior.c:279:                           seeker_physical->bearing_angle, 1);
+Server/System/PetalBehavior.c:299:        head_point.x = flower_physical->x - physical->x;
+Server/System/PetalBehavior.c:300:        head_point.y = flower_physical->y - 30.0f - physical->y;
+Server/System/PetalBehavior.c:302:        rr_vector_add(&physical->acceleration, &head_point);
+Server/System/PetalBehavior.c:311:    struct rr_vector position_vector = {physical->x, physical->y};
+Server/System/PetalBehavior.c:312:    struct rr_vector flower_vector = {flower_physical->x, flower_physical->y};
+Server/System/PetalBehavior.c:313:    struct rr_vector center_vector = {center_physical->x, center_physical->y};
+Server/System/PetalBehavior.c:328:            physical->friction = 0.5;
+Server/System/PetalBehavior.c:329:            physical->bearing_angle = curr_angle;
+Server/System/PetalBehavior.c:336:                struct rr_vector delta = {t_physical->x - physical->x,
+Server/System/PetalBehavior.c:337:                                          t_physical->y - physical->y};
+Server/System/PetalBehavior.c:338:                physical->bearing_angle = rr_vector_theta(&delta);
+Server/System/PetalBehavior.c:349:            physical->friction = 0.5;
+Server/System/PetalBehavior.c:350:            physical->bearing_angle = curr_angle;
+Server/System/PetalBehavior.c:357:                struct rr_vector delta = {t_physical->x - physical->x,
+Server/System/PetalBehavior.c:358:                                          t_physical->y - physical->y};
+Server/System/PetalBehavior.c:359:                physical->bearing_angle = rr_vector_theta(&delta);
+Server/System/PetalBehavior.c:369:            rr_vector_from_polar(&physical->acceleration, 4.0f,
+Server/System/PetalBehavior.c:370:                                 physical->angle);
+Server/System/PetalBehavior.c:371:            rr_vector_from_polar(&physical->velocity, 50.0f, physical->angle);
+Server/System/PetalBehavior.c:377:                    simulation, physical->arena, physical->x, physical->y,
+Server/System/PetalBehavior.c:378:                    petal->id, petal->rarity, flower_physical->parent_id);
+Server/System/PetalBehavior.c:382:                    new_physical, physical->angle + i * 2 * M_PI / count);
+Server/System/PetalBehavior.c:383:                rr_vector_from_polar(&new_physical->acceleration, 4.0f,
+Server/System/PetalBehavior.c:384:                                     new_physical->angle);
+Server/System/PetalBehavior.c:385:                rr_vector_from_polar(&new_physical->velocity, 50.0f,
+Server/System/PetalBehavior.c:386:                                     new_physical->angle);
+Server/System/PetalBehavior.c:405:                if (rr_vector_magnitude_cmp(&delta, flower_physical->radius +
+Server/System/PetalBehavior.c:406:                                                        physical->radius) == -1)
+Server/System/PetalBehavior.c:417:                    animation->x = flower_physical->x;
+Server/System/PetalBehavior.c:418:                    animation->y = flower_physical->y;
+Server/System/PetalBehavior.c:428:                    rr_vector_add(&physical->acceleration, &delta);
+Server/System/PetalBehavior.c:444:                        (target_physical->x - position_vector.x),
+Server/System/PetalBehavior.c:445:                        (target_physical->y - position_vector.y)};
+Server/System/PetalBehavior.c:453:                                                target_physical->radius +
+Server/System/PetalBehavior.c:454:                                                    physical->radius) == -1)
+Server/System/PetalBehavior.c:466:                        animation->x = target_physical->x;
+Server/System/PetalBehavior.c:467:                        animation->y = target_physical->y;
+Server/System/PetalBehavior.c:477:                        rr_vector_add(&physical->acceleration, &delta);
+Server/System/PetalBehavior.c:496:                if (rr_vector_magnitude_cmp(&delta, flower_physical->radius +
+Server/System/PetalBehavior.c:497:                                                        physical->radius) == -1)
+Server/System/PetalBehavior.c:509:                    animation->x = flower_physical->x;
+Server/System/PetalBehavior.c:510:                    animation->y = flower_physical->y;
+Server/System/PetalBehavior.c:518:                    rr_vector_add(&physical->acceleration, &delta);
+Server/System/PetalBehavior.c:534:                        (target_physical->x - position_vector.x),
+Server/System/PetalBehavior.c:535:                        (target_physical->y - position_vector.y)};
+Server/System/PetalBehavior.c:545:                                                target_physical->radius +
+Server/System/PetalBehavior.c:546:                                                    physical->radius) == -1)
+Server/System/PetalBehavior.c:559:                        animation->x = target_physical->x;
+Server/System/PetalBehavior.c:560:                        animation->y = target_physical->y;
+Server/System/PetalBehavior.c:568:                        rr_vector_add(&physical->acceleration, &delta);
+Server/System/PetalBehavior.c:583:                rr_vector_from_polar(&physical->acceleration, 7.5f, curr_angle);
+Server/System/PetalBehavior.c:584:                rr_vector_from_polar(&physical->velocity, 50.0f, curr_angle);
+Server/System/PetalBehavior.c:596:                rr_vector_from_polar(&physical->acceleration, 7.5f, curr_angle);
+Server/System/PetalBehavior.c:597:                rr_vector_from_polar(&physical->velocity, 50.0f, curr_angle);
+Server/System/PetalBehavior.c:623:                if (target_physical->bubbling_to_death)
+Server/System/PetalBehavior.c:625:                struct rr_vector delta = {target_physical->x - physical->x,
+Server/System/PetalBehavior.c:626:                                          target_physical->y - physical->y};
+Server/System/PetalBehavior.c:628:                        &delta, closest_dist + target_physical->radius) == 1)
+Server/System/PetalBehavior.c:632:                    rr_vector_get_magnitude(&delta) - target_physical->radius;
+Server/System/PetalBehavior.c:642:                    (target_physical->radius - physical->radius) * rr_frand(),
+Server/System/PetalBehavior.c:657:            physical->friction = 0.4;
+Server/System/PetalBehavior.c:668:            struct rr_vector delta = {target_physical->x - physical->x,
+Server/System/PetalBehavior.c:669:                                      target_physical->y - physical->y};
+Server/System/PetalBehavior.c:670:            if (rr_vector_magnitude_cmp(&delta, target_physical->radius +
+Server/System/PetalBehavior.c:671:                                                    physical->radius) == -1)
+Server/System/PetalBehavior.c:684:                animation->x = target_physical->x;
+Server/System/PetalBehavior.c:685:                animation->y = target_physical->y;
+Server/System/PetalBehavior.c:695:                rr_vector_add(&physical->acceleration, &delta);
+Server/System/PetalBehavior.c:709:                if (flower_physical->bubbling_to_death)
+Server/System/PetalBehavior.c:711:                if (flower_physical->bubbling)
+Server/System/PetalBehavior.c:712:                    flower_physical->bubbling_to_death = 1;
+Server/System/PetalBehavior.c:713:                flower_physical->bubbling = 1;
+Server/System/PetalBehavior.c:714:                if (flower_physical->bubbling_to_death)
+Server/System/PetalBehavior.c:717:                    flower_physical->friction = 1;
+Server/System/PetalBehavior.c:721:                rr_vector_add(&flower_physical->acceleration, &accel);
+Server/System/PetalBehavior.c:743:    float holdingRadius = 50 + center_physical->radius;
+Server/System/PetalBehavior.c:753:        holdingRadius = 125 + center_physical->radius +
+Server/System/PetalBehavior.c:756:        holdingRadius = 20 + center_physical->radius;
+Server/System/PetalBehavior.c:789:    physical->acceleration.x += accel_scale * chase_vector.x;
+Server/System/PetalBehavior.c:790:    physical->acceleration.y += accel_scale * chase_vector.y;
+Server/System/PetalBehavior.c:795:        rr_vector_magnitude_cmp(&physical->acceleration, 1.0f) == 1)
+Server/System/PetalBehavior.c:797:            physical, rr_vector_theta(&physical->acceleration));
+Server/System/PetalBehavior.c:800:            physical, physical->angle + 0.04f * petal->spin_ccw *
+Server/System/PetalBehavior.c:815:    physical->acceleration_scale = 1;
+Server/System/PetalBehavior.c:826:    physical->aggro_range_multiplier = 1;
+Server/System/PetalBehavior.c:890:            physical->acceleration_scale +=
+Server/System/PetalBehavior.c:1136:    uint8_t phys_arena = physical->arena;
+Server/System/PetalBehavior.c:1137:    float phys_x = physical->x;
+Server/System/PetalBehavior.c:1138:    float phys_y = physical->y;
+Server/System/PetalBehavior.c:1169:        mob_physical->acceleration_scale = player_info->modifiers.staff_speed_mult;
+Server/System/PetalBehavior.c:1199:        struct rr_vector delta = {nest_physical->x - flower_physical->x,
+Server/System/PetalBehavior.c:1200:                                  nest_physical->y - flower_physical->y};
+Server/System/PetalBehavior.c:1230:        struct rr_vector delta = {nest_physical->x - flower_physical->x,
+Server/System/PetalBehavior.c:1231:                                  nest_physical->y - flower_physical->y};
+Server/System/PetalBehavior.c:1261:    struct rr_vector position_vector = {physical->x, physical->y};
+Server/System/PetalBehavior.c:1262:    struct rr_vector nest_vector = {nest_physical->x, nest_physical->y};
+Server/System/PetalBehavior.c:1271:    rr_vector_add(&physical->acceleration, &chase_vector);
+Server/System/PetalBehavior.c:1363:        delta.x = holder_physical->x - target_physical->x;
+Server/System/PetalBehavior.c:1364:        delta.y = holder_physical->y - target_physical->y;
+Server/System/PetalBehavior.c:1385:        target_physical->acceleration_scale +=
+Server/System/PetalBehavior.c:1419:                    simulation, target->arena, target_physical->x,
+Server/System/PetalBehavior.c:1420:                    target_physical->y, data->id, want_rarity,
+Server/System/PetalBehavior.c:1457:        float holding_radius = 50 + target_physical->radius;
+Server/System/PetalBehavior.c:1459:            holding_radius = 125 + target_physical->radius +
+Server/System/PetalBehavior.c:1462:            holding_radius = 20 + target_physical->radius;
+Server/System/PetalBehavior.c:1466:        point.x = target_physical->x + orbit.x - physical->x;
+Server/System/PetalBehavior.c:1467:        point.y = target_physical->y + orbit.y - physical->y;
+Server/System/PetalBehavior.c:1469:        rr_vector_add(&physical->acceleration, &point);
+Server/System/PetalBehavior.c:1522:        simulation, flower_physical->arena, flower_physical->x,
+Server/System/PetalBehavior.c:1523:        flower_physical->y, rr_mob_id_beetle_mummy, (uint8_t)(best - 2),
+Server/System/PetalBehavior.c:1751:                            simulation, player_info->arena, flower_physical->x,
+Server/System/PetalBehavior.c:1752:                            flower_physical->y, slot->id, slot->rarity,
+Server/System/PetalBehavior.c:1891:                physical, physical->angle + 0.12f * (float)petal->spin_ccw);
+Server/System/PetalBehavior.c:1892:            rr_vector_from_polar(&physical->acceleration, 15.0f,
+Server/System/PetalBehavior.c:1893:                                 physical->bearing_angle);
+Server/System/PetalBehavior.c:1898:                physical, physical->bearing_angle - 1.009204f);
+Server/System/PetalBehavior.c:1899:            rr_vector_from_polar(&physical->acceleration, 15.0f,
+Server/System/PetalBehavior.c:1900:                                 physical->bearing_angle);
+Server/System/PetalBehavior.c:1903:            rr_vector_from_polar(&physical->acceleration, 7.5f,
+Server/System/PetalBehavior.c:1904:                                 physical->angle);
+Server/System/PetalBehavior.c:1915:            struct rr_vector delta = {target_physical->x - physical->x,
+Server/System/PetalBehavior.c:1916:                                      target_physical->y - physical->y};
+Server/System/PetalBehavior.c:1919:            rr_vector_add(&physical->acceleration, &delta);
+Server/System/PetalBehavior.c:1964:                rr_component_physical_set_x(nest_physical, physical->x);
+Server/System/PetalBehavior.c:1965:                rr_component_physical_set_y(nest_physical, physical->y);
+Server/System/PetalBehavior.c:1968:                nest_physical->friction = 0.75;
+Server/System/PetalBehavior.c:1969:                nest_physical->arena = physical->arena;
+Server/System/PetalBehavior.c:2010:        physical->acceleration_scale = 1;
+Server/System/PetalBehavior.c:2020:    physical->acceleration_scale = staff_speed_mult;
+Server/System/PetalBehavior.c:2043:        struct rr_vector delta = {physical->x - flower_physical->x,
+Server/System/PetalBehavior.c:2044:                                  physical->y - flower_physical->y};
+Server/System/Velocity.c:42:        if (rr_vector_magnitude_cmp(&dist, maze_dim - physical->radius) ==     \
+Server/System/Velocity.c:46:            rr_vector_set_magnitude(&dist, maze_dim - physical->radius);       \
+Server/System/Velocity.c:49:            rr_vector_set(&physical->wall_collision, -dist.x, -dist.y);        \
+Server/System/Velocity.c:52:        if (rr_vector_magnitude_cmp(&dist, maze_dim + physical->radius) ==     \
+Server/System/Velocity.c:56:            rr_vector_set_magnitude(&dist, maze_dim + physical->radius);       \
+Server/System/Velocity.c:59:            rr_vector_set(&physical->wall_collision, dist.x, dist.y);          \
+Server/System/Velocity.c:77:    if (offset(-1, 0) != 1 && test_x - x * maze_dim < physical->radius)
+Server/System/Velocity.c:82:            test_x = x * maze_dim + physical->radius;
+Server/System/Velocity.c:85:            rr_vector_set(&physical->wall_collision, 1, 0);
+Server/System/Velocity.c:98:    if (offset(0, -1) != 1 && test_y - y * maze_dim < physical->radius)
+Server/System/Velocity.c:103:            test_y = y * maze_dim + physical->radius;
+Server/System/Velocity.c:106:            rr_vector_set(&physical->wall_collision, 0, 1);
+Server/System/Velocity.c:119:    if (offset(1, 0) != 1 && (x + 1) * maze_dim - test_x < physical->radius)
+Server/System/Velocity.c:124:            test_x = (x + 1) * maze_dim - physical->radius;
+Server/System/Velocity.c:127:            rr_vector_set(&physical->wall_collision, -1, 0);
+Server/System/Velocity.c:140:    if (offset(0, 1) != 1 && (y + 1) * maze_dim - test_y < physical->radius)
+Server/System/Velocity.c:145:            test_y = (y + 1) * maze_dim - physical->radius;
+Server/System/Velocity.c:148:            rr_vector_set(&physical->wall_collision, 0, -1);
+Server/System/Velocity.c:204:    rr_vector_scale(&physical->velocity, physical->friction);
+Server/System/Velocity.c:205:    physical->acceleration_scale *=
+Server/System/Velocity.c:206:        rr_lerp(physical->web_slowdown, 1, physical->slow_resist);
+Server/System/Velocity.c:207:    if (physical->stun_ticks > 0)
+Server/System/Velocity.c:210:            physical->acceleration_scale = 0;
+Server/System/Velocity.c:211:        --physical->stun_ticks;
+Server/System/Velocity.c:213:    if (physical->pachy_stun_ticks > 0)
+Server/System/Velocity.c:216:            physical->acceleration_scale *= 0.5;
+Server/System/Velocity.c:217:        --physical->pachy_stun_ticks;
+Server/System/Velocity.c:219:    if (physical->shell_ignore_ticks > 0)
+Server/System/Velocity.c:220:        --physical->shell_ignore_ticks;
+Server/System/Velocity.c:222:        physical->acceleration.x * physical->acceleration_scale,
+Server/System/Velocity.c:223:        physical->acceleration.y * physical->acceleration_scale};
+Server/System/Velocity.c:224:    rr_vector_add(&physical->velocity, &accel);
+Server/System/Velocity.c:225:    if (physical->bubbling ||
+Server/System/Velocity.c:230:        float vel = rr_vector_get_magnitude(&physical->velocity);
+Server/System/Velocity.c:231:        if (physical->wall_collision.x || physical->wall_collision.y)
+Server/System/Velocity.c:233:            float angle = 2 * rr_vector_theta(&physical->wall_collision) -
+Server/System/Velocity.c:234:                              (M_PI + rr_vector_theta(&physical->velocity));
+Server/System/Velocity.c:235:            rr_vector_from_polar(&physical->velocity, vel, angle);
+Server/System/Velocity.c:240:            physical->bubbling = 0;
+Server/System/Velocity.c:242:    physical->acceleration_scale = physical->web_slowdown = 1;
+Server/System/Velocity.c:243:    struct rr_vector vel = {physical->velocity.x, physical->velocity.y};
+Server/System/Velocity.c:244:    rr_vector_add(&vel, &physical->collision_velocity);
+Server/System/Velocity.c:247:        if (physical->acceleration.x != 0.0f ||
+Server/System/Velocity.c:248:            physical->acceleration.y != 0.0f)
+Server/System/Velocity.c:252:                rr_vector_theta(&physical->acceleration));
+Server/System/Velocity.c:255:    rr_vector_set(&physical->acceleration, 0, 0);
+Server/System/Velocity.c:256:    rr_vector_set(&physical->wall_collision, 0, 0);
+Server/System/Velocity.c:258:        rr_simulation_get_arena(simulation, physical->arena);
+Server/System/Velocity.c:261:    float before_x = physical->x;
+Server/System/Velocity.c:262:    float before_y = physical->y;
+Server/System/Velocity.c:264:    float now_x = rr_fclamp(before_x + vel.x, physical->radius - extra * arena->maze->grid_size,
+Server/System/Velocity.c:266:                                physical->radius);
+Server/System/Velocity.c:267:    float now_y = rr_fclamp(before_y + vel.y, physical->radius - extra * arena->maze->grid_size,
+Server/System/Velocity.c:269:                                physical->radius);
+Server/System/Velocity.c:280:        float limit = arena->wave_radius - physical->radius;
+Server/System/Velocity.c:291:    if (physical->bubbling_to_death &&
+Server/System/Velocity.c:298:        physical->friction = 0.75;
+Server/System/Velocity.c:311:        physical->bubbling_to_death ||
+Server/System/Velocity.c:374:                                physical->radius,
+Server/System/Velocity.c:376:                                physical->radius);
+Server/System/Velocity.c:381:                                physical->radius,
+Server/System/Velocity.c:383:                                physical->radius);
+Server/System/Velocity.c:402:                                      physical->radius,
+Server/System/Velocity.c:404:                                      physical->radius);
+Server/System/Velocity.c:409:                                      physical->radius,
+Server/System/Velocity.c:411:                                      physical->radius);
+Server/System/_Ai.c:36:    return ((physical->x - parent_physical->x) *
+Server/System/_Ai.c:37:                    (physical->x - parent_physical->x) +
+Server/System/_Ai.c:38:                (physical->y - parent_physical->y) *
+Server/System/_Ai.c:39:                    (physical->y - parent_physical->y) <
+Server/System/_Ai.c:80:            physical, physical->angle + (rr_frand() - 0.5) * M_PI);
+Server/System/_Ai.c:103:    rr_vector_from_polar(&accel, RR_PLAYER_SPEED * 0.15, physical->angle);
+Server/System/_Ai.c:104:    rr_vector_add(&physical->acceleration, &accel);
+Server/System/_Ai.c:119:    rr_vector_from_polar(&accel, RR_PLAYER_SPEED * 0.3, physical->angle);
+Server/System/_Ai.c:120:    rr_vector_add(&physical->acceleration, &accel);
+Server/System/_Ai.c:153:        struct rr_vector target_pos = {physical->x, physical->y};
+Server/System/_Ai.c:159:        rr_vector_from_polar(&physical->acceleration, RR_PLAYER_SPEED,
+Server/System/_Ai.c:160:                             physical->angle);
+Server/System/_Ai.c:219:        struct rr_vector target_pos = {physical->x, physical->y};
+Server/System/_Ai.c:240:        struct rr_vector target_pos = {physical->x, physical->y};
+Server/System/_Ai.c:247:            physical, rr_angle_lerp(physical->angle, target_angle, 0.05));
+Server/System/_Ai.c:249:        rr_vector_from_polar(&accel, RR_PLAYER_SPEED * 1.65, physical->angle);
+Server/System/_Ai.c:250:        rr_vector_add(&physical->acceleration, &accel);
+Server/System/_Ai.c:283:        struct rr_vector target_pos = {physical->x, physical->y};
+Server/System/_Ai.c:289:            physical, rr_angle_lerp(physical->angle, target_angle, 0.4));
+Server/System/_Ai.c:291:        rr_vector_from_polar(&accel, speed, physical->angle);
+Server/System/_Ai.c:292:        rr_vector_add(&physical->acceleration, &accel);
+Server/System/_Ai.c:334:        struct rr_vector target_pos = {physical->x, physical->y};
+Server/System/_Ai.c:344:            rr_vector_from_polar(&accel, RR_PLAYER_SPEED, physical->angle);
+Server/System/_Ai.c:345:            rr_vector_add(&physical->acceleration, &accel);
+Server/System/_Ai.c:361:        struct rr_vector target_pos = {physical->x, physical->y};
+Server/System/_Ai.c:376:                simulation, physical->arena, physical->x, physical->y,
+Server/System/_Ai.c:382:            rr_component_physical_set_angle(physical2, physical->angle);
+Server/System/_Ai.c:387:            physical2->bearing_angle = physical->angle;
+Server/System/_Ai.c:389:                                 physical->angle);
+Server/System/_Ai.c:403:                                 physical->angle); // recoil
+Server/System/_Ai.c:404:            rr_vector_add(&physical->acceleration, &recoil);
+Server/System/_Ai.c:445:        struct rr_vector target_pos = {physical->x, physical->y};
+Server/System/_Ai.c:463:        rr_vector_from_polar(&accel, RR_PLAYER_SPEED * 1.65, physical->angle);
+Server/System/_Ai.c:464:        rr_vector_add(&physical->acceleration, &accel);
+Server/System/_Ai.c:490:        physical->knockback_scale = 3.0f;
+Server/System/_Ai.c:492:        physical->knockback_scale = 1.0f;
+Server/System/_Ai.c:510:        struct rr_vector target_pos = {physical->x, physical->y};
+Server/System/_Ai.c:516:            physical, rr_angle_lerp(physical->angle, target_angle, 0.4));
+Server/System/_Ai.c:518:        rr_vector_from_polar(&accel, RR_PLAYER_SPEED * 0.85, physical->angle);
+Server/System/_Ai.c:519:        rr_vector_add(&physical->acceleration, &accel);
+Server/System/_Ai.c:541:        struct rr_vector target_pos = {physical->x, physical->y};
+Server/System/_Ai.c:564:        struct rr_vector target_pos = {physical->x, physical->y};
+Server/System/_Ai.c:573:        rr_vector_add(&physical->acceleration, &accel);
+Server/System/_Ai.c:593:        rr_vector_from_polar(&physical->acceleration, RR_PLAYER_SPEED * 0.2,
+Server/System/_Ai.c:598:        float angle = rr_vector_theta(&physical->velocity);
+Server/System/_Ai.c:599:        struct rr_vector position = {physical->x, physical->y};
+Server/System/_Ai.c:605:        rr_vector_from_polar(&physical->acceleration, RR_PLAYER_SPEED * 0.2,
+Server/System/_Ai.c:607:        rr_vector_from_polar(&physical->velocity, 3, angle);
+Server/System/_Ai.c:608:        rr_component_physical_set_angle(physical, physical->angle + 0.1);
+Server/System/_Ai.c:656:        struct rr_vector target_pos = {physical->x, physical->y};
+Server/System/_Ai.c:682:        struct rr_vector target_pos = {physical->x, physical->y};
+Server/System/_Ai.c:689:        rr_vector_add(&physical->acceleration, &accel);
+Server/System/_Ai.c:737:        struct rr_vector target_pos = {physical->x, physical->y};
+Server/System/_Ai.c:743:        rr_vector_from_polar(&accel, RR_PLAYER_SPEED * 1.25, physical->angle);
+Server/System/_Ai.c:744:        rr_vector_add(&physical->acceleration, &accel);
+Server/System/_Ai.c:786:        struct rr_vector target_pos = {physical->x, physical->y};
+Server/System/_Ai.c:789:        rr_vector_from_polar(&physical->acceleration, RR_PLAYER_SPEED,
+Server/System/_Ai.c:790:                             physical->angle);
+Server/System/_Ai.c:791:        if (rr_vector_magnitude_cmp(&delta, physical->radius + 250) == -1)
+Server/System/_Ai.c:795:            rr_component_physical_set_angle(physical, physical->angle + M_PI);
+Server/System/_Ai.c:815:        rr_vector_from_polar(&physical->acceleration, -RR_PLAYER_SPEED * 1.5,
+Server/System/_Ai.c:816:                             physical->angle);
+Server/System/_Ai.c:841:    if (physical->stun_ticks > 0)
+Server/System/_Ai.c:856:        struct rr_vector diff = {physical->x - t_physical->x,
+Server/System/_Ai.c:857:                                 physical->y - t_physical->y};
+Server/System/_Ai.c:874:        float dx = flower_physical->x - physical->x;
+Server/System/_Ai.c:875:        float dy = flower_physical->y - physical->y;
+Server/System/_Ai.c:878:                 (250 + physical->radius) * (250 + physical->radius)))
+Server/System/_Ai.c:882:            rr_vector_add(&physical->acceleration, &accel);
+Server/System/_Ai.c:888:                 (1000 + physical->radius) * (1000 + physical->radius))
+Server/System/_Ai.c:893:            rr_vector_add(&physical->acceleration, &accel);
+Server/UpdateProtocol.c:101:    if (physical->x + physical->radius <
+Server/UpdateProtocol.c:103:        physical->x - physical->radius >
+Server/UpdateProtocol.c:105:        physical->y + physical->radius <
+Server/UpdateProtocol.c:107:        physical->y - physical->radius >
+Shared/Component/Arena.c:62:            if (physical->arena != this->parent_id)
+Shared/Component/Arena.c:64:            physical->arena = 1;
+Shared/Component/Arena.c:65:            rr_component_physical_set_x(physical, this_physical->x);
+Shared/Component/Arena.c:66:            rr_component_physical_set_y(physical, this_physical->y);
+Shared/Component/Arena.c:69:            physical->velocity.x = cosf(angle) * v;
+Shared/Component/Arena.c:70:            physical->velocity.y = sinf(angle) * v;
+Shared/Component/Flower.c:100:        rr_simulation_get_arena(simulation, physical->arena);
+Shared/Component/Flower.c:141:                rr_component_physical_set_x(drop_physical, physical->x);
+Shared/Component/Flower.c:142:                rr_component_physical_set_y(drop_physical, physical->y);
+Shared/Component/Flower.c:144:                drop_physical->arena = physical->arena;
+Shared/Component/Health.c:217:    animation->x = physical->x;
+Shared/Component/Health.c:218:    animation->y = physical->y;
+Shared/Component/Mob.c:305:        rr_simulation_get_arena(simulation, physical->arena);
+Shared/Component/Mob.c:351:                simulation, entity_physical->arena, entity_physical->x,
+Shared/Component/Mob.c:352:                entity_physical->y, (enum rr_mob_id)baby_id, this->rarity,
+Shared/Component/Mob.c:363:        rr_simulation_get_arena(simulation, entity_physical->arena);
+Shared/Component/Mob.c:393:            struct rr_vector delta = {physical->x - flower_physical->x,
+Shared/Component/Mob.c:394:                                      physical->y - flower_physical->y};
+Shared/Component/Mob.c:522:            rr_spatial_hash_query(&arena->spatial_hash, physical->x,
+Shared/Component/Mob.c:523:                                 physical->y, 50, 50, &mc,
+Shared/Component/Mob.c:554:            rr_component_physical_set_x(drop_physical, entity_physical->x);
+Shared/Component/Mob.c:555:            rr_component_physical_set_y(drop_physical, entity_physical->y);
+Shared/Component/Mob.c:576:            drop_physical->arena = physical->arena;
+Shared/Component/Mob.c:582:                rr_vector_from_polar(&drop_physical->velocity,
+Shared/Component/Mob.c:584:                drop_physical->friction = 0.75;
+Shared/Component/Petal.c:77:    physical->mass = 1;
+Shared/Component/Petal.c:78:    physical->friction = 0;
+Shared/Component/Petal.c:79:    physical->arena = petal_phys->arena;

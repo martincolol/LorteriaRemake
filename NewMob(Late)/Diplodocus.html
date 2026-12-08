@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diplodocus Mob Renderer</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #18130e;
+    color: #f2e9dc;
+    font-family: system-ui, -apple-system, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 12px;
+    gap: 10px;
+  }
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    background: #251d16;
+    border: 1px solid #3f3124;
+    padding: 6px 12px;
+    border-radius: 8px;
+  }
+  button {
+    background: #35291f;
+    color: #f2e9dc;
+    border: 1px solid #544131;
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  button:hover { border-color: #d89735; }
+  button.active {
+    background: #d89735;
+    color: #1e140a;
+    border-color: #f0b95e;
+  }
+  canvas {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    border: 1px solid #3f3124;
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <button id="btnAnim" class="active" onclick="toggleAnim()">Animation: BẬT (Space)</button>
+  <button onclick="exportPNG()">Tải PNG trong suốt (E)</button>
+</div>
+
+<canvas id="mobCanvas" width="1600" height="820"></canvas>
+
+<script>
+const canvas = document.getElementById('mobCanvas');
+const ctx = canvas.getContext('2d');
+
+const PALETTE = {
+  bodyFill: '#D89735',       // Màu thân gốc
+  bandStroke: '#BB822C',     // Màu viền & đốt gốc
+  bevelLight: '#E3A542',     // Khối sáng phẳng
+  plateMid: '#C88A2D',       // Khối vảy trầm phẳng
+  footFill: '#C98B2E',       // Chân trụ dưới thân
+  clawFill: '#E8B85D',       // Móng tròn Sauropod
+  eyeFill: '#34200E',        // Vết mắt đặc chuẩn florr.io
+  bgBase: '#653813',
+  bgStripe: '#583214',
+  bgSpot: '#5D3514'
+};
+
+const state = {
+  animate: true,
+  bgMode: 'desert',
+  scaleMult: 1.0,
+  time: 0
+};
+
+let animFrameId = null;
+const BASE_SCALE = 4.25;
+const REF_CX = 164.0;
+const CENTER_Y = 0.0;
+
+function evalSmoothCurve(x, knots) {
+  if (x <= knots[0].x) return knots[0].v;
+  const n = knots.length;
+  if (x >= knots[n - 1].x) return knots[n - 1].v;
+
+  let i = 0;
+  for (; i < n - 1; i++) {
+    if (x >= knots[i].x && x <= knots[i + 1].x) break;
+  }
+
+  const p0 = knots[Math.max(0, i - 1)];
+  const p1 = knots[i];
+  const p2 = knots[i + 1];
+  const p3 = knots[Math.min(n - 1, i + 2)];
+
+  const h = p2.x - p1.x;
+  const t = (x - p1.x) / h;
+
+  const s0 = p1.x > p0.x ? (p1.v - p0.v) / (p1.x - p0.x) : 0;
+  const s1 = (p2.v - p1.v) / h;
+  const s2 = p3.x > p2.x ? (p3.v - p2.v) / (p3.x - p2.x) : 0;
+
+  const m1 = i === 0 ? s1 : 0.5 * (s0 + s1);
+  const m2 = i === n - 2 ? s1 : 0.5 * (s1 + s2);
+
+  const t2 = t * t;
+  const t3 = t2 * t;
+  return (2 * t3 - 3 * t2 + 1) * p1.v
+       + (t3 - 2 * t2 + t) * h * m1
+       + (-2 * t3 + 3 * t2) * p2.v
+       + (t3 - t2) * h * m2;
+}
+
+// Cổ dài thêm 20% nữa: từ x = 215 kéo dài tới x = 289.2 (dài 74.2 đơn vị)
+const NECK_START_X = 212.0;
+const NECK_END_X = 289.2;
+const HEAD_ANCHOR_X = 286.2;
+
+const HW_CORE_KNOTS = [
+  { x: 15,    v: 0.45 },
+  { x: 26,    v: 1.45 },
+  { x: 44,    v: 2.85 },
+  { x: 64,    v: 4.35 },
+  { x: 84,    v: 5.95 },
+  { x: 104,   v: 7.55 },
+  { x: 118,   v: 8.65 },
+  { x: 129,   v: 12.80 },
+  { x: 136,   v: 22.80 },
+  { x: 146,   v: 29.00 },
+  { x: 156,   v: 31.40 },
+  { x: 165,   v: 31.80 },
+  { x: 176,   v: 30.30 },
+  { x: 188,   v: 26.30 },
+  { x: 200,   v: 19.60 },
+  { x: 209,   v: 12.10 },
+  { x: 215,   v: 8.35 },
+  { x: 239.5, v: 7.40 },
+  { x: 264.0, v: 6.45 },
+  { x: 289.2, v: 5.65 }
+];
+
+// Cơ chế uốn lượn chuẩn:
+// - Thân & Hông (115 <= rx <= 212): LIỀN CỨNG CỐ ĐỊNH 100% (cy = 0, slope = 0)
+// - Đuôi (rx < 115): Thẳng ở gốc, uốn lượn đối xứng qua lại quanh trục 0
+// - Cổ (rx > 212): Thẳng ở gốc, lắc/đung đưa mềm mại qua lại quanh trục 0, mang theo khối đầu ở đỉnh cổ!
+function getSpineOffsetY(rx, t) {
+  if (!state.animate) {
+    return 0.0;
+  }
+  if (rx < 115.0) {
+    const u = (115.0 - rx) / (115.0 - 15.0);
+    const env = u * u * (1.35 - 0.35 * u);
+    return env * 13.5 * Math.sin(t * 3.6 - u * 3.5);
+  }
+  if (rx > NECK_START_X) {
+    const u = (rx - NECK_START_X) / (NECK_END_X - NECK_START_X);
+    const env = u * u;
+    return env * 2.0 * Math.sin(t * 3.0 - u * 0.5);
+  }
+  return 0.0;
+}
+
+function sampleBodyProfile(rx, t) {
+  const cy = getSpineOffsetY(rx, t);
+  let slope = 0.0;
+  if (state.animate && (rx < 115.0 || rx > NECK_START_X)) {
+    const eps = 0.5;
+    const r0 = Math.max(15.0, rx - eps);
+    const r1 = Math.min(NECK_END_X, rx + eps);
+    const cy1 = getSpineOffsetY(r1, t);
+    const cy0 = getSpineOffsetY(r0, t);
+    slope = (cy1 - cy0) / (r1 - r0);
+  }
+  const angle = Math.atan2(slope, 1.0);
+
+  const hwCore = evalSmoothCurve(rx, HW_CORE_KNOTS);
+  let hwOuter = hwCore;
+  if (rx >= 113.5 && rx <= 139.0) {
+    const u = (rx - 113.5) / (139.0 - 113.5);
+    const s = Math.sin(u * Math.PI);
+    const hipEnvelope = hwCore + Math.pow(s, 0.85) * (1.0 - 0.35 * u) * 8.6;
+    hwOuter = Math.max(hwCore, hipEnvelope);
+  }
+
+  return {
+    x: rx,
+    cy,
+    hwCore,
+    hwOuter,
+    angle,
+    nx: -Math.sin(angle),
+    ny: Math.cos(angle)
+  };
+}
+
+function drawBackground(w, h) {
+  if (state.bgMode === 'transparent') {
+    ctx.clearRect(0, 0, w, h);
+    return;
+  }
+
+  ctx.fillStyle = PALETTE.bgBase;
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.save();
+  ctx.strokeStyle = PALETTE.bgStripe;
+  ctx.lineWidth = 68;
+  ctx.lineCap = 'round';
+  const spacing = 148;
+  for (let offset = -h; offset < w + h; offset += spacing) {
+    ctx.beginPath();
+    ctx.moveTo(offset, -60);
+    ctx.bezierCurveTo(
+      offset - h * 0.25, h * 0.35,
+      offset - h * 0.42, h * 0.65,
+      offset - h * 0.68, h + 60
+    );
+    ctx.stroke();
+  }
+
+  const spots = [
+    { x: 0.12, y: 0.22, r: 34 },
+    { x: 0.28, y: 0.63, r: 26 },
+    { x: 0.61, y: 0.88, r: 38 },
+    { x: 0.84, y: 0.28, r: 30 },
+    { x: 0.46, y: 0.16, r: 24 },
+    { x: 0.75, y: 0.68, r: 28 }
+  ];
+  ctx.fillStyle = PALETTE.bgSpot;
+  for (const s of spots) {
+    ctx.beginPath();
+    ctx.arc(w * s.x, h * s.y, s.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function traceBodyAndNeckPath(ctx) {
+  const minRx = 15.5;
+  const maxRx = NECK_END_X;
+  const step = 1.0;
+
+  const xs = [];
+  for (let rx = minRx; rx <= maxRx; rx += step) xs.push(rx);
+  if (xs[xs.length - 1] !== maxRx) xs.push(maxRx);
+
+  const upper = [];
+  const lower = [];
+
+  for (const rx of xs) {
+    const p = sampleBodyProfile(rx, state.time);
+    upper.push({
+      x: p.x - p.nx * p.hwOuter,
+      y: p.cy - p.ny * p.hwOuter
+    });
+    lower.push({
+      x: p.x + p.nx * p.hwOuter,
+      y: p.cy + p.ny * p.hwOuter
+    });
+  }
+
+  ctx.beginPath();
+  const tip = sampleBodyProfile(minRx, state.time);
+  ctx.moveTo(tip.x - Math.cos(tip.angle) * 0.6, tip.cy - Math.sin(tip.angle) * 0.6);
+
+  for (let i = 0; i < upper.length; i++) {
+    ctx.lineTo(upper[i].x, upper[i].y);
+  }
+
+  const front = sampleBodyProfile(maxRx, state.time);
+  const tx = Math.cos(front.angle);
+  const ty = Math.sin(front.angle);
+  ctx.bezierCurveTo(
+    front.x + tx * 2.0 - front.nx * front.hwOuter * 0.55,
+    front.cy + ty * 2.0 - front.ny * front.hwOuter * 0.55,
+    front.x + tx * 2.0 + front.nx * front.hwOuter * 0.55,
+    front.cy + ty * 2.0 + front.ny * front.hwOuter * 0.55,
+    lower[lower.length - 1].x,
+    lower[lower.length - 1].y
+  );
+
+  for (let i = lower.length - 2; i >= 0; i--) {
+    ctx.lineTo(lower[i].x, lower[i].y);
+  }
+
+  ctx.closePath();
+}
+
+// 4 chân to ra 30% (FS = 1.30)
+function drawSauropodFeet(ctx) {
+  const FS = 1.30;
+  let strideA = 0, liftA = 1.0;
+  let strideB = 0, liftB = 1.0;
+
+  if (state.animate) {
+    const wFreq = 3.6;
+    const phaseA = state.time * wFreq;
+    const phaseB = phaseA + Math.PI;
+    strideA = 4.2 * Math.sin(phaseA);
+    strideB = 4.2 * Math.sin(phaseB);
+    liftA = 1.0 + 0.06 * Math.max(0, Math.cos(phaseA));
+    liftB = 1.0 + 0.06 * Math.max(0, Math.cos(phaseB));
+  }
+
+  const feetSpecs = [
+    {
+      cx: 141.0 + strideB,
+      cy: -28.0,
+      rx: 7.4 * FS * liftB,
+      ry: 4.8 * FS * liftB,
+      angle: -0.32 + strideB * 0.025,
+      side: -1
+    },
+    {
+      cx: 141.0 + strideA,
+      cy: 28.0,
+      rx: 7.4 * FS * liftA,
+      ry: 4.8 * FS * liftA,
+      angle: 0.32 - strideA * 0.025,
+      side: 1
+    },
+    {
+      cx: 195.0 + strideA,
+      cy: -23.0,
+      rx: 6.8 * FS * liftA,
+      ry: 4.5 * FS * liftA,
+      angle: 0.38 + strideA * 0.025,
+      side: -1
+    },
+    {
+      cx: 195.0 + strideB,
+      cy: 23.0,
+      rx: 6.8 * FS * liftB,
+      ry: 4.5 * FS * liftB,
+      angle: -0.38 - strideB * 0.025,
+      side: 1
+    }
+  ];
+
+  for (const f of feetSpecs) {
+    ctx.save();
+    ctx.translate(f.cx, f.cy);
+    ctx.rotate(f.angle);
+
+    const clawOffsets = [-0.48, 0.0, 0.48];
+    for (const co of clawOffsets) {
+      const clawX = co * f.rx * 0.78 + 1.1;
+      const clawY = f.side * (f.ry * 0.78);
+      ctx.beginPath();
+      ctx.ellipse(clawX, clawY, 1.9 * FS, 1.45 * FS, co * 0.25 * f.side, 0, Math.PI * 2);
+      ctx.fillStyle = PALETTE.clawFill;
+      ctx.fill();
+      ctx.lineWidth = 1.65;
+      ctx.strokeStyle = PALETTE.bandStroke;
+      ctx.stroke();
+    }
+
+    ctx.beginPath();
+    ctx.ellipse(0, 0, f.rx, f.ry, 0, 0, Math.PI * 2);
+    ctx.fillStyle = PALETTE.footFill;
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = PALETTE.bandStroke;
+    ctx.stroke();
+
+    ctx.restore();
+  }
+}
+
+function drawHipAndDorsalStructure(ctx) {
+  ctx.beginPath();
+  for (let rx = 28; rx <= NECK_END_X - 2; rx += 2) {
+    const p = sampleBodyProfile(rx, state.time);
+    if (rx === 28) ctx.moveTo(p.x, p.cy);
+    else ctx.lineTo(p.x, p.cy);
+  }
+  ctx.strokeStyle = '#DF9E3B';
+  ctx.lineWidth = 8.0;
+  ctx.lineCap = 'round';
+  ctx.stroke();
+
+  // Các đốt cổ chia đều trên chiếc cổ dài thêm +20% nữa (x = 215 -> 286.2)
+  const bands = [
+    { x: 42.0,  bow: -0.5, zone: 'tail' },
+    { x: 61.0,  bow: -0.9, zone: 'tail' },
+    { x: 81.0,  bow: -1.4, zone: 'tail' },
+    { x: 100.0, bow: -1.8, zone: 'tail' },
+    { x: 119.5, bow: -2.0, zone: 'tail_root' },
+    { x: 133.5, bow: -4.8, zone: 'torso_hip' },
+    { x: 149.5, bow: -6.2, zone: 'torso' },
+    { x: 166.0, bow: -6.6, zone: 'torso' },
+    { x: 182.5, bow: -6.2, zone: 'torso' },
+    { x: 199.0, bow: -4.8, zone: 'torso' },
+    { x: 215.0, bow: -1.8, zone: 'neck' },
+    { x: 233.0, bow: -1.5, zone: 'neck' },
+    { x: 251.0, bow: -1.3, zone: 'neck' },
+    { x: 269.0, bow: -1.1, zone: 'neck' }
+  ];
+
+  for (const b of bands) {
+    const p = sampleBodyProfile(b.x, state.time);
+    let span = p.hwOuter * 0.90;
+    if (b.zone === 'tail_root') span = 7.5;
+    else if (b.zone === 'torso_hip') span = 14.5;
+
+    ctx.save();
+    ctx.translate(p.x, p.cy);
+    ctx.rotate(p.angle);
+    ctx.beginPath();
+    ctx.moveTo(2.0, -span);
+    ctx.quadraticCurveTo(b.bow + 2.1, 0, 2.0, span);
+    ctx.strokeStyle = PALETTE.bevelLight;
+    ctx.lineWidth = b.zone.startsWith('torso') ? 2.2 : 1.5;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  const flankClusters = [
+    { rx: 141.5, offY: 18.0, r1: 2.5, r2: 1.4 },
+    { rx: 157.8, offY: 22.2, r1: 3.0, r2: 1.7 },
+    { rx: 174.2, offY: 21.6, r1: 2.9, r2: 1.6 },
+    { rx: 190.8, offY: 17.2, r1: 2.4, r2: 1.4 }
+  ];
+  for (const c of flankClusters) {
+    for (const dir of [-1, 1]) {
+      ctx.beginPath();
+      ctx.ellipse(c.rx - 0.5, dir * c.offY, c.r1 * 1.25, c.r1 * 0.85, dir * 0.22, 0, Math.PI * 2);
+      ctx.fillStyle = PALETTE.plateMid;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.ellipse(c.rx + 3.2, dir * (c.offY - 3.6), c.r2 * 1.15, c.r2 * 0.85, -dir * 0.15, 0, Math.PI * 2);
+      ctx.fillStyle = PALETTE.bevelLight;
+      ctx.fill();
+    }
+  }
+
+  for (const dir of [-1, 1]) {
+    ctx.beginPath();
+    ctx.moveTo(116.5, dir * 9.5);
+    ctx.quadraticCurveTo(126.0, dir * 13.5, 132.5, dir * 20.0);
+    ctx.strokeStyle = PALETTE.bevelLight;
+    ctx.lineWidth = 2.0;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(114.5, dir * 8.4);
+    ctx.bezierCurveTo(
+      122.0, dir * 8.6,
+      128.5, dir * 11.2,
+      135.0, dir * 22.8
+    );
+    ctx.strokeStyle = PALETTE.bandStroke;
+    ctx.lineWidth = 2.55;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+  }
+
+  for (const b of bands) {
+    const p = sampleBodyProfile(b.x, state.time);
+    let span = p.hwOuter * 1.02;
+    if (b.zone === 'tail_root') span = 8.6;
+    else if (b.zone === 'torso_hip') span = 16.8;
+
+    ctx.save();
+    ctx.translate(p.x, p.cy);
+    ctx.rotate(p.angle);
+    ctx.beginPath();
+    ctx.moveTo(0, -span);
+    ctx.quadraticCurveTo(b.bow, 0, 0, span);
+    ctx.strokeStyle = PALETTE.bandStroke;
+    ctx.lineWidth = b.zone.startsWith('torso') ? 2.65 : 2.40;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  const spineXs = [
+    32.0, 51.5, 71.0, 90.5, 110.0, 126.5,
+    141.5, 157.8, 174.2, 190.8, 207.0,
+    224.0, 242.0, 260.0, 277.8
+  ];
+  for (const rx of spineXs) {
+    const p = sampleBodyProfile(rx, state.time);
+
+    let len = 3.2;
+    let wid = 1.45;
+    if (rx >= 135 && rx <= 200) {
+      const tNorm = 1 - Math.abs(rx - 166) / 45;
+      len = 3.9 + tNorm * 1.2;
+      wid = 1.7 + tNorm * 0.55;
+    } else if (rx < 120) {
+      const u = (rx - 25) / 95;
+      len = 1.9 + u * 1.3;
+      wid = 0.90 + u * 0.5;
+    }
+
+    ctx.save();
+    ctx.translate(p.x, p.cy);
+    ctx.rotate(p.angle);
+
+    ctx.beginPath();
+    ctx.moveTo(-len * 0.6, 0);
+    ctx.quadraticCurveTo(len * 0.08, -wid, len * 0.55, 0);
+    ctx.quadraticCurveTo(len * 0.08, wid, -len * 0.6, 0);
+    ctx.closePath();
+
+    ctx.fillStyle = PALETTE.bevelLight;
+    ctx.fill();
+    ctx.lineWidth = 1.15;
+    ctx.strokeStyle = PALETTE.bandStroke;
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+// Đầu 1 gắn liền vào đỉnh cổ (di chuyển và nghiêng theo nhịp lắc của cổ!)
+function drawUpgradedHead1(ctx) {
+  const HS = 1.20;
+  const pHead = sampleBodyProfile(HEAD_ANCHOR_X, state.time);
+
+  const subtleHeadNod = state.animate ? 0.055 * Math.sin(state.time * 3.0 - 0.6) : 0.0;
+  ctx.save();
+  ctx.translate(pHead.x, pHead.cy);
+  ctx.rotate(pHead.angle * 0.7 + subtleHeadNod);
+
+  // 1. Hai vảy sừng góc thái dương sau gáy
+  for (const dir of [-1, 1]) {
+    ctx.beginPath();
+    ctx.moveTo(1.2 * HS, dir * 6.8);
+    ctx.quadraticCurveTo(-2.6 * HS, dir * 9.8, -3.4 * HS, dir * 7.8);
+    ctx.quadraticCurveTo(-1.8 * HS, dir * 5.0, 1.5 * HS, dir * 4.6);
+    ctx.closePath();
+    ctx.fillStyle = PALETTE.bevelLight;
+    ctx.fill();
+    ctx.lineWidth = 2.0;
+    ctx.strokeStyle = PALETTE.bandStroke;
+    ctx.stroke();
+  }
+
+  function traceSauropodSkull(c) {
+    c.beginPath();
+    c.moveTo(-1.2 * HS, 0);
+    c.bezierCurveTo(-1.5 * HS, -5.8, 1.5 * HS, -9.8, 6.2 * HS, -9.6);
+    c.bezierCurveTo(10.5 * HS, -9.4, 13.0 * HS, -7.2, 16.5 * HS, -6.8);
+    c.bezierCurveTo(21.2 * HS, -6.4, 23.4 * HS, -4.2, 23.4 * HS, 0);
+    c.bezierCurveTo(23.4 * HS, 4.2, 21.2 * HS, 6.4, 16.5 * HS, 6.8);
+    c.bezierCurveTo(13.0 * HS, 7.2, 10.5 * HS, 9.4, 6.2 * HS, 9.6);
+    c.bezierCurveTo(1.5 * HS, 9.8, -1.5 * HS, 5.8, -1.2 * HS, 0);
+    c.closePath();
+  }
+
+  // 2. Nền hộp sọ chính
+  traceSauropodSkull(ctx);
+  ctx.fillStyle = PALETTE.bodyFill;
+  ctx.fill();
+
+  ctx.save();
+  traceSauropodSkull(ctx);
+  ctx.clip();
+
+  // 3. Tấm giáp đỉnh sọ
+  ctx.beginPath();
+  ctx.moveTo(1.5 * HS, 0);
+  ctx.bezierCurveTo(1.5 * HS, -5.4, 5.8 * HS, -6.8, 10.5 * HS, -5.5);
+  ctx.bezierCurveTo(14.8 * HS, -4.3, 18.8 * HS, -3.9, 20.4 * HS, 0);
+  ctx.bezierCurveTo(18.8 * HS, 3.9, 14.8 * HS, 4.3, 10.5 * HS, 5.5);
+  ctx.bezierCurveTo(5.8 * HS, 6.8, 1.5 * HS, 5.4, 1.5 * HS, 0);
+  ctx.closePath();
+  ctx.fillStyle = PALETTE.bevelLight;
+  ctx.fill();
+
+  // 4. Vân giáp mũi chữ V ở chóp mõm trước
+  ctx.beginPath();
+  ctx.moveTo(17.5 * HS, -4.6);
+  ctx.quadraticCurveTo(21.4 * HS, 0, 17.5 * HS, 4.6);
+  ctx.strokeStyle = PALETTE.bandStroke;
+  ctx.lineWidth = 1.65;
+  ctx.lineCap = 'round';
+  ctx.stroke();
+
+  // 5. Đốm vảy thái dương & Gờ mày tức giận
+  for (const dir of [-1, 1]) {
+    ctx.beginPath();
+    ctx.ellipse(4.8 * HS, dir * 6.8, 1.65 * HS, 1.05, dir * 0.25, 0, Math.PI * 2);
+    ctx.fillStyle = PALETTE.plateMid;
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.ellipse(16.2 * HS, dir * 4.3, 1.2 * HS, 0.8, -dir * 0.2, 0, Math.PI * 2);
+    ctx.fillStyle = PALETTE.plateMid;
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(5.2 * HS, dir * 5.8);
+    ctx.quadraticCurveTo(10.0 * HS, dir * 4.5, 14.8 * HS, dir * 3.1);
+    ctx.strokeStyle = PALETTE.bandStroke;
+    ctx.lineWidth = 1.65;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+  }
+
+  // 6. Hõm sọ giữa trán + Gai sừng đỉnh đầu
+  ctx.beginPath();
+  ctx.moveTo(6.2 * HS, 0);
+  ctx.quadraticCurveTo(10.8 * HS, -2.6, 15.8 * HS, 0);
+  ctx.quadraticCurveTo(10.8 * HS, 2.6, 6.2 * HS, 0);
+  ctx.closePath();
+  ctx.fillStyle = PALETTE.plateMid;
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(1.8 * HS, 0);
+  ctx.quadraticCurveTo(5.0 * HS, -1.65, 7.8 * HS, 0);
+  ctx.quadraticCurveTo(5.0 * HS, 1.65, 1.8 * HS, 0);
+  ctx.closePath();
+  ctx.fillStyle = PALETTE.bevelLight;
+  ctx.fill();
+  ctx.lineWidth = 1.2;
+  ctx.strokeStyle = PALETTE.bandStroke;
+  ctx.stroke();
+
+  ctx.restore();
+
+  // 7. Viền ngoài hộp sọ
+  traceSauropodSkull(ctx);
+  ctx.lineWidth = 2.65;
+  ctx.strokeStyle = PALETTE.bandStroke;
+  ctx.stroke();
+
+  // 8. Hai vết mắt tức giận (chúc chéo vào giữa sống mũi)
+  for (const dir of [-1, 1]) {
+    ctx.save();
+    ctx.translate(11.2 * HS, dir * 5.8);
+    ctx.rotate(-dir * 0.34);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 2.95, 1.25, 0, 0, Math.PI * 2);
+    ctx.fillStyle = PALETTE.eyeFill;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
+function render() {
+  const w = canvas.width;
+  const h = canvas.height;
+
+  drawBackground(w, h);
+
+  ctx.save();
+  ctx.translate(w * 0.50, h * 0.50);
+  const s = BASE_SCALE * state.scaleMult;
+  ctx.scale(s, s);
+  ctx.translate(-REF_CX, -CENTER_Y);
+
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  drawSauropodFeet(ctx);
+
+  traceBodyAndNeckPath(ctx);
+  ctx.fillStyle = PALETTE.bodyFill;
+  ctx.fill();
+
+  ctx.save();
+  traceBodyAndNeckPath(ctx);
+  ctx.clip();
+  drawHipAndDorsalStructure(ctx);
+  ctx.restore();
+
+  traceBodyAndNeckPath(ctx);
+  ctx.lineWidth = 2.65;
+  ctx.strokeStyle = PALETTE.bandStroke;
+  ctx.stroke();
+
+  drawUpgradedHead1(ctx);
+
+  ctx.restore();
+}
+
+function loop(ts) {
+  if (!state.animate) return;
+  state.time = (ts * 0.001) / 2.25;
+  render();
+  animFrameId = requestAnimationFrame(loop);
+}
+
+function toggleAnim() {
+  state.animate = !state.animate;
+  const btn = document.getElementById('btnAnim');
+  btn.classList.toggle('active', state.animate);
+  btn.textContent = state.animate ? 'Animation: BẬT (Space)' : 'Animation: TẮT (Space)';
+
+  if (state.animate) {
+    animFrameId = requestAnimationFrame(loop);
+  } else {
+    if (animFrameId) cancelAnimationFrame(animFrameId);
+    state.time = 0;
+    render();
+  }
+}
+
+function exportPNG() {
+  const prevBg = state.bgMode;
+  const prevAnim = state.animate;
+  const prevW = canvas.width;
+  const prevH = canvas.height;
+  const prevScale = state.scaleMult;
+
+  canvas.width = 2400;
+  canvas.height = 1200;
+  state.scaleMult = 1.45;
+  state.bgMode = 'transparent';
+  state.animate = false;
+
+  render();
+  const a = document.createElement('a');
+  a.href = canvas.toDataURL('image/png');
+  a.download = 'diplodocus_florr_sprite.png';
+  a.click();
+
+  canvas.width = prevW;
+  canvas.height = prevH;
+  state.scaleMult = prevScale;
+  state.bgMode = prevBg;
+  state.animate = prevAnim;
+  render();
+}
+
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'Space') {
+    e.preventDefault();
+    toggleAnim();
+  } else if (e.key.toLowerCase() === 'e') {
+    exportPNG();
+  }
+});
+
+animFrameId = requestAnimationFrame(loop);
+</script>
+</body>
+</html>

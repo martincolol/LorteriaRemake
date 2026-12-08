@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Halloween Pumpkin Asset Studio — HTML5 Canvas</title>
+  <style>
+    :root {
+      --bg-ui: #16141f;
+      --panel-bg: #211e2e;
+      --panel-border: #38324c;
+      --text-main: #f5f3f9;
+      --text-muted: #aba4c2;
+      --accent: #fa8136;
+      --accent-border: #ba5c21;
+      --green: #63b325;
+      --green-border: #42761a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg-ui);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px;
+      gap: 14px;
+    }
+
+    header {
+      width: 100%;
+      max-width: 1200px;
+      background: var(--panel-bg);
+      border: 2px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .title-group h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title-group p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button {
+      background: #2c283d;
+      color: var(--text-main);
+      border: 2px solid #453e5e;
+      border-radius: 9px;
+      padding: 7px 12px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+      background: #37314c;
+    }
+
+    button.active {
+      background: var(--accent);
+      border-color: var(--accent-border);
+      color: #fff;
+    }
+
+    button.export-btn {
+      background: var(--green);
+      border-color: var(--green-border);
+      color: #fff;
+    }
+
+    button.export-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .color-bar {
+      width: 100%;
+      max-width: 1200px;
+      background: var(--panel-bg);
+      border: 2px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.84rem;
+    }
+
+    .swatch-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .swatch-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: monospace;
+      font-size: 0.82rem;
+      background: #171521;
+      padding: 4px 9px;
+      border-radius: 7px;
+      border: 1px solid #342f47;
+    }
+
+    .swatch-item input[type="color"] {
+      width: 22px;
+      height: 22px;
+      border: none;
+      background: none;
+      cursor: pointer;
+    }
+
+    .canvas-wrap {
+      width: 100%;
+      max-width: 1200px;
+      background: #1d192b;
+      border: 4px solid #383152;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      cursor: pointer;
+    }
+
+    .face-selector {
+      width: 100%;
+      max-width: 1200px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="title-group">
+      <h1>🎃 Halloween Pumpkin Studio — Animation Mắt &amp; Miệng (HTML5 Canvas)</h1>
+      <p>Thân bí &amp; cuống đứng yên cố định • Chỉ biểu cảm mắt và miệng cử động sinh động</p>
+    </div>
+    <div class="controls">
+      <button id="btnViewAll" class="active" onclick="setViewMode('grid')">Xem Tất Cả (8 Mặt)</button>
+      <button id="btnShape" class="active" onclick="cycleBodyShape()">Dáng Bí: Bầu Tròn (3 Múi Độc Quyền)</button>
+      <button id="btnLeaf" class="active" onclick="toggleLeaf()">Chi Tiết: Có Lá &amp; Tua Xoắn</button>
+      <button id="btnFaceStyle" onclick="toggleFaceStyle()">Mắt/Miệng: Khắc Tối</button>
+      <button id="btnBg" onclick="cycleBg()">Nền: Đêm Halloween</button>
+      <button id="btnAnim" class="active" onclick="toggleAnim()">Anim Mặt/Miệng: Bật</button>
+      <button class="export-btn" onclick="exportPNG()">⬇ Xuất PNG Trong Suốt</button>
+    </div>
+  </header>
+
+  <div class="color-bar">
+    <div class="swatch-group">
+      <span><strong>Bảng màu:</strong></span>
+      <button id="palImg" class="active" onclick="applyPalette('image')">Cam Tươi (#FA8136 / border #BA5C21)</button>
+      <button id="palUser" onclick="applyPalette('user')">Mã Bạn Nhập (#BA5C21 / border #C05F23)</button>
+      <button id="palDark" onclick="applyPalette('dark')">Cam Đất Sẫm (#BA5C21 / border #7A3B14)</button>
+    </div>
+    <div class="swatch-group">
+      <label class="swatch-item">
+        Thân: <input type="color" id="colBodyFill" value="#FA8136" oninput="updateCustomColors()" />
+        <span id="txtBodyFill">#FA8136</span>
+      </label>
+      <label class="swatch-item">
+        Border Thân: <input type="color" id="colBodyStroke" value="#BA5C21" oninput="updateCustomColors()" />
+        <span id="txtBodyStroke">#BA5C21</span>
+      </label>
+      <label class="swatch-item">
+        Cuống/Lá: <input type="color" id="colStemFill" value="#63B325" oninput="updateCustomColors()" />
+        <span id="txtStemFill">#63B325</span>
+      </label>
+      <label class="swatch-item">
+        Border Cuống: <input type="color" id="colStemStroke" value="#42761A" oninput="updateCustomColors()" />
+        <span id="txtStemStroke">#42761A</span>
+      </label>
+    </div>
+  </div>
+
+  <div class="face-selector" id="faceButtons"></div>
+
+  <div class="canvas-wrap">
+    <canvas id="pumpkinCanvas" width="1200" height="680"></canvas>
+  </div>
+
+  <p class="hint">Phím tắt: <b>1–8</b> chọn từng khuôn mặt • <b>0</b> xem tất cả • <b>S</b> đổi dáng quả bí • <b>L</b> bật/tắt lá &amp; tua cuốn • <b>G</b> đổi mắt phát sáng • <b>Space</b> bật/tắt animation mặt/miệng</p>
+
+  <script>
+    const canvas = document.getElementById('pumpkinCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const palette = {
+      bodyFill: '#FA8136',
+      bodyStroke: '#BA5C21',
+      stemFill: '#63B325',
+      stemStroke: '#42761A',
+      carveDark: '#2D1408',
+      carveGlow: '#FFE14A',
+      carveGlowStroke: '#8F3F12'
+    };
+
+    let viewMode = 'grid';
+    let selectedFace = 0;
+    let bodyShape = 0;
+    let showLeafAndVine = true;
+    let glowingFace = false;
+    let bgMode = 0;
+    let animate = true;
+    let time = 0;
+
+    const FACES = [
+      { id: 'natural',  name: '1. Bí Ngô Tự Nhiên' },
+      { id: 'classic',  name: '2. Đèn Lồng Cổ Điển' },
+      { id: 'fangs',    name: '3. Quỷ Bí Nhe Nanh' },
+      { id: 'bean',     name: '4. Mắt Hạt Đậu Dễ Thương' },
+      { id: 'angry',    name: '5. Bí Ngô Nổi Giận' },
+      { id: 'ghost',    name: '6. Hồn Ma Đêm Hội' },
+      { id: 'wink',     name: '7. Nháy Mắt Tinh Nghịch' },
+      { id: 'stitched', name: '8. Bù Nhìn Khâu Miệng' }
+    ];
+
+    const faceBtnContainer = document.getElementById('faceButtons');
+    FACES.forEach((f, idx) => {
+      const btn = document.createElement('button');
+      btn.textContent = f.name;
+      btn.id = 'faceBtn_' + idx;
+      btn.onclick = () => {
+        selectedFace = idx;
+        setViewMode('single');
+      };
+      faceBtnContainer.appendChild(btn);
+    });
+
+    function updateFaceButtons() {
+      document.getElementById('btnViewAll').classList.toggle('active', viewMode === 'grid');
+      FACES.forEach((_, idx) => {
+        const b = document.getElementById('faceBtn_' + idx);
+        if (b) b.classList.toggle('active', viewMode === 'single' && selectedFace === idx);
+      });
+    }
+
+    function setViewMode(mode) {
+      viewMode = mode;
+      updateFaceButtons();
+      if (!animate) render(false);
+    }
+
+    function applyPalette(type) {
+      document.getElementById('palImg').classList.toggle('active', type === 'image');
+      document.getElementById('palUser').classList.toggle('active', type === 'user');
+      document.getElementById('palDark').classList.toggle('active', type === 'dark');
+
+      if (type === 'image') {
+        palette.bodyFill = '#FA8136';
+        palette.bodyStroke = '#BA5C21';
+        palette.stemFill = '#63B325';
+        palette.stemStroke = '#42761A';
+      } else if (type === 'user') {
+        palette.bodyFill = '#BA5C21';
+        palette.bodyStroke = '#C05F23';
+        palette.stemFill = '#63B325';
+        palette.stemStroke = '#42761A';
+      } else if (type === 'dark') {
+        palette.bodyFill = '#BA5C21';
+        palette.bodyStroke = '#7A3B14';
+        palette.stemFill = '#63B325';
+        palette.stemStroke = '#42761A';
+      }
+      syncColorInputs();
+      if (!animate) render(false);
+    }
+
+    function syncColorInputs() {
+      document.getElementById('colBodyFill').value = palette.bodyFill;
+      document.getElementById('txtBodyFill').textContent = palette.bodyFill.toUpperCase();
+      document.getElementById('colBodyStroke').value = palette.bodyStroke;
+      document.getElementById('txtBodyStroke').textContent = palette.bodyStroke.toUpperCase();
+      document.getElementById('colStemFill').value = palette.stemFill;
+      document.getElementById('txtStemFill').textContent = palette.stemFill.toUpperCase();
+      document.getElementById('colStemStroke').value = palette.stemStroke;
+      document.getElementById('txtStemStroke').textContent = palette.stemStroke.toUpperCase();
+    }
+
+    function updateCustomColors() {
+      palette.bodyFill = document.getElementById('colBodyFill').value;
+      palette.bodyStroke = document.getElementById('colBodyStroke').value;
+      palette.stemFill = document.getElementById('colStemFill').value;
+      palette.stemStroke = document.getElementById('colStemStroke').value;
+      document.getElementById('palImg').classList.remove('active');
+      document.getElementById('palUser').classList.remove('active');
+      document.getElementById('palDark').classList.remove('active');
+      syncColorInputs();
+      if (!animate) render(false);
+    }
+
+    function cycleBodyShape() {
+      bodyShape = (bodyShape + 1) % 3;
+      const names = [
+        'Dáng Bí: Bầu Tròn (3 Múi Độc Quyền)',
+        'Dáng Bí: Đèn Lồng Đáy Nở',
+        'Dáng Bí: Bẹt Mềm (4 Rãnh Lượn)'
+      ];
+      document.getElementById('btnShape').textContent = names[bodyShape];
+      if (!animate) render(false);
+    }
+
+    function toggleLeaf() {
+      showLeafAndVine = !showLeafAndVine;
+      const btn = document.getElementById('btnLeaf');
+      btn.textContent = showLeafAndVine ? 'Chi Tiết: Có Lá & Tua Xoắn' : 'Chi Tiết: Chỉ Cuống Trơn';
+      btn.classList.toggle('active', showLeafAndVine);
+      if (!animate) render(false);
+    }
+
+    function toggleFaceStyle() {
+      glowingFace = !glowingFace;
+      const btn = document.getElementById('btnFaceStyle');
+      btn.textContent = glowingFace ? 'Mắt/Miệng: Nến Phát Sáng' : 'Mắt/Miệng: Khắc Tối';
+      btn.classList.toggle('active', glowingFace);
+      if (!animate) render(false);
+    }
+
+    function cycleBg() {
+      bgMode = (bgMode + 1) % 3;
+      const names = ['Nền: Đêm Halloween', 'Nền: Rừng Thu Tối', 'Nền: Lưới Trong Suốt'];
+      document.getElementById('btnBg').textContent = names[bgMode];
+      if (!animate) render(false);
+    }
+
+    function toggleAnim() {
+      animate = !animate;
+      const btn = document.getElementById('btnAnim');
+      btn.textContent = animate ? 'Anim Mặt/Miệng: Bật' : 'Anim Mặt/Miệng: Tắt';
+      btn.classList.toggle('active', animate);
+      if (animate) requestAnimationFrame(loop);
+      else render(false);
+    }
+
+    /**
+     * Draw static stem, curly vine, and leaf (100% still — no movement on the pumpkin or stem)
+     */
+    function drawStaticStemAndLeaf(ctx) {
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      if (showLeafAndVine) {
+        ctx.beginPath();
+        ctx.moveTo(-6, -47);
+        ctx.bezierCurveTo(-24, -62, -38, -50, -32, -39);
+        ctx.bezierCurveTo(-27, -31, -18, -38, -24, -46);
+        ctx.strokeStyle = palette.stemStroke;
+        ctx.lineWidth = 9.5;
+        ctx.stroke();
+        ctx.strokeStyle = palette.stemFill;
+        ctx.lineWidth = 4.2;
+        ctx.stroke();
+      }
+
+      ctx.beginPath();
+      ctx.moveTo(-13, -44);
+      ctx.quadraticCurveTo(-9, -66, 6, -77);
+      ctx.quadraticCurveTo(15, -80, 19, -71);
+      ctx.quadraticCurveTo(10, -61, 13, -44);
+      ctx.quadraticCurveTo(0, -37, -13, -44);
+      ctx.closePath();
+      ctx.fillStyle = palette.stemFill;
+      ctx.strokeStyle = palette.stemStroke;
+      ctx.lineWidth = 6.8;
+      ctx.fill();
+      ctx.stroke();
+
+      if (showLeafAndVine) {
+        ctx.save();
+        ctx.translate(12, -47);
+        ctx.rotate(0.28);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(14, -14, 28, -6);
+        ctx.quadraticCurveTo(22, 6, 12, 8);
+        ctx.quadraticCurveTo(5, 7, 0, 0);
+        ctx.closePath();
+        ctx.fillStyle = palette.stemFill;
+        ctx.strokeStyle = palette.stemStroke;
+        ctx.lineWidth = 6.0;
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    /**
+     * Draw static copyright-safe pumpkin body silhouette (100% still)
+     */
+    function drawStaticPumpkinBody(ctx) {
+      const lw = 7.2;
+      ctx.save();
+      ctx.fillStyle = palette.bodyFill;
+      ctx.strokeStyle = palette.bodyStroke;
+      ctx.lineWidth = lw;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      if (bodyShape === 0) {
+        ctx.beginPath();
+        ctx.moveTo(0, -47);
+        ctx.bezierCurveTo(16, -54, 48, -54, 64, -30);
+        ctx.bezierCurveTo(79, -6, 77, 30, 56, 46);
+        ctx.bezierCurveTo(40, 56, 18, 52, 0, 48);
+        ctx.bezierCurveTo(-18, 52, -40, 56, -56, 46);
+        ctx.bezierCurveTo(-77, 30, -79, -6, -64, -30);
+        ctx.bezierCurveTo(-48, -54, -16, -54, 0, -47);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        [-1, 1].forEach(dir => {
+          ctx.beginPath();
+          ctx.moveTo(dir * 24, -46);
+          ctx.bezierCurveTo(dir * 38, -18, dir * 38, 18, dir * 25, 42);
+          ctx.stroke();
+        });
+
+      } else if (bodyShape === 1) {
+        ctx.beginPath();
+        ctx.moveTo(0, -49);
+        ctx.bezierCurveTo(18, -53, 44, -46, 55, -22);
+        ctx.bezierCurveTo(72, 12, 76, 38, 50, 50);
+        ctx.bezierCurveTo(30, 58, 12, 54, 0, 51);
+        ctx.bezierCurveTo(-12, 54, -30, 58, -50, 50);
+        ctx.bezierCurveTo(-76, 38, -72, 12, -55, -22);
+        ctx.bezierCurveTo(-44, -46, -18, -53, 0, -49);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        [-1, 1].forEach(dir => {
+          ctx.beginPath();
+          ctx.moveTo(dir * 20, -47);
+          ctx.quadraticCurveTo(dir * 35, -10, dir * 28, 28);
+          ctx.stroke();
+        });
+
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(0, -45);
+        ctx.bezierCurveTo(22, -54, 56, -50, 69, -24);
+        ctx.bezierCurveTo(82, 2, 78, 34, 54, 46);
+        ctx.bezierCurveTo(34, 55, 14, 50, 0, 47);
+        ctx.bezierCurveTo(-14, 50, -34, 55, -54, 46);
+        ctx.bezierCurveTo(-78, 34, -82, 2, -69, -24);
+        ctx.bezierCurveTo(-56, -50, -22, -54, 0, -45);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        [-1, 1].forEach(dir => {
+          ctx.beginPath();
+          ctx.moveTo(dir * 16, -45);
+          ctx.bezierCurveTo(dir * 25, -15, dir * 25, 15, dir * 17, 41);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(dir * 41, -38);
+          ctx.bezierCurveTo(dir * 52, -12, dir * 52, 14, dir * 40, 38);
+          ctx.stroke();
+        });
+      }
+
+      ctx.restore();
+    }
+
+    function applyCarveStyle(ctx, thinStroke = false) {
+      if (glowingFace) {
+        ctx.fillStyle = palette.carveGlow;
+        ctx.strokeStyle = palette.carveGlowStroke;
+        ctx.lineWidth = thinStroke ? 3.2 : 4.0;
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = palette.carveDark;
+        ctx.strokeStyle = palette.carveDark;
+        ctx.lineWidth = thinStroke ? 2.2 : 3.2;
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+
+    /**
+     * Draw ONLY face & mouth animations while the pumpkin body stays completely still
+     */
+    function drawPumpkinFace(ctx, faceId, t) {
+      if (faceId === 'natural') return;
+
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      // Smooth periodic blink and subtle eye/mouth motion
+      const blinkWave = Math.sin(t * 2.3);
+      const blink = animate ? (blinkWave > 0.94 ? Math.max(0.12, (1 - blinkWave) * 14) : 1.0) : 1.0;
+      const lookX = animate ? Math.sin(t * 1.9) * 2.2 : 0;
+      const lookY = animate ? Math.cos(t * 2.5) * 1.1 : 0;
+
+      if (faceId === 'classic') {
+        // 2. Classic Lantern: Eyes glance + blink, nose twitches, mouth chuckles open/close
+        const laughY = animate ? Math.sin(t * 4.8) * 1.8 : 0;
+        const mouthScaleY = animate ? 1 + 0.16 * Math.sin(t * 4.8) : 1;
+        const mouthScaleX = animate ? 1 - 0.05 * Math.sin(t * 4.8) : 1;
+
+        [-1, 1].forEach(dir => {
+          ctx.save();
+          ctx.translate(dir * 23 + lookX * 0.8, -11 + lookY);
+          ctx.scale(1, blink);
+          ctx.beginPath();
+          ctx.moveTo(0, -11);
+          ctx.quadraticCurveTo(dir * 11, 0, dir * 11, 8);
+          ctx.quadraticCurveTo(0, 10, -dir * 10, 7);
+          ctx.closePath();
+          applyCarveStyle(ctx);
+          ctx.restore();
+        });
+
+        // Nose twitch
+        ctx.save();
+        ctx.translate(0, 2 + laughY * 0.35);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 5.5, 4.2, 0, 0, Math.PI * 2);
+        applyCarveStyle(ctx, true);
+        ctx.restore();
+
+        // Laughing notched mouth
+        ctx.save();
+        ctx.translate(0, 24 + laughY * 0.5);
+        ctx.scale(mouthScaleX, mouthScaleY);
+        ctx.translate(0, -24);
+        ctx.beginPath();
+        ctx.moveTo(-34, 14);
+        ctx.quadraticCurveTo(-18, 21, -12, 20);
+        ctx.lineTo(-10, 26);
+        ctx.lineTo(-3, 26);
+        ctx.lineTo(-2, 20);
+        ctx.lineTo(10, 20);
+        ctx.quadraticCurveTo(22, 20, 34, 14);
+        ctx.quadraticCurveTo(25, 34, 8, 34);
+        ctx.lineTo(7, 28);
+        ctx.lineTo(1, 28);
+        ctx.lineTo(0, 34);
+        ctx.quadraticCurveTo(-24, 34, -34, 14);
+        ctx.closePath();
+        applyCarveStyle(ctx);
+        ctx.restore();
+
+      } else if (faceId === 'fangs') {
+        // 3. Vampire Fangs: Fierce eyes tilt & squint, fanged mouth chomps rhythmically
+        const snarl = animate ? Math.sin(t * 5.2) : 0;
+        const browTilt = animate ? snarl * 0.08 : 0;
+        const chompY = animate ? 1 + 0.20 * snarl : 1;
+
+        [-1, 1].forEach(dir => {
+          ctx.save();
+          ctx.translate(dir * 24 + lookX * 0.5, -10 + snarl * 1.0);
+          ctx.rotate(dir * browTilt);
+          ctx.scale(1, blink);
+          ctx.beginPath();
+          ctx.moveTo(-dir * 12, 4);
+          ctx.quadraticCurveTo(-dir * 2, -11, dir * 13, -8);
+          ctx.quadraticCurveTo(dir * 10, 7, -dir * 12, 4);
+          ctx.closePath();
+          applyCarveStyle(ctx);
+          ctx.restore();
+        });
+
+        ctx.save();
+        ctx.translate(0, 24);
+        ctx.scale(1 + 0.04 * snarl, chompY);
+        ctx.translate(0, -24);
+        ctx.beginPath();
+        ctx.moveTo(-34, 14);
+        ctx.quadraticCurveTo(-22, 19, -17, 19);
+        ctx.lineTo(-13, 29);
+        ctx.lineTo(-8, 19);
+        ctx.quadraticCurveTo(0, 20, 8, 19);
+        ctx.lineTo(13, 29);
+        ctx.lineTo(17, 19);
+        ctx.quadraticCurveTo(22, 19, 34, 14);
+        ctx.quadraticCurveTo(22, 35, 0, 35);
+        ctx.quadraticCurveTo(-22, 35, -34, 14);
+        ctx.closePath();
+        applyCarveStyle(ctx);
+        ctx.restore();
+
+      } else if (faceId === 'bean') {
+        // 4. Cute Bean Eyes: Eyes look left/right & blink, cute "w" cat mouth wiggles
+        const mouthWave = animate ? Math.sin(t * 4.5) * 2.2 : 0;
+        const mouthStretch = animate ? 1 + 0.08 * Math.cos(t * 4.5) : 1;
+
+        [-1, 1].forEach(dir => {
+          ctx.save();
+          ctx.translate(dir * 21 + lookX * 1.2, -4 + lookY);
+          ctx.scale(1, blink);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 6.8, 9.5, 0, 0, Math.PI * 2);
+          applyCarveStyle(ctx, true);
+          ctx.restore();
+        });
+
+        ctx.save();
+        ctx.translate(0, 17);
+        ctx.scale(mouthStretch, 1);
+        ctx.translate(0, -17);
+        const strokeCol = glowingFace ? palette.carveGlow : palette.carveDark;
+        ctx.strokeStyle = strokeCol;
+        ctx.lineWidth = 5.5;
+        ctx.beginPath();
+        ctx.moveTo(-13, 14 - mouthWave * 0.4);
+        ctx.quadraticCurveTo(-6.5, 22 + mouthWave, 0, 15);
+        ctx.quadraticCurveTo(6.5, 22 + mouthWave, 13, 14 - mouthWave * 0.4);
+        ctx.stroke();
+        ctx.restore();
+
+      } else if (faceId === 'angry') {
+        // 5. Angry Boss: Furrowed brows pulse inward, roaring mouth opens/closes
+        const rage = animate ? Math.sin(t * 6.0) : 0;
+
+        [-1, 1].forEach(dir => {
+          ctx.save();
+          ctx.translate(dir * 23, -10 + rage * 1.2);
+          ctx.rotate(dir * (0.32 + rage * 0.07));
+          ctx.scale(1, blink);
+          ctx.beginPath();
+          ctx.roundRect(-11, -5, 22, 10, 5);
+          applyCarveStyle(ctx, true);
+          ctx.restore();
+        });
+
+        ctx.save();
+        ctx.translate(0, 22);
+        ctx.scale(1 + 0.06 * rage, 1 + 0.18 * rage);
+        ctx.translate(0, -22);
+        ctx.beginPath();
+        ctx.moveTo(-26, 29);
+        ctx.quadraticCurveTo(-18, 13, 0, 13);
+        ctx.quadraticCurveTo(18, 13, 26, 29);
+        ctx.quadraticCurveTo(12, 24, 6, 30);
+        ctx.lineTo(0, 23);
+        ctx.lineTo(-6, 30);
+        ctx.quadraticCurveTo(-12, 24, -26, 29);
+        ctx.closePath();
+        applyCarveStyle(ctx);
+        ctx.restore();
+
+      } else if (faceId === 'ghost') {
+        // 6. Ghostly Spooky: Eyes dart around & pulse, "O" mouth howls ("Oooo")
+        const howl = animate ? Math.sin(t * 3.6) : 0;
+
+        [-1, 1].forEach(dir => {
+          ctx.save();
+          ctx.translate(dir * 21 + lookX, -11 + lookY);
+          const eyePulse = animate ? 1 + 0.08 * Math.cos(t * 3.6 + dir) : 1;
+          ctx.scale(eyePulse, eyePulse * blink);
+          ctx.beginPath();
+          ctx.arc(0, 0, 8.8, 0, Math.PI * 2);
+          applyCarveStyle(ctx, true);
+          ctx.restore();
+        });
+
+        ctx.save();
+        ctx.translate(lookX * 0.4, 20);
+        ctx.scale(1 - 0.16 * howl, 1 + 0.22 * howl);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 11, 14, 0, 0, Math.PI * 2);
+        applyCarveStyle(ctx);
+        ctx.restore();
+
+      } else if (faceId === 'wink') {
+        // 7. Playful Wink: Winking chevron bounces, open eye glances, smile chuckles
+        const bounce = animate ? Math.sin(t * 4.6) : 0;
+        const strokeCol = glowingFace ? palette.carveGlow : palette.carveDark;
+        ctx.strokeStyle = strokeCol;
+        ctx.lineWidth = 6.0;
+
+        // Left winking chevron
+        ctx.save();
+        ctx.translate(-23, -9 + bounce * 1.2);
+        ctx.scale(1 + 0.06 * bounce, 1 - 0.08 * bounce);
+        ctx.beginPath();
+        ctx.moveTo(-7, -7);
+        ctx.lineTo(7, 0);
+        ctx.lineTo(-7, 7);
+        ctx.stroke();
+        ctx.restore();
+
+        // Right open eye
+        ctx.save();
+        ctx.translate(22 + lookX * 0.8, -9 + lookY);
+        ctx.scale(1, blink);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 6.8, 9.8, 0, 0, Math.PI * 2);
+        applyCarveStyle(ctx, true);
+        ctx.restore();
+
+        // Cheerful smile
+        ctx.save();
+        ctx.translate(0, 22);
+        ctx.scale(1 + 0.05 * bounce, 1 + 0.16 * bounce);
+        ctx.translate(0, -22);
+        ctx.beginPath();
+        ctx.moveTo(-26, 13);
+        ctx.quadraticCurveTo(0, 23, 26, 13);
+        ctx.quadraticCurveTo(18, 33, 0, 33);
+        ctx.quadraticCurveTo(-18, 33, -26, 13);
+        ctx.closePath();
+        applyCarveStyle(ctx);
+        ctx.restore();
+
+      } else if (faceId === 'stitched') {
+        // 8. Scarecrow Stitched: X-eyes twitch/rotate slightly, stitched mouth tugs up & down
+        const twitch = animate ? Math.sin(t * 4.0) : 0;
+        const strokeCol = glowingFace ? palette.carveGlow : palette.carveDark;
+        ctx.strokeStyle = strokeCol;
+        ctx.lineWidth = 5.8;
+
+        [-1, 1].forEach(dir => {
+          ctx.save();
+          ctx.translate(dir * 22, -10);
+          ctx.rotate(dir * twitch * 0.14);
+          ctx.beginPath();
+          ctx.moveTo(-7.5, -7.5);
+          ctx.lineTo(7.5, 7.5);
+          ctx.moveTo(7.5, -7.5);
+          ctx.lineTo(-7.5, 7.5);
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        const curveMidY = 31 + (animate ? twitch * 4.2 : 0);
+        ctx.beginPath();
+        ctx.moveTo(-32, 15 - twitch * 1.2);
+        ctx.quadraticCurveTo(0, curveMidY, 32, 15 - twitch * 1.2);
+        ctx.stroke();
+
+        ctx.lineWidth = 4.4;
+        [-20, -10, 0, 10, 20].forEach((sx, i) => {
+          const baseSy = (15 - twitch * 1.2) + (1 - (sx / 32) ** 2) * ((curveMidY - (15 - twitch * 1.2)) * 0.5);
+          const tug = animate ? Math.sin(t * 5.0 + i) * 1.3 : 0;
+          ctx.beginPath();
+          ctx.moveTo(sx, baseSy - 6.5 + tug);
+          ctx.lineTo(sx, baseSy + 6.5 + tug);
+          ctx.stroke();
+        });
+      }
+
+      ctx.restore();
+    }
+
+    /**
+     * Draw a pumpkin at (cx, cy) with scale s.
+     * The pumpkin body and stem stay 100% static; ONLY the face and mouth animate!
+     */
+    function drawPumpkin(ctx, cx, cy, s, faceId, idx, t) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(s, s);
+
+      const phase = idx * 0.85;
+
+      // 1. Static Stem, Vine & Leaf (No movement)
+      drawStaticStemAndLeaf(ctx);
+
+      // 2. Static Unified Pumpkin Body (No movement)
+      drawStaticPumpkinBody(ctx);
+
+      // 3. Animated Halloween Face & Mouth ONLY
+      drawPumpkinFace(ctx, faceId, t + phase);
+
+      ctx.restore();
+    }
+
+    function drawBackground(ctx, w, h) {
+      if (bgMode === 0) {
+        ctx.fillStyle = '#1B162A';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#26203B';
+        for (let i = 0; i < 18; i++) {
+          ctx.beginPath();
+          ctx.arc((i * 197 + 40) % w, (i * 131 + 30) % h, 6 + (i % 8), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (bgMode === 1) {
+        ctx.fillStyle = '#232B1F';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#2C3627';
+        for (let i = 0; i < 16; i++) {
+          ctx.beginPath();
+          ctx.arc((i * 173 + 60) % w, (i * 149 + 50) % h, 8 + (i % 7), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else {
+        const sz = 24;
+        for (let y = 0; y < h; y += sz) {
+          for (let x = 0; x < w; x += sz) {
+            ctx.fillStyle = ((x / sz + y / sz) % 2 === 0) ? '#2b2838' : '#211e2b';
+            ctx.fillRect(x, y, sz, sz);
+          }
+        }
+      }
+    }
+
+    function render(transparentExport = false) {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      if (!transparentExport) {
+        drawBackground(ctx, w, h);
+      }
+
+      if (viewMode === 'grid') {
+        const cols = 4;
+        const cellW = w / cols;
+        const cellH = h / 2;
+
+        FACES.forEach((face, idx) => {
+          const col = idx % cols;
+          const row = Math.floor(idx / cols);
+          const cx = col * cellW + cellW / 2;
+          const cy = row * cellH + cellH / 2 - 4;
+
+          drawPumpkin(ctx, cx, cy, 1.25, face.id, idx, time);
+
+          if (!transparentExport) {
+            ctx.save();
+            ctx.font = '800 15px "Segoe UI", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.lineJoin = 'round';
+            ctx.lineWidth = 5;
+            ctx.strokeStyle = '#120f1d';
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeText(face.name, cx, row * cellH + cellH - 20);
+            ctx.fillText(face.name, cx, row * cellH + cellH - 20);
+            ctx.restore();
+          }
+        });
+      } else {
+        const face = FACES[selectedFace];
+        drawPumpkin(ctx, w / 2, h / 2 - 10, 2.55, face.id, selectedFace, time);
+
+        if (!transparentExport) {
+          ctx.save();
+          ctx.font = '800 24px "Segoe UI", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.lineJoin = 'round';
+          ctx.lineWidth = 7;
+          ctx.strokeStyle = '#120f1d';
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeText(face.name + ' (Click để quay lại lưới 8 mặt)', w / 2, h - 30);
+          ctx.fillText(face.name + ' (Click để quay lại lưới 8 mặt)', w / 2, h - 30);
+          ctx.restore();
+        }
+      }
+    }
+
+    function loop(ts) {
+      if (!animate) return;
+      time = ts * 0.001;
+      render(false);
+      requestAnimationFrame(loop);
+    }
+
+    canvas.addEventListener('click', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+
+      if (viewMode === 'grid') {
+        const col = Math.min(3, Math.floor(x / (canvas.width / 4)));
+        const row = Math.min(1, Math.floor(y / (canvas.height / 2)));
+        selectedFace = row * 4 + col;
+        setViewMode('single');
+      } else {
+        setViewMode('grid');
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key >= '1' && e.key <= '8') {
+        selectedFace = parseInt(e.key, 10) - 1;
+        setViewMode('single');
+      } else if (e.key === '0') {
+        setViewMode('grid');
+      } else if (e.code === 'Space') {
+        e.preventDefault();
+        toggleAnim();
+      } else if (e.key.toLowerCase() === 's') {
+        cycleBodyShape();
+      } else if (e.key.toLowerCase() === 'l') {
+        toggleLeaf();
+      } else if (e.key.toLowerCase() === 'g') {
+        toggleFaceStyle();
+      }
+    });
+
+    function exportPNG() {
+      const wasAnim = animate;
+      animate = false;
+      render(true);
+      const link = document.createElement('a');
+      const suffix = viewMode === 'grid' ? 'all_8_faces' : FACES[selectedFace].id;
+      link.download = `halloween_pumpkin_${suffix}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      animate = wasAnim;
+      if (animate) requestAnimationFrame(loop);
+      else render(false);
+    }
+
+    updateFaceButtons();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

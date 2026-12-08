@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jack-o'-Lantern Scarecrow Reaper Mob (Mũ Rơm + Tay Dây Leo Nhiều Nhánh)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #16141f;
+    color: #f5f3f9;
+    font-family: system-ui, -apple-system, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 14px;
+    gap: 12px;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    background: #211e2e;
+    border: 1px solid #38324c;
+    padding: 7px 12px;
+    border-radius: 8px;
+  }
+  button {
+    background: #2c283d;
+    color: #f5f3f9;
+    border: 1px solid #453e5e;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  button:hover { border-color: #fa8136; }
+  button.active {
+    background: #fa8136;
+    color: #fff;
+    border-color: #ba5c21;
+  }
+  .divider {
+    width: 1px;
+    height: 22px;
+    background: #38324c;
+    margin: 0 2px;
+  }
+  canvas {
+    max-width: 100%;
+    height: auto;
+    border-radius: 10px;
+    border: 1px solid #38324c;
+    background-image:
+      linear-gradient(45deg, #1d192b 25%, transparent 25%),
+      linear-gradient(-45deg, #1d192b 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #1d192b 75%),
+      linear-gradient(-45deg, transparent 75%, #1d192b 75%);
+    background-size: 24px 24px;
+    background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <button id="btnV1" class="active" onclick="selectVariant(1)">Bản Chính (Jack.c): Mũ Rơm + Tay Dây Leo Nhiều Nhánh + Scythe (1)</button>
+  <button id="btnV2" onclick="selectVariant(2)">Dạng 2: Song Liềm + Mũ Rơm (2)</button>
+  <button id="btnAll" onclick="selectVariant(0)">Xem Cả 2 Dạng (0)</button>
+  <div class="divider"></div>
+  <button id="btnGlow" class="active" onclick="toggleGlow()">Lửa Nến: BẬT (G)</button>
+  <button id="btnAnim" class="active" onclick="toggleAnim()">Animation: BẬT (Space)</button>
+  <button onclick="exportPNG()">Tải PNG trong suốt (E)</button>
+</div>
+
+<canvas id="jackCanvas" width="1280" height="680"></canvas>
+
+<script>
+const canvas = document.getElementById('jackCanvas');
+const ctx = canvas.getContext('2d');
+
+const PALETTE = {
+  bodyFill:      '#FA8136',
+  bodyShade:     '#E56E24',
+  bodyStroke:    '#BA5C21',
+  stemFill:      '#63B325',
+  stemDark:      '#4F941C',
+  stemStroke:    '#3B6916',
+  carveDeep:     '#2D1408',
+  carveRim:      '#78310E',
+  glowFill:      '#FFE14A',
+  bladeEdge:     '#ECECEC',
+  bladeBody:     '#D2D2D2',
+  bladeStroke:   '#9C9C9C',
+  collarFill:    '#DCDCDC',
+  shaftFill:     '#444444',
+  shaftStroke:   '#333333',
+  cloakFill:     '#583082',
+  cloakShade:    '#452369',
+  cloakStroke:   '#2E1647',
+  patternGold:   '#FFE14A',
+  strawFill:     '#E8B849',
+  strawShade:    '#CF9E32',
+  strawStroke:   '#875E16'
+};
+
+const state = {
+  variant: 1,
+  glow: true,
+  animate: true,
+  time: 0
+};
+
+let animFrameId = null;
+
+function drawVineLeaf(c, x, y, rot, sc) {
+  c.save();
+  c.translate(x, y);
+  c.rotate(rot);
+  c.scale(sc, sc);
+  c.beginPath();
+  c.moveTo(0, 0);
+  c.quadraticCurveTo(12, -11, 24, -3);
+  c.quadraticCurveTo(16, 8, 0, 0);
+  c.closePath();
+  c.fillStyle = PALETTE.stemFill;
+  c.fill();
+  c.lineWidth = 4.8;
+  c.strokeStyle = PALETTE.stemStroke;
+  c.stroke();
+  c.restore();
+}
+
+function drawVineThorn(c, x, y, rot) {
+  c.save();
+  c.translate(x, y);
+  c.rotate(rot);
+  c.beginPath();
+  c.moveTo(-4.2, 0);
+  c.lineTo(0, -10.5);
+  c.lineTo(4.2, 0);
+  c.closePath();
+  c.fillStyle = PALETTE.stemFill;
+  c.fill();
+  c.lineWidth = 3.5;
+  c.strokeStyle = PALETTE.stemStroke;
+  c.stroke();
+  c.restore();
+}
+
+// ==============================================================================
+// 1. ÁO CHOÀNG TÍM PHÍA SAU LƯNG — TỐI GIẢN CHI TIẾT CHUẨN FLORR.IO
+// ==============================================================================
+function drawPurpleCloakBack(c, t) {
+  const sway = state.animate ? Math.sin(t * 3.0) * 2.5 : 0;
+  c.save();
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+
+  c.beginPath();
+  c.moveTo(-50, -14);
+  c.lineTo(-82, -30);
+  c.quadraticCurveTo(-78, -2, -64, 12);
+  c.lineTo(64, 12);
+  c.quadraticCurveTo(78, -2, 82, -30);
+  c.lineTo(50, -14);
+  c.closePath();
+  c.fillStyle = PALETTE.cloakShade;
+  c.fill();
+  c.lineWidth = 7.2;
+  c.strokeStyle = PALETTE.cloakStroke;
+  c.stroke();
+
+  function traceSimpleCloak() {
+    c.beginPath();
+    c.moveTo(-62, 10);
+    c.bezierCurveTo(-78, 34, -86 + sway * 0.6, 58, -82 + sway, 78);
+    c.quadraticCurveTo(-42 + sway * 0.5, 66, 0 + sway * 0.2, 82);
+    c.quadraticCurveTo(42 + sway * 0.5, 66, 82 + sway, 78);
+    c.bezierCurveTo(86 + sway * 0.6, 58, 78, 34, 62, 10);
+    c.closePath();
+  }
+
+  traceSimpleCloak();
+  c.fillStyle = PALETTE.cloakFill;
+  c.fill();
+
+  c.beginPath();
+  c.moveTo(-72 + sway * 0.8, 66);
+  c.quadraticCurveTo(-38 + sway * 0.5, 56, 0 + sway * 0.2, 69);
+  c.quadraticCurveTo(38 + sway * 0.5, 56, 72 + sway * 0.8, 66);
+  c.lineWidth = 4.0;
+  c.strokeStyle = PALETTE.patternGold;
+  c.stroke();
+
+  traceSimpleCloak();
+  c.lineWidth = 7.4;
+  c.strokeStyle = PALETTE.cloakStroke;
+  c.stroke();
+
+  c.restore();
+}
+
+// ==============================================================================
+// 2. LƯỠI HÁI TỬ THẦN (THANH MÀU ĐEN DÀI GẤP ĐÔI & LƯỠI SCYTHE ÍT CONG LẠI)
+// ==============================================================================
+function drawScytheVariant2Model(c) {
+  c.save();
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+
+  c.beginPath();
+  c.moveTo(-62, -116);
+  c.lineTo(-2, 112);
+  c.lineWidth = 14.0;
+  c.strokeStyle = PALETTE.shaftStroke;
+  c.stroke();
+  c.lineWidth = 7.5;
+  c.strokeStyle = PALETTE.shaftFill;
+  c.stroke();
+
+  c.beginPath();
+  c.moveTo(-24, 28);
+  c.lineTo(-44, 34);
+  c.lineWidth = 11.0;
+  c.strokeStyle = PALETTE.shaftStroke;
+  c.stroke();
+  c.lineWidth = 5.5;
+  c.strokeStyle = PALETTE.shaftFill;
+  c.stroke();
+
+  function traceLessCurvedBlade() {
+    c.beginPath();
+    c.moveTo(-52, -115);
+    c.bezierCurveTo(-4, -126, 48, -114, 86, -88);
+    c.bezierCurveTo(50, -99, 6, -104, -32, -95);
+    c.lineTo(-36, -87);
+    c.lineTo(-42, -95);
+    c.lineTo(-48, -88);
+    c.lineTo(-54, -97);
+    c.closePath();
+  }
+
+  traceLessCurvedBlade();
+  c.fillStyle = PALETTE.bladeEdge;
+  c.fill();
+
+  c.beginPath();
+  c.moveTo(-52, -115);
+  c.bezierCurveTo(-4, -126, 48, -114, 86, -88);
+  c.bezierCurveTo(46, -106, -2, -115, -52, -115);
+  c.closePath();
+  c.fillStyle = PALETTE.bladeBody;
+  c.fill();
+
+  traceLessCurvedBlade();
+  c.lineWidth = 5.2;
+  c.strokeStyle = PALETTE.bladeStroke;
+  c.stroke();
+
+  c.save();
+  c.translate(-58, -106);
+  c.rotate(-0.25);
+  c.beginPath();
+  c.moveTo(0, -16);
+  c.lineTo(13, -7);
+  c.lineTo(13, 9);
+  c.lineTo(0, 17);
+  c.lineTo(-13, 9);
+  c.lineTo(-13, -7);
+  c.closePath();
+  c.fillStyle = PALETTE.collarFill;
+  c.fill();
+  c.lineWidth = 5.0;
+  c.strokeStyle = PALETTE.bladeStroke;
+  c.stroke();
+
+  c.beginPath();
+  c.moveTo(0, -7);
+  c.lineTo(5.5, 0);
+  c.lineTo(0, 7);
+  c.lineTo(-5.5, 0);
+  c.closePath();
+  c.fillStyle = PALETTE.bladeStroke;
+  c.fill();
+  c.restore();
+
+  c.restore();
+}
+
+// ==============================================================================
+// 3. TAY PHẢI DÂY LEO KÉP QUẤN CÁN LƯỠI HÁI (Lush Multi-Vine Scythe Arm)
+// ==============================================================================
+function drawVineScytheArm(c, dir, t) {
+  const sway = state.animate ? Math.sin(t * 3.6 + 1.2) * 0.12 : 0;
+
+  c.save();
+  c.translate(dir * 66, 8);
+  c.rotate(dir * sway);
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+
+  // 1. Nhánh dây leo phụ quấn chéo phía dưới và bung tua xoắn ở ngoài cổ tay
+  c.beginPath();
+  c.moveTo(0, 12);
+  c.bezierCurveTo(dir * 18, 30, dir * 34, 8, dir * 44, 22);
+  c.bezierCurveTo(dir * 52, 36, dir * 68, 34, dir * 60, 18);
+  c.lineWidth = 11.2;
+  c.strokeStyle = PALETTE.stemStroke;
+  c.stroke();
+  c.lineWidth = 5.4;
+  c.strokeStyle = PALETTE.stemDark;
+  c.stroke();
+
+  // 2. Tua dây leo xoắn ốc mọc vươn lên từ khuỷu tay trên
+  c.beginPath();
+  c.moveTo(dir * 14, -4);
+  c.bezierCurveTo(dir * 20, -26, dir * 42, -24, dir * 38, -10);
+  c.bezierCurveTo(dir * 36, -2, dir * 26, -6, dir * 31, -14);
+  c.lineWidth = 9.2;
+  c.strokeStyle = PALETTE.stemStroke;
+  c.stroke();
+  c.lineWidth = 4.2;
+  c.strokeStyle = PALETTE.stemFill;
+  c.stroke();
+
+  // 3. Cánh tay dây leo chính dày khỏe vươn ra nắm cán tại (dir * 42, 20)
+  c.beginPath();
+  c.moveTo(-dir * 4, 2);
+  c.bezierCurveTo(dir * 20, -14, dir * 36, 2, dir * 42, 20);
+  c.lineWidth = 14.0;
+  c.strokeStyle = PALETTE.stemStroke;
+  c.stroke();
+  c.lineWidth = 7.0;
+  c.strokeStyle = PALETTE.stemFill;
+  c.stroke();
+
+  drawVineLeaf(c, dir * 14, 16, dir * 0.55, 0.82);
+  drawVineThorn(c, dir * 18, -5, -dir * 0.55);
+  drawVineThorn(c, dir * 34, 6, dir * 0.65);
+
+  // 4. Đặt Scythe tại cổ tay dây leo (dir * 42, 20), tách thoáng khỏi vành mũ rơm
+  c.save();
+  c.translate(dir * 42, 20);
+  c.scale(dir, 1);
+  c.rotate(-0.18);
+  c.translate(28.8, -10);
+  drawScytheVariant2Model(c);
+  c.restore();
+
+  // 5. Ba vòng dây leo quấn chặt quanh thân cán lưỡi hái
+  c.save();
+  c.translate(dir * 42, 20);
+  c.beginPath();
+  c.moveTo(-dir * 9, -8);
+  c.quadraticCurveTo(0, -4, dir * 9, 0);
+  c.moveTo(-dir * 9, 2);
+  c.quadraticCurveTo(0, 6, dir * 9, 10);
+  c.moveTo(-dir * 8, 12);
+  c.quadraticCurveTo(0, 16, dir * 8, 20);
+  c.lineWidth = 8.8;
+  c.strokeStyle = PALETTE.stemStroke;
+  c.stroke();
+  c.lineWidth = 4.4;
+  c.strokeStyle = PALETTE.stemFill;
+  c.stroke();
+  c.restore();
+
+  c.restore();
+}
+
+// ==============================================================================
+// 4. TAY TRÁI DÂY LEO NHIỀU NHÁNH XOẮN & GAI LÁ (Lush Multi-Vine Left Arm)
+// ==============================================================================
+function drawCoiledThornyVineArm(c, dir, t) {
+  const sway = state.animate ? Math.sin(t * 3.6) * 0.12 : 0;
+
+  c.save();
+  c.translate(dir * 64, 6);
+  c.rotate(dir * sway);
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+
+  // 1. Nhánh dây leo phụ dưới (uốn lượn sâu xuống dưới và xoắn ngọn)
+  c.beginPath();
+  c.moveTo(0, 12);
+  c.bezierCurveTo(dir * 22, 32, dir * 52, 46, dir * 66, 28);
+  c.bezierCurveTo(dir * 74, 18, dir * 64, 6, dir * 54, 15);
+  c.lineWidth = 11.2;
+  c.strokeStyle = PALETTE.stemStroke;
+  c.stroke();
+  c.lineWidth = 5.4;
+  c.strokeStyle = PALETTE.stemDark;
+  c.stroke();
+
+  // 2. Nhánh tua dây leo trên (vươn lên cao và cuộn xoắn ốc)
+  c.beginPath();
+  c.moveTo(dir * 12, -4);
+  c.bezierCurveTo(dir * 24, -28, dir * 52, -26, dir * 48, -8);
+  c.bezierCurveTo(dir * 45, 2, dir * 32, -2, dir * 38, -12);
+  c.lineWidth = 9.5;
+  c.strokeStyle = PALETTE.stemStroke;
+  c.stroke();
+  c.lineWidth = 4.4;
+  c.strokeStyle = PALETTE.stemFill;
+  c.stroke();
+
+  // 3. Thân dây leo chính dày khỏe vươn xa và cuộn vòng ở đầu tay
+  c.beginPath();
+  c.moveTo(-dir * 4, 2);
+  c.bezierCurveTo(dir * 26, -16, dir * 62, 6, dir * 48, 32);
+  c.bezierCurveTo(dir * 38, 48, dir * 16, 40, dir * 24, 22);
+  c.bezierCurveTo(dir * 29, 12, dir * 40, 16, dir * 35, 26);
+  c.lineWidth = 14.0;
+  c.strokeStyle = PALETTE.stemStroke;
+  c.stroke();
+  c.lineWidth = 7.0;
+  c.strokeStyle = PALETTE.stemFill;
+  c.stroke();
+
+  // 4. Hai chiếc lá dây leo xanh mọc dọc cánh tay
+  drawVineLeaf(c, dir * 16, -8, dir * -2.2, 0.85);
+  drawVineLeaf(c, dir * 48, 30, dir * 2.5, 0.78);
+
+  // 5. Bốn gai nhọn dọc theo các nhánh dây leo
+  drawVineThorn(c, dir * 22, -7, -dir * 0.55);
+  drawVineThorn(c, dir * 46, 6, dir * 0.75);
+  drawVineThorn(c, dir * 36, 38, dir * 2.2);
+  drawVineThorn(c, dir * 58, 32, dir * 1.6);
+
+  c.restore();
+}
+
+// ==============================================================================
+// 5. MŨ RƠM BÙ NHÌN HALLOWEEN (Scarecrow Straw Hat) ĐỘI TRÊN ĐỈNH ĐẦU BÍ NGÔ
+// ==============================================================================
+function drawScarecrowStrawHat(c, t) {
+  const hatTilt = -0.05 + (state.animate ? Math.sin(t * 3.0) * 0.025 : 0);
+
+  c.save();
+  c.translate(0, -45);
+  c.rotate(hatTilt);
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+
+  // 1. Nhánh dây leo & lá bí xanh ló ra từ dưới vành mũ rơm
+  c.beginPath();
+  c.moveTo(-26, 4);
+  c.bezierCurveTo(-46, 16, -64, 6, -56, -6);
+  c.lineWidth = 8.5;
+  c.strokeStyle = PALETTE.stemStroke;
+  c.stroke();
+  c.lineWidth = 4.0;
+  c.strokeStyle = PALETTE.stemFill;
+  c.stroke();
+
+  drawVineLeaf(c, 26, 3, 0.45, 0.88);
+
+  // 2. Chóp Mũ Rơm (Straw Crown) có đỉnh rơm tưa tự nhiên
+  function traceStrawCrown() {
+    c.beginPath();
+    c.moveTo(-38, -4);
+    c.lineTo(-26, -40);
+    c.lineTo(-32, -48);
+    c.lineTo(-17, -44);
+    c.lineTo(-11, -53);
+    c.lineTo(0, -46);
+    c.lineTo(11, -54);
+    c.lineTo(19, -44);
+    c.lineTo(32, -47);
+    c.lineTo(26, -36);
+    c.lineTo(38, -4);
+    c.closePath();
+  }
+
+  traceStrawCrown();
+  c.fillStyle = PALETTE.strawFill;
+  c.fill();
+
+  // Sợi rơm đan dọc trên chóp mũ
+  c.beginPath();
+  c.moveTo(-15, -42);
+  c.lineTo(-21, -12);
+  c.moveTo(0, -44);
+  c.lineTo(0, -12);
+  c.moveTo(15, -42);
+  c.lineTo(21, -12);
+  c.lineWidth = 4.2;
+  c.strokeStyle = PALETTE.strawShade;
+  c.stroke();
+
+  // Đai mũ màu tím đồng bộ với áo choàng sau lưng
+  c.beginPath();
+  c.moveTo(-36, -12);
+  c.quadraticCurveTo(0, -4, 36, -12);
+  c.lineTo(38, -2);
+  c.quadraticCurveTo(0, 6, -38, -2);
+  c.closePath();
+  c.fillStyle = PALETTE.cloakFill;
+  c.fill();
+  c.lineWidth = 5.2;
+  c.strokeStyle = PALETTE.cloakStroke;
+  c.stroke();
+
+  traceStrawCrown();
+  c.lineWidth = 7.0;
+  c.strokeStyle = PALETTE.strawStroke;
+  c.stroke();
+
+  // 3. Vành Mũ Rơm Rộng (Wide Straw Brim) có khía sợi rơm ở hai đầu
+  function traceStrawBrim() {
+    c.beginPath();
+    c.moveTo(-40, -6);
+    c.quadraticCurveTo(-62, -8, -76, 0);
+    c.lineTo(-67, 5);
+    c.lineTo(-78, 11);
+    c.quadraticCurveTo(-55, 16, -32, 10);
+    c.quadraticCurveTo(0, 4, 32, 10);
+    c.quadraticCurveTo(55, 16, 78, 11);
+    c.lineTo(67, 5);
+    c.lineTo(76, 0);
+    c.quadraticCurveTo(62, -8, 40, -6);
+    c.quadraticCurveTo(0, 2, -40, -6);
+    c.closePath();
+  }
+
+  traceStrawBrim();
+  c.fillStyle = PALETTE.strawFill;
+  c.fill();
+
+  c.beginPath();
+  c.moveTo(-58, 4);
+  c.quadraticCurveTo(0, -3, 58, 4);
+  c.lineWidth = 4.2;
+  c.strokeStyle = PALETTE.strawShade;
+  c.stroke();
+
+  traceStrawBrim();
+  c.lineWidth = 7.0;
+  c.strokeStyle = PALETTE.strawStroke;
+  c.stroke();
+
+  c.restore();
+}
+
+function drawPumpkinHull(c) {
+  c.save();
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+
+  function traceBody() {
+    c.beginPath();
+    c.moveTo(0, -48);
+    c.bezierCurveTo(18, -56, 52, -54, 68, -28);
+    c.bezierCurveTo(83, -2, 80, 32, 58, 48);
+    c.bezierCurveTo(41, 58, 19, 54, 0, 50);
+    c.bezierCurveTo(-19, 54, -41, 58, -58, 48);
+    c.bezierCurveTo(-80, 32, -83, -2, -68, -28);
+    c.bezierCurveTo(-52, -54, -18, -56, 0, -48);
+    c.closePath();
+  }
+
+  traceBody();
+  c.fillStyle = PALETTE.bodyFill;
+  c.fill();
+
+  c.save();
+  traceBody();
+  c.clip();
+  c.beginPath();
+  c.arc(0, -6, 66, 0.2, Math.PI - 0.2);
+  c.lineWidth = 10;
+  c.strokeStyle = PALETTE.bodyShade;
+  c.stroke();
+  c.restore();
+
+  traceBody();
+  c.lineWidth = 7.4;
+  c.strokeStyle = PALETTE.bodyStroke;
+  c.stroke();
+
+  for (const dir of [-1, 1]) {
+    c.beginPath();
+    c.moveTo(dir * 24, -47);
+    c.bezierCurveTo(dir * 40, -18, dir * 40, 20, dir * 26, 44);
+    c.lineWidth = 6.8;
+    c.strokeStyle = PALETTE.bodyStroke;
+    c.stroke();
+  }
+
+  c.restore();
+}
+
+function styleCarvedFeature(c) {
+  if (state.glow) {
+    c.fillStyle = PALETTE.glowFill;
+    c.strokeStyle = PALETTE.carveRim;
+    c.lineWidth = 4.5;
+    c.fill();
+    c.stroke();
+  } else {
+    c.fillStyle = PALETTE.carveDeep;
+    c.strokeStyle = PALETTE.carveRim;
+    c.lineWidth = 3.8;
+    c.fill();
+    c.stroke();
+  }
+}
+
+function drawFierceJackFace(c, t) {
+  c.save();
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+
+  const flicker = state.animate ? Math.sin(t * 5.2) : 0;
+  const blinkWave = Math.sin(t * 2.4);
+  const blink = state.animate ? (blinkWave > 0.95 ? Math.max(0.15, (1 - blinkWave) * 15) : 1.0) : 1.0;
+
+  for (const dir of [-1, 1]) {
+    c.save();
+    c.translate(dir * 25, -11);
+    c.rotate(dir * 0.14);
+    c.scale(1, blink);
+
+    c.beginPath();
+    c.moveTo(-dir * 13, 6);
+    c.lineTo(-dir * 2, -13);
+    c.lineTo(dir * 14, 4);
+    c.quadraticCurveTo(0, 9, -dir * 13, 6);
+    c.closePath();
+    styleCarvedFeature(c);
+    c.restore();
+  }
+
+  c.save();
+  c.translate(0, 3);
+  c.beginPath();
+  c.moveTo(0, -6);
+  c.lineTo(7, 5);
+  c.lineTo(-7, 5);
+  c.closePath();
+  styleCarvedFeature(c);
+  c.restore();
+
+  c.save();
+  c.translate(0, 24);
+  c.scale(1 + 0.04 * flicker, 1 + 0.16 * flicker);
+  c.translate(0, -24);
+
+  c.beginPath();
+  c.moveTo(-38, 12);
+  c.lineTo(-24, 19);
+  c.lineTo(-18, 13);
+  c.lineTo(-9, 20);
+  c.lineTo(0, 14);
+  c.lineTo(9, 20);
+  c.lineTo(18, 13);
+  c.lineTo(24, 19);
+  c.lineTo(38, 12);
+  c.quadraticCurveTo(30, 34, 18, 35);
+  c.lineTo(12, 27);
+  c.lineTo(5, 36);
+  c.lineTo(-5, 36);
+  c.lineTo(-12, 27);
+  c.lineTo(-18, 35);
+  c.quadraticCurveTo(-30, 34, -38, 12);
+  c.closePath();
+  styleCarvedFeature(c);
+  c.restore();
+
+  c.restore();
+}
+
+function drawSingleJackMob(c, cx, cy, scale, variantType, t) {
+  c.save();
+  c.translate(cx, cy);
+  c.scale(scale, scale);
+
+  // 1. Áo choàng màu tím nằm hoàn toàn PHÍA SAU quả bí ngô (ít chi tiết, gọn gàng)
+  drawPurpleCloakBack(c, t);
+
+  if (variantType === 1) {
+    // Bản Chính (Jack.c): Tay trái cụm dây leo nhiều nhánh + Mũ Rơm + Tay phải cầm Scythe
+    drawCoiledThornyVineArm(c, -1, t);
+    drawPumpkinHull(c);
+    drawFierceJackFace(c, t);
+    drawScarecrowStrawHat(c, t);
+    drawVineScytheArm(c, 1, t);
+  } else {
+    // Dạng 2: Song Liềm + Mũ Rơm
+    drawPumpkinHull(c);
+    drawFierceJackFace(c, t);
+    drawScarecrowStrawHat(c, t);
+    drawVineScytheArm(c, -1, t);
+    drawVineScytheArm(c,  1, t);
+  }
+
+  c.restore();
+}
+
+function render(transparentExport = false) {
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  if (!transparentExport) {
+    ctx.fillStyle = '#1B162A';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#26203B';
+    for (let i = 0; i < 16; i++) {
+      ctx.beginPath();
+      ctx.arc((i * 197 + 40) % w, (i * 131 + 30) % h, 6 + (i % 8), 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  if (state.variant === 0) {
+    drawSingleJackMob(ctx, w * 0.25, h * 0.56, 1.50, 1, state.time);
+    drawSingleJackMob(ctx, w * 0.75, h * 0.56, 1.50, 2, state.time);
+  } else {
+    drawSingleJackMob(ctx, w * 0.46, h * 0.56, 2.05, state.variant, state.time);
+  }
+}
+
+function loop(ts) {
+  if (!state.animate) return;
+  state.time = ts * 0.001;
+  render(false);
+  animFrameId = requestAnimationFrame(loop);
+}
+
+function selectVariant(v) {
+  state.variant = v;
+  document.getElementById('btnAll').classList.toggle('active', v === 0);
+  document.getElementById('btnV1').classList.toggle('active', v === 1);
+  document.getElementById('btnV2').classList.toggle('active', v === 2);
+  if (!state.animate) render(false);
+}
+
+function toggleGlow() {
+  state.glow = !state.glow;
+  const btn = document.getElementById('btnGlow');
+  btn.classList.toggle('active', state.glow);
+  btn.textContent = state.glow ? 'Lửa Nến: BẬT (G)' : 'Lửa Nến: TẮT (G)';
+  if (!state.animate) render(false);
+}
+
+function toggleAnim() {
+  state.animate = !state.animate;
+  const btn = document.getElementById('btnAnim');
+  btn.classList.toggle('active', state.animate);
+  btn.textContent = state.animate ? 'Animation: BẬT (Space)' : 'Animation: TẮT (Space)';
+  if (state.animate) {
+    animFrameId = requestAnimationFrame(loop);
+  } else {
+    if (animFrameId) cancelAnimationFrame(animFrameId);
+    state.time = 0;
+    render(false);
+  }
+}
+
+function exportPNG() {
+  const prevAnim = state.animate;
+  state.animate = false;
+  state.time = 0;
+  render(true);
+
+  const a = document.createElement('a');
+  a.href = canvas.toDataURL('image/png');
+  const suffix = state.variant === 0 ? 'reaper_both' : ('reaper_variant_' + state.variant);
+  a.download = 'jack_o_lantern_' + suffix + '.png';
+  a.click();
+
+  state.animate = prevAnim;
+  if (state.animate) animFrameId = requestAnimationFrame(loop);
+  else render(false);
+}
+
+window.addEventListener('keydown', (e) => {
+  if (e.key === '0') selectVariant(0);
+  else if (e.key === '1') selectVariant(1);
+  else if (e.key === '2') selectVariant(2);
+  else if (e.key.toLowerCase() === 'g') toggleGlow();
+  else if (e.code === 'Space') { e.preventDefault(); toggleAnim(); }
+  else if (e.key.toLowerCase() === 'e') exportPNG();
+});
+
+animFrameId = requestAnimationFrame(loop);
+</script>
+</body>
+</html>

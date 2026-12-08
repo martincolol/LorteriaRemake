@@ -1,0 +1,3 @@
+/mnt/d/Roff.io/biggRoff.ioV2/build/CMakeFiles/rrolf-client.dir
+/mnt/d/Roff.io/biggRoff.ioV2/build/CMakeFiles/edit_cache.dir
+/mnt/d/Roff.io/biggRoff.ioV2/build/CMakeFiles/rebuild_cache.dir

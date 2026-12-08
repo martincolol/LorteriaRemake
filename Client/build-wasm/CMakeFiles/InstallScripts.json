@@ -1,0 +1,7 @@
+{
+	"InstallScripts" : 
+	[
+		"/mnt/d/Roff.io/biggRoff.ioV2/Client/build-wasm/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

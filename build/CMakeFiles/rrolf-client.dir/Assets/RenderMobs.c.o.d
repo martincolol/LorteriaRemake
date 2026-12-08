@@ -1,0 +1,27 @@
+CMakeFiles/rrolf-client.dir/Assets/RenderMobs.c.o: \
+  /mnt/d/Roff.io/biggRoff.ioV2/Client/Assets/RenderMobs.c \
+  /mnt/d/Roff.io/biggRoff.ioV2/Client/../Client/Assets/RenderFunctions.h \
+  /mnt/d/Roff.io/biggRoff.ioV2/emsdk/upstream/lib/clang/24/include/stdint.h \
+  /mnt/d/Roff.io/biggRoff.ioV2/emsdk/upstream/emscripten/cache/sysroot/include/stdint.h \
+  /mnt/d/Roff.io/biggRoff.ioV2/emsdk/upstream/emscripten/cache/sysroot/include/bits/alltypes.h \
+  /mnt/d/Roff.io/biggRoff.ioV2/emsdk/upstream/emscripten/cache/sysroot/include/compat/math.h \
+  /mnt/d/Roff.io/biggRoff.ioV2/emsdk/upstream/emscripten/cache/sysroot/include/math.h \
+  /mnt/d/Roff.io/biggRoff.ioV2/emsdk/upstream/emscripten/cache/sysroot/include/features.h \
+  /mnt/d/Roff.io/biggRoff.ioV2/emsdk/upstream/emscripten/cache/sysroot/include/compat/stdlib.h \
+  /mnt/d/Roff.io/biggRoff.ioV2/emsdk/upstream/emscripten/cache/sysroot/include/stdlib.h \
+  /mnt/d/Roff.io/biggRoff.ioV2/emsdk/upstream/emscripten/cache/sysroot/include/alloca.h \
+  /mnt/d/Roff.io/biggRoff.ioV2/Client/../Client/Assets/Render.h \
+  /mnt/d/Roff.io/biggRoff.ioV2/Client/../Client/Renderer/Renderer.h \
+  /mnt/d/Roff.io/biggRoff.ioV2/emsdk/upstream/emscripten/cache/sysroot/include/emscripten.h \
+  /mnt/d/Roff.io/biggRoff.ioV2/emsdk/upstream/emscripten/cache/sysroot/include/emscripten/emscripten.h \
+  /mnt/d/Roff.io/biggRoff.ioV2/emsdk/upstream/emscripten/cache/sysroot/include/emscripten/em_asm.h \
+  /mnt/d/Roff.io/biggRoff.ioV2/emsdk/upstream/emscripten/cache/sysroot/include/emscripten/em_js.h \
+  /mnt/d/Roff.io/biggRoff.ioV2/emsdk/upstream/emscripten/cache/sysroot/include/emscripten/em_macros.h \
+  /mnt/d/Roff.io/biggRoff.ioV2/emsdk/upstream/lib/clang/24/include/stdbool.h \
+  /mnt/d/Roff.io/biggRoff.ioV2/emsdk/upstream/emscripten/cache/sysroot/include/stdbool.h \
+  /mnt/d/Roff.io/biggRoff.ioV2/emsdk/upstream/emscripten/cache/sysroot/include/emscripten/em_types.h \
+  /mnt/d/Roff.io/biggRoff.ioV2/emsdk/upstream/emscripten/cache/sysroot/include/emscripten/promise.h \
+  /mnt/d/Roff.io/biggRoff.ioV2/emsdk/upstream/emscripten/cache/sysroot/include/emscripten/version.h \
+  /mnt/d/Roff.io/biggRoff.ioV2/emsdk/upstream/emscripten/cache/sysroot/include/emscripten/wget.h \
+  /mnt/d/Roff.io/biggRoff.ioV2/Client/../Shared/StaticData.h \
+  /mnt/d/Roff.io/biggRoff.ioV2/Client/../Shared/Entity.h

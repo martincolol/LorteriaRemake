@@ -1,0 +1,1882 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>5 Rồng Wyvern (Rồng Cầu Vồng Viền Trắng #FFFFFF) &amp; 5 Petal Nguyên Tố — Florr.io</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #181c17;
+    color: #eef5ec;
+    font-family: 'Ubuntu', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 8px;
+    gap: 7px;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+    justify-content: center;
+    background: #232922;
+    border: 1px solid #394437;
+    padding: 6px 10px;
+    border-radius: 8px;
+    max-width: 1380px;
+  }
+  button, select {
+    background: #2f382d;
+    color: #eef5ec;
+    border: 1px solid #4a5947;
+    padding: 5px 9px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 0.15s, background-color 0.15s;
+  }
+  button:hover, select:hover { border-color: #81cdca; }
+  button.active {
+    background: #81cdca;
+    color: #0e2422;
+    border-color: #ffffff;
+  }
+  .divider {
+    width: 1px;
+    height: 20px;
+    background: #3e4a3c;
+    margin: 0 2px;
+  }
+  canvas {
+    max-width: 97vw;
+    max-height: 78vh;
+    object-fit: contain;
+    border-radius: 10px;
+    border: 1px solid #394437;
+    background-image:
+      linear-gradient(45deg, #20261f 25%, transparent 25%),
+      linear-gradient(-45deg, #20261f 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #20261f 75%),
+      linear-gradient(-45deg, transparent 75%, #20261f 75%);
+    background-size: 24px 24px;
+    background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+  }
+  .status-bar {
+    font-size: 12.5px;
+    color: #d8e6d5;
+    background: #232922;
+    border: 1px solid #394437;
+    padding: 5px 15px;
+    border-radius: 20px;
+    text-align: center;
+    max-width: 1380px;
+  }
+  .status-bar strong { color: #ffe65d; }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <button id="btnModeAll" class="active" onclick="selectViewMode('all')">0. Xem Cả 5 Rồng + 5 Petal</button>
+  <button id="btnModePetals" onclick="selectViewMode('petals')">P. Chỉ Xem 5 Petal</button>
+  <button id="btnModeDragons" onclick="selectViewMode('dragons')">D. Chỉ Xem 5 Rồng</button>
+  <div class="divider"></div>
+  <button id="btnT1" onclick="selectElement(1)">1. Hệ Băng (Màu Ảnh 4)</button>
+  <button id="btnT2" onclick="selectElement(2)">2. Hệ Lửa (Màu Ảnh 3)</button>
+  <button id="btnT3" onclick="selectElement(3)">3. Hệ Sét (#2AF2E5 + Trắng)</button>
+  <button id="btnT4" onclick="selectElement(4)">4. Hệ Đất (Boulder)</button>
+  <button id="btnT5" onclick="selectElement(5)">5. Rồng Cầu Vồng (Border Trắng #FFFFFF)</button>
+  <div class="divider"></div>
+  <select id="selRarity" onchange="changeRarity()">
+    <option value="0" selected>Khung Petal: Common (#7EEF6D Chuẩn Ảnh)</option>
+    <option value="-1">Khung Petal: Màu Theo Từng Hệ</option>
+    <option value="1">Rarity: Unusual</option>
+    <option value="2">Rarity: Rare</option>
+    <option value="3">Rarity: Epic</option>
+    <option value="4">Rarity: Legendary</option>
+    <option value="5">Rarity: Mythic</option>
+    <option value="6">Rarity: Ultra</option>
+    <option value="7">Rarity: Super</option>
+    <option value="8">Rarity: Eternal</option>
+    <option value="9">Rarity: Unique</option>
+  </select>
+  <button id="btnWing" class="active" onclick="toggleWingStyle()">Cánh-Tay: Gập Khớp (W)</button>
+  <button id="btnSlot" class="active" onclick="toggleSlot()">Hoa Văn &amp; Khung: BẬT (S)</button>
+  <button id="btnLabel" class="active" onclick="toggleLabel()">Tên Petal: BẬT (T)</button>
+  <button id="btnAnim" class="active" onclick="toggleAnim()">Animation: BẬT (Space)</button>
+  <button id="btnExport" onclick="exportPNG()">Tải PNG Trong Suốt (E)</button>
+</div>
+
+<canvas id="mobCanvas" width="1380" height="820"></canvas>
+
+<div class="status-bar" id="statusBar">
+  <span><strong>Đã Cập Nhật:</strong> Đổi toàn bộ <strong>border (viền) của Rồng Cầu Vồng 4 Nguyên Tố (Số 5)</strong> sang <strong>Màu Trắng Tinh Khiết (#FFFFFF)</strong> đồng bộ quanh đầu, sừng, thân, cánh, chân, móng và đuôi!</span>
+</div>
+
+<script>
+const canvas = document.getElementById('mobCanvas');
+const ctx = canvas.getContext('2d');
+
+// ==============================================================================
+// BẢNG MÀU RARITY CHUẨN FLORR.IO CHO KHUNG SLOT PETAL 200x200
+// ==============================================================================
+const RARITIES = [
+  { name: 'Common',    fill: '#7EEF6D', bevel: '#71D762', stroke: '#65BF57' },
+  { name: 'Unusual',   fill: '#FFE65D', bevel: '#EED553', stroke: '#CCA83B' },
+  { name: 'Rare',      fill: '#4D52E3', bevel: '#4347CA', stroke: '#3B40B5' },
+  { name: 'Epic',      fill: '#861FDE', bevel: '#771BC6', stroke: '#6B19B2' },
+  { name: 'Legendary', fill: '#DE1F1F', bevel: '#C61B1B', stroke: '#B21919' },
+  { name: 'Mythic',    fill: '#1FDBDE', bevel: '#1BC3C6', stroke: '#19AFB2' },
+  { name: 'Ultra',     fill: '#FF2B75', bevel: '#E32467', stroke: '#CE235F' },
+  { name: 'Super',     fill: '#2BFFA3', bevel: '#24E390', stroke: '#23CE85' },
+  { name: 'Eternal',   fill: '#7B4DF8', bevel: '#6B3FE0', stroke: '#5C37BD' },
+  { name: 'Unique',    fill: '#555555', bevel: '#4B4B4B', stroke: '#434343' }
+];
+
+// ==============================================================================
+// BẢNG MÀU CẦU VỒNG 6 SẮC ĐỘ HÀI HÒA CHUẨN FLORR.IO
+// ==============================================================================
+const RAINBOW_BANDS = [
+  { name: 'Red',    fill: '#FF6B6B', shade: '#E05252', border: '#B83B3B' }, // Đỏ San Hô
+  { name: 'Orange', fill: '#FFA94D', shade: '#E58E35', border: '#B86B1F' }, // Cam Hổ Phách
+  { name: 'Yellow', fill: '#FFE65D', shade: '#E5CA43', border: '#B89D28' }, // Vàng Hoàng Kim
+  { name: 'Green',  fill: '#7EEF6D', shade: '#63D453', border: '#46A638' }, // Lục Ngọc
+  { name: 'Cyan',   fill: '#4DD9E8', shade: '#35BDD0', border: '#2493A3' }, // Lam Băng
+  { name: 'Violet', fill: '#9E78FF', shade: '#825CE5', border: '#613EB8' }  // Tím Thạch Anh
+];
+
+// ==============================================================================
+// CẤU HÌNH 5 CON RỒNG WYVERN & 5 PETAL NGUYÊN TỐ
+// ==============================================================================
+const THEMES = {
+  1: {
+    id: 1,
+    element: 'ice',
+    petalName: 'Snowflake',
+    shortTitle: '1. RỒNG BĂNG & PETAL SNOWFLAKE',
+    tagColor: '#81CDCA',
+    name: '1. Hệ Băng (Màu Ảnh 4: #81CDCA / #57ACA6 / #FFFFFF — Sừng & Móng Bo Nhọn Có Viền)',
+    defaultRarity: 5,
+    L: '#81CDCA',            // Thân xanh băng ngọc chuẩn Ảnh 4
+    M: '#57ACA6',            // Sọc vảy & vây đuôi chuẩn Ảnh 4
+    D: '#3B7874',            // Viền ngoài xanh ngọc đậm rõ nét
+    ridge: '#A3DADA',        // Dải sống lưng băng sáng chuẩn Ảnh 4
+    wingMembrane: '#A3DADA', // Màng cánh băng sáng chuẩn Ảnh 4
+    wingInner: '#81CDCA',    // Màng cánh trong
+    wingBone: '#1F3F40',     // Khung xương cánh đậm chuẩn Ảnh 4
+    hornFill: '#1F3F40',     // Đại sừng xanh đen đậm chuẩn Ảnh 4
+    hornStroke: '#3B7874',   // Viền sừng & móng
+    clawFill: '#FFFFFF',     // Móng trắng ngọc bo tròn đầu
+    accent: '#FFFFFF',       // Gai sống lưng trắng tinh
+    eyeFill: '#B12830',      // Mắt đỏ chuẩn Ảnh 4
+    eyePupil: '#FFFFFF'
+  },
+  2: {
+    id: 2,
+    element: 'fire',
+    petalName: 'Fire',
+    shortTitle: '2. RỒNG LỬA & PETAL FIRE',
+    tagColor: '#FFFF8B',
+    name: '2. Hệ Lửa (Màu Ảnh 3: #402321 / #542E2A / #B3AFAF — Sừng & Móng Bo Nhọn Có Viền)',
+    defaultRarity: 4,
+    L: '#402321',            // Thân nâu đỏ sẫm chuẩn Ảnh 3
+    M: '#542E2A',            // Sọc vảy nâu đỏ ấm chuẩn Ảnh 3
+    D: '#261312',            // Viền ngoài nâu sẫm tự nhiên
+    ridge: '#542E2A',        // Dải sống lưng chuẩn Ảnh 3
+    wingMembrane: '#361D1B', // Màng cánh chuẩn Ảnh 3
+    wingInner: '#4A2825',    // Màng cánh trong
+    wingBone: '#B3AFAF',     // Xương cánh xám bạc chuẩn Ảnh 3
+    hornFill: '#B3AFAF',     // Sừng xám bạc chuẩn Ảnh 3
+    hornStroke: '#261312',   // Viền sừng & móng
+    clawFill: '#B3AFAF',     // Móng xám bạc bo tròn đầu
+    accent: '#B3AFAF',       // Gai lưng & chùy đuôi xám bạc chuẩn Ảnh 3
+    eyeFill: '#B12830',      // Mắt đỏ chuẩn Ảnh 3
+    eyePupil: '#FFFFFF'
+  },
+  3: {
+    id: 3,
+    element: 'lightning',
+    petalName: 'Lightning',
+    shortTitle: '3. RỒNG SÉT & PETAL LIGHTNING',
+    tagColor: '#2AF2E5',
+    name: '3. Hệ Sét — Màu #2AF2E5 / #20C4B8 & Hoa Văn Trắng (#FFFFFF)',
+    defaultRarity: 7,
+    L: '#2AF2E5',
+    M: '#FFFFFF',
+    D: '#178F86',            // Viền ngoài xanh ngọc lam đậm rõ nét
+    ridge: '#20C4B8',
+    wingMembrane: '#20C4B8',
+    wingInner: '#2AF2E5',
+    wingBone: '#FFFFFF',
+    hornFill: '#FFFFFF',
+    hornStroke: '#178F86',
+    clawFill: '#FFFFFF',
+    accent: '#FFFFFF',
+    eyeFill: '#FFFFFF',
+    eyePupil: null
+  },
+  4: {
+    id: 4,
+    element: 'earth',
+    petalName: 'Boulder',
+    shortTitle: '4. RỒNG ĐẤT & PETAL BOULDER',
+    tagColor: '#C29D6B',
+    name: '4. Hệ Đất — Rồng Địa Nham & Petal Boulder (#9A7C55 / #C29D6B)',
+    defaultRarity: 1,
+    L: '#9A7C55',
+    M: '#826744',
+    D: '#695133',            // Viền ngoài nâu đất chuẩn T-Rex
+    ridge: '#826744',
+    wingMembrane: '#826744',
+    wingInner: '#9A7C55',
+    wingBone: '#C29D6B',
+    hornFill: '#C29D6B',
+    hornStroke: '#695133',
+    clawFill: '#E6CBA1',
+    accent: '#C29D6B',
+    eyeFill: '#FFE65D',
+    eyePupil: '#FFFFFF'
+  },
+  5: {
+    id: 5,
+    element: 'fusion',
+    petalName: 'Elemental',
+    shortTitle: '5. RỒNG CẦU VỒNG 4 NGUYÊN TỐ & PETAL ELEMENTAL',
+    tagColor: '#FFFFFF',
+    name: '5. Rồng Cầu Vồng 4 Nguyên Tố (Viền Trắng #FFFFFF Nổi Bật Chuẩn Yêu Cầu)',
+    defaultRarity: 6,
+    L: '#FFE65D',
+    M: '#D99B26',
+    D: '#FFFFFF',            // VIỀN TRẮNG TINH KHIẾT (#FFFFFF) THEO ĐÚNG YÊU CẦU CỦA BẠN!
+    ridge: '#5B4699',        // Dải sống lưng tím lam sẫm làm nổi bật hàng gai sống lưng & viền trắng
+    wingMembrane: '#4DD9E8',
+    wingInner: '#7EEF6D',
+    wingBone: '#FFE65D',     // Lõi xương cánh vàng kim bên trong viền trắng
+    hornFill: '#FFE65D',     // Lõi sừng vàng kim nổi bật bên trong border trắng #FFFFFF
+    hornStroke: '#FFFFFF',   // Border sừng & móng màu trắng #FFFFFF
+    clawFill: '#4DD9E8',     // Lõi móng xanh băng nổi bật bên trong border trắng #FFFFFF
+    accent: '#FFFFFF',
+    eyeFill: '#FF3B5C',
+    eyePupil: '#FFFFFF'
+  }
+};
+
+const state = {
+  viewMode: 'all',
+  elementId: 1,
+  rarityMode: 0,
+  wingStyle: 1,
+  showSlot: true,
+  showLabel: true,
+  animate: true,
+  time: 0
+};
+
+let animFrameId = null;
+
+// ==============================================================================
+// HÀM TIỆN ÍCH: VẼ ĐA GIÁC BO TRÒN ĐẦU NHỌN (ROUNDED-TIP POLYGON)
+// ==============================================================================
+function traceRoundedPolygon(c, pts, cornerRadius = 3.5) {
+  const n = pts.length;
+  if (n < 3) return;
+  c.beginPath();
+  for (let i = 0; i < n; i++) {
+    const pPrev = pts[(i - 1 + n) % n];
+    const pCurr = pts[i];
+    const pNext = pts[(i + 1) % n];
+
+    const v1x = pPrev.x - pCurr.x, v1y = pPrev.y - pCurr.y;
+    const v2x = pNext.x - pCurr.x, v2y = pNext.y - pCurr.y;
+    const len1 = Math.hypot(v1x, v1y) || 1;
+    const len2 = Math.hypot(v2x, v2y) || 1;
+    const r = Math.min(cornerRadius, len1 * 0.38, len2 * 0.38);
+
+    const sx = pCurr.x + (v1x / len1) * r;
+    const sy = pCurr.y + (v1y / len1) * r;
+    const ex = pCurr.x + (v2x / len2) * r;
+    const ey = pCurr.y + (v2y / len2) * r;
+
+    if (i === 0) c.moveTo(sx, sy);
+    else c.lineTo(sx, sy);
+    c.quadraticCurveTo(pCurr.x, pCurr.y, ex, ey);
+  }
+  c.closePath();
+}
+
+function fillAndStrokeRoundedPart(c, pts, radius, fillCol, strokeCol, strokeW = 4.6) {
+  c.save();
+  c.lineJoin = 'round';
+  c.lineCap = 'round';
+  traceRoundedPolygon(c, pts, radius);
+  c.fillStyle = fillCol;
+  c.fill();
+  c.lineWidth = strokeW;
+  c.strokeStyle = strokeCol;
+  c.stroke();
+  c.restore();
+}
+
+// ==============================================================================
+// PHẦN I: HÀM VẼ 5 PETAL NGUYÊN TỐ (2–3 LỚP MÀU PHẲNG ĐỒNG TÂM CHUẨN FLORR.IO)
+// ==============================================================================
+function getPetalRarity(elementId) {
+  if (state.rarityMode >= 0) return RARITIES[state.rarityMode];
+  return RARITIES[THEMES[elementId].defaultRarity];
+}
+
+function drawPetalSlotBox(c, rarityObj) {
+  if (!state.showSlot) return;
+  c.save();
+  c.beginPath();
+  c.roundRect(-100, -100, 200, 200, 14);
+  c.fillStyle = rarityObj.stroke;
+  c.fill();
+
+  c.beginPath();
+  c.roundRect(-88, -88, 176, 176, 5);
+  c.fillStyle = rarityObj.bevel || rarityObj.stroke;
+  c.fill();
+
+  c.beginPath();
+  c.roundRect(-87, -87, 174, 174, 4);
+  c.fillStyle = rarityObj.fill;
+  c.fill();
+  c.restore();
+}
+
+function drawPetalLabel(c, text) {
+  if (!state.showSlot || !state.showLabel || !text) return;
+  c.save();
+  c.font = '800 34px "Ubuntu", system-ui, -apple-system, sans-serif';
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.lineJoin = 'round';
+  c.lineCap = 'round';
+
+  c.lineWidth = 8.0;
+  c.strokeStyle = '#080808';
+  c.strokeText(text, 0, 55);
+
+  c.fillStyle = '#FFFFFF';
+  c.fillText(text, 0, 55);
+  c.restore();
+}
+
+function traceStarPolygon(c, points, rOut, rIn, rotOffset = -Math.PI * 0.5) {
+  c.beginPath();
+  const total = points * 2;
+  for (let i = 0; i < total; i++) {
+    const r = (i % 2 === 0) ? rOut : rIn;
+    const a = rotOffset + (i * Math.PI) / points;
+    const x = Math.cos(a) * r;
+    const y = Math.sin(a) * r;
+    if (i === 0) c.moveTo(x, y);
+    else c.lineTo(x, y);
+  }
+  c.closePath();
+}
+
+// 1. PETAL SNOWFLAKE (PHA LÊ BĂNG 4 CÁNH ĐỒNG TÂM)
+function drawIceElementalPetal(c, t) {
+  const rot = state.animate ? Math.sin(t * 2.5) * 0.10 : 0;
+  c.save();
+  c.translate(0, -13);
+  c.rotate(rot);
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+
+  function drawCrystalPass(scaleFactor, color) {
+    c.save();
+    c.scale(scaleFactor, scaleFactor);
+    c.fillStyle = color;
+
+    traceStarPolygon(c, 4, 44, 16, Math.PI * 0.25);
+    c.fill();
+
+    for (let i = 0; i < 4; i++) {
+      c.save();
+      c.rotate(i * Math.PI * 0.5);
+      c.beginPath();
+      c.moveTo(10, -11);
+      c.lineTo(29, -21);
+      c.lineTo(25, -10);
+      c.lineTo(58, 0);
+      c.lineTo(25, 10);
+      c.lineTo(29, 21);
+      c.lineTo(10, 11);
+      c.closePath();
+      c.fill();
+      c.restore();
+    }
+    c.restore();
+  }
+
+  drawCrystalPass(1.0, '#5FB1BF');
+  drawCrystalPass(0.74, '#8AD3E3');
+
+  if (state.showSlot) {
+    c.fillStyle = '#FFFFFF';
+    for (let i = 0; i < 4; i++) {
+      c.save();
+      c.rotate(i * Math.PI * 0.5);
+      c.beginPath();
+      c.moveTo(15, 0);
+      c.lineTo(28, -4.0);
+      c.lineTo(41, 0);
+      c.lineTo(28, 4.0);
+      c.closePath();
+      c.fill();
+      c.restore();
+    }
+    traceStarPolygon(c, 4, 16, 7, 0);
+    c.fill();
+  }
+
+  c.restore();
+}
+
+// 2. PETAL FIRE (NGỌN LỬA 3 ĐỈNH 3 LỚP ĐỒNG TÂM)
+function drawFireElementalPetal(c, t) {
+  const sway = state.animate ? Math.sin(t * 4.2) * 2.8 : 0;
+  c.save();
+  c.translate(0, -12);
+  c.rotate(-0.16);
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+
+  function traceFlameShape(sc, yOff) {
+    c.save();
+    c.translate(0, yOff);
+    c.scale(sc, sc);
+    c.beginPath();
+    c.moveTo(0, 42);
+    c.bezierCurveTo(-38, 40, -54, 12, -40 + sway * 0.4, -14);
+    c.quadraticCurveTo(-25, 2, -19, 6);
+    c.bezierCurveTo(-22, -22, -8, -44, 4 + sway, -58);
+    c.bezierCurveTo(18 + sway * 0.6, -36, 25, -12, 18, 4);
+    c.quadraticCurveTo(28, -6, 40 - sway * 0.4, -20);
+    c.bezierCurveTo(54, 8, 40, 40, 0, 42);
+    c.closePath();
+    c.fill();
+    c.restore();
+  }
+
+  c.fillStyle = '#E8F56E';
+  traceFlameShape(1.0, 0);
+
+  c.fillStyle = '#FFFF8B';
+  traceFlameShape(0.82, 3);
+
+  c.fillStyle = '#FFFFFF';
+  traceFlameShape(0.54, 9);
+
+  for (const wisp of [
+    { x: -32, y: -32, rot: -0.35, sc: 1.0 },
+    { x:  34, y: -35, rot:  0.35, sc: 0.9 }
+  ]) {
+    c.save();
+    c.translate(wisp.x + sway * 0.4, wisp.y);
+    c.rotate(wisp.rot);
+    for (const pass of [
+      { s: wisp.sc * 1.25, col: '#E8F56E' },
+      { s: wisp.sc * 0.85, col: '#FFFF8B' }
+    ]) {
+      c.save();
+      c.scale(pass.s, pass.s);
+      c.beginPath();
+      c.moveTo(0, -11);
+      c.quadraticCurveTo(8, 0, 0, 9);
+      c.quadraticCurveTo(-8, 0, 0, -11);
+      c.closePath();
+      c.fillStyle = pass.col;
+      c.fill();
+      c.restore();
+    }
+    c.restore();
+  }
+
+  c.restore();
+}
+
+// 3. PETAL LIGHTNING (CHUẨN 100% ẢNH image_dccf41.png)
+function drawLightningElementalPetal(c, t) {
+  const pulse = state.animate ? 1 + Math.sin(t * 4.2) * 0.04 : 1;
+  c.save();
+  c.translate(0, -12);
+  c.scale(pulse, pulse);
+
+  traceStarPolygon(c, 10, 56.0, 29.0, -Math.PI * 0.5);
+  c.fillStyle = '#20C4B8';
+  c.fill();
+
+  traceStarPolygon(c, 10, 38.3, 19.8, -Math.PI * 0.5);
+  c.fillStyle = '#2AF2E5';
+  c.fill();
+
+  c.restore();
+}
+
+// 4. PETAL BOULDER (CHÙY ĐÁ ĐỊA NHAM)
+function drawEarthElementalPetal(c, t) {
+  const rot = state.animate ? Math.sin(t * 2.5) * 0.06 : 0;
+  c.save();
+  c.translate(0, -12);
+  c.rotate(rot);
+
+  function traceOctagon(r) {
+    c.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4 + Math.PI / 8;
+      const x = Math.cos(a) * r;
+      const y = Math.sin(a) * r;
+      if (i === 0) c.moveTo(x, y);
+      else c.lineTo(x, y);
+    }
+    c.closePath();
+  }
+
+  for (let i = 0; i < 4; i++) {
+    c.save();
+    c.rotate(Math.PI * 0.25 + i * Math.PI * 0.5);
+    c.beginPath();
+    c.moveTo(20, -15);
+    c.lineTo(57, 0);
+    c.lineTo(20, 15);
+    c.closePath();
+    c.fillStyle = '#755C3C';
+    c.fill();
+
+    c.beginPath();
+    c.moveTo(22, -9.5);
+    c.lineTo(48, 0);
+    c.lineTo(22, 9.5);
+    c.closePath();
+    c.fillStyle = '#C29D6B';
+    c.fill();
+    c.restore();
+  }
+
+  traceOctagon(38);
+  c.fillStyle = '#755C3C';
+  c.fill();
+
+  traceOctagon(31);
+  c.fillStyle = '#9A7C55';
+  c.fill();
+
+  if (state.showSlot) {
+    traceOctagon(17);
+    c.fillStyle = '#C29D6B';
+    c.fill();
+  }
+
+  c.restore();
+}
+
+// 5. PETAL ELEMENTAL (NGÔI SAO CẦU VỒNG 12 CÁNH VIỀN TRẮNG #FFFFFF ĐỒNG BỘ RỒNG CẦU VỒNG)
+function drawFusionElementalPetal(c, t) {
+  const spin = state.animate ? Math.sin(t * 2.4) * 0.12 : 0;
+  c.save();
+  c.translate(0, -12);
+  c.rotate(spin);
+
+  const nBands = RAINBOW_BANDS.length;
+
+  function drawRainbowStarLayer(rMajor, rMinor, rValley, isOuterWhiteBorder) {
+    const totalPoints = nBands * 2;
+    for (let i = 0; i < nBands; i++) {
+      const band = RAINBOW_BANDS[i];
+      const baseAngle = -Math.PI * 0.5 + (i * Math.PI * 2) / nBands;
+      const stepAngle = (Math.PI * 2) / (totalPoints * 2);
+
+      const a0 = baseAngle - stepAngle;
+      const aPeak1 = baseAngle;
+      const aMidValley = baseAngle + stepAngle;
+      const aPeak2 = baseAngle + stepAngle * 2;
+      const a1 = baseAngle + stepAngle * 3;
+
+      c.beginPath();
+      c.moveTo(0, 0);
+      c.lineTo(Math.cos(a0) * rValley, Math.sin(a0) * rValley);
+      c.lineTo(Math.cos(aPeak1) * rMajor, Math.sin(aPeak1) * rMajor);
+      c.lineTo(Math.cos(aMidValley) * rValley, Math.sin(aMidValley) * rValley);
+      c.lineTo(Math.cos(aPeak2) * rMinor, Math.sin(aPeak2) * rMinor);
+      c.lineTo(Math.cos(a1) * rValley, Math.sin(a1) * rValley);
+      c.closePath();
+
+      c.fillStyle = isOuterWhiteBorder ? '#FFFFFF' : band.fill;
+      c.fill();
+    }
+  }
+
+  // Lớp 1: Viền ngoài Trắng Tinh Khiết (#FFFFFF) đồng bộ với Rồng Cầu Vồng
+  drawRainbowStarLayer(57, 46, 27, true);
+  // Lớp 2: Lõi trong 6 sắc Cầu Vồng tươi sáng
+  drawRainbowStarLayer(44, 34, 20, false);
+
+  if (state.showSlot) {
+    traceStarPolygon(c, 6, 15.5, 7.5, -Math.PI * 0.5);
+    c.fillStyle = '#FFFFFF';
+    c.fill();
+  }
+
+  c.restore();
+}
+
+function drawElementalPetalCard(c, elementId, cx, cy, scale, t) {
+  const theme = THEMES[elementId];
+  const rarityObj = getPetalRarity(elementId);
+
+  c.save();
+  c.translate(cx, cy);
+  c.scale(scale, scale);
+
+  drawPetalSlotBox(c, rarityObj);
+
+  if (elementId === 1) drawIceElementalPetal(c, t);
+  else if (elementId === 2) drawFireElementalPetal(c, t);
+  else if (elementId === 3) drawLightningElementalPetal(c, t);
+  else if (elementId === 4) drawEarthElementalPetal(c, t);
+  else drawFusionElementalPetal(c, t);
+
+  drawPetalLabel(c, theme.petalName);
+
+  c.restore();
+}
+
+// ==============================================================================
+// PHẦN II: HÀM VẼ 5 CON RỒNG WYVERN
+// ==============================================================================
+function drawCrescents(c, xHi, xLo, halfFn, k, colorOrArray, gap = 9) {
+  let xc = xHi;
+  let idx = 0;
+  while (xc > xLo) {
+    const A = halfFn(xc) * k - 1.5;
+    if (A < 3.5) break;
+    const Bf = A * -0.38;
+    const Tk = Math.max(3.5, A * 0.28);
+    const N = 14;
+    const pt = (u, inner) => {
+      const q = 1 - u * u;
+      return [xc + Bf * q - (inner ? Tk * q : 0), u * A];
+    };
+    c.beginPath();
+    for (let i = 0; i <= N; i++) {
+      const [x, y] = pt(-1 + (2 * i) / N, false);
+      if (i) c.lineTo(x, y);
+      else c.moveTo(x, y);
+    }
+    for (let i = N; i >= 0; i--) {
+      const [x, y] = pt(-1 + (2 * i) / N, true);
+      c.lineTo(x, y);
+    }
+    c.closePath();
+    c.fillStyle = Array.isArray(colorOrArray)
+      ? colorOrArray[idx % colorOrArray.length]
+      : colorOrArray;
+    c.fill();
+    xc -= Tk * 2.25 + gap;
+    idx++;
+  }
+}
+
+// Vẽ các lớp vảy cong Cầu Vồng xếp chồng mượt mà (Scalloped Rainbow Scale Plates)
+function fillCurvedRainbowScales(c, xMin, xMax, yMax, bandIndices) {
+  const count = bandIndices.length;
+  const step = (xMax - xMin) / count;
+  for (let i = 0; i < count; i++) {
+    const band = RAINBOW_BANDS[bandIndices[i]];
+    const xLeft = xMin + i * step - 22;
+    const xRight = xMin + (i + 1) * step + 14;
+    c.beginPath();
+    c.moveTo(xRight, -yMax);
+    c.lineTo(xLeft + 18, -yMax);
+    c.quadraticCurveTo(xLeft - 18, 0, xLeft + 18, yMax);
+    c.lineTo(xRight, yMax);
+    c.closePath();
+    c.fillStyle = band.fill;
+    c.fill();
+
+    if (i > 0) {
+      c.beginPath();
+      c.moveTo(xLeft + 22, -yMax);
+      c.quadraticCurveTo(xLeft - 14, 0, xLeft + 22, yMax);
+      c.lineWidth = 5.0;
+      c.strokeStyle = band.shade;
+      c.stroke();
+    }
+  }
+}
+
+const torsoHalfWidth = (x) => {
+  const u = (x + 27) / 91;
+  return Math.abs(u) < 1 ? 46 * Math.sqrt(1 - u * u) : 0;
+};
+
+const neckHalfWidth = (x) => {
+  if (x < 20 || x > 122) return 0;
+  return 26;
+};
+
+const tailHalfWidth = (x) => {
+  if (x < -158 || x > 66) return 0;
+  const u = (x + 158) / 224;
+  return 4.5 + 30.5 * Math.pow(u, 0.82);
+};
+
+// ==============================================================================
+// GAI SỐNG LƯNG GIỌT NƯỚC BO TRÒN ĐẦU (CHUẨN ẢNH 3 & ẢNH 4)
+// ==============================================================================
+const FUSION_SPINE_COLORS = ['#FFFFFF', '#FFE65D', '#8AD3E3', '#FF8E8E'];
+
+function drawDorsalScute(c, x, y, len, wid, theme, spineIndex = 0) {
+  if (!state.showSlot) return;
+
+  c.save();
+  c.translate(x, y);
+
+  const fillCol = theme.element === 'fusion'
+    ? FUSION_SPINE_COLORS[spineIndex % FUSION_SPINE_COLORS.length]
+    : theme.accent;
+
+  c.beginPath();
+  c.moveTo(len * 1.12, 0);
+  c.quadraticCurveTo(len * 0.25, -wid * 1.42, -len * 1.18, 0);
+  c.quadraticCurveTo(len * 0.25,  wid * 1.42,  len * 1.12, 0);
+  c.closePath();
+
+  c.fillStyle = fillCol;
+  c.fill();
+  c.restore();
+}
+
+// ==============================================================================
+// 1. ĐUÔI RỒNG (CÓ VIỀN NGOÀI RÕ NÉT + SỐNG ĐUÔI CHẠY SÂU VÀO GẦM THÂN `x = 92`)
+// ==============================================================================
+function traceTailHullPath(c) {
+  c.beginPath();
+  c.moveTo(64, -34);
+  c.bezierCurveTo(10, -28, -75, -18, -158, -5);
+  c.arc(-158, 0, 5, -Math.PI * 0.5, Math.PI * 0.5, false);
+  c.bezierCurveTo(-75, 18, 10, 28, 64, 34);
+  c.arc(64, 0, 34, Math.PI * 0.5, -Math.PI * 0.5, true);
+  c.closePath();
+}
+
+function drawDragonTail(c, theme, w) {
+  const tailSwing = state.animate ? 0.13 * Math.sin(w * 0.5 - 1.0) : 0;
+
+  c.save();
+  c.translate(-102, 0);
+  c.rotate(tailSwing);
+  c.translate(-60, 0);
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+
+  // --- A. VÂY / CHÙY / GAI BÊN SƯỜN ĐUÔI (CÓ BORDER & BO TRÒN ĐẦU NHỌN!) ---
+  if (theme.element === 'ice') {
+    const iceTailFins = [
+      { x: -102, y: 10, rx: 14, ry: 6.5, ang: 0.55 },
+      { x: -124, y:  8, rx: 16, ry: 7.2, ang: 0.48 },
+      { x: -146, y:  5, rx: 19, ry: 8.0, ang: 0.36 }
+    ];
+    for (const f of iceTailFins) {
+      for (const dir of [-1, 1]) {
+        c.save();
+        c.translate(f.x, dir * f.y);
+        c.rotate(dir * f.ang);
+        c.beginPath();
+        c.ellipse(-f.rx * 0.45, 0, f.rx, f.ry, 0, 0, Math.PI * 2);
+        c.fillStyle = theme.M;
+        c.fill();
+        c.lineWidth = 4.6;
+        c.strokeStyle = theme.D;
+        c.stroke();
+        c.restore();
+      }
+    }
+  } else if (theme.element === 'fire') {
+    const fireTailClubs = [
+      { x: -116, y:  9, rx: 15, ry: 7.5, ang: 0.58 },
+      { x: -142, y:  6, rx: 21, ry: 10.2, ang: 0.38 }
+    ];
+    for (const cl of fireTailClubs) {
+      for (const dir of [-1, 1]) {
+        c.save();
+        c.translate(cl.x, dir * cl.y);
+        c.rotate(dir * cl.ang);
+        c.beginPath();
+        c.ellipse(-cl.rx * 0.4, 0, cl.rx, cl.ry, 0, 0, Math.PI * 2);
+        c.fillStyle = '#B3AFAF';
+        c.fill();
+        c.lineWidth = 4.6;
+        c.strokeStyle = theme.D;
+        c.stroke();
+        c.restore();
+      }
+    }
+  } else if (theme.element === 'lightning') {
+    const boltBarbs = [
+      { x: -35,  y: 18, len: 22 },
+      { x: -82,  y: 13, len: 24 },
+      { x: -126, y:  8, len: 26 }
+    ];
+    for (const bb of boltBarbs) {
+      for (const dir of [-1, 1]) {
+        fillAndStrokeRoundedPart(
+          c,
+          [
+            { x: bb.x + 10, y: dir * (bb.y - 4) },
+            { x: bb.x - bb.len, y: dir * (bb.y + 15) },
+            { x: bb.x - 8, y: dir * (bb.y - 4) }
+          ],
+          3.8,
+          '#FFFFFF',
+          theme.D,
+          4.4
+        );
+      }
+    }
+  } else if (theme.element === 'earth') {
+    const earthSpikes = [
+      { x:   8, y: 22, s: 1.00 },
+      { x: -44, y: 17, s: 0.92 },
+      { x: -94, y: 12, s: 0.84 }
+    ];
+    for (const sp of earthSpikes) {
+      for (const dir of [-1, 1]) {
+        fillAndStrokeRoundedPart(
+          c,
+          [
+            { x: sp.x + 12 * sp.s, y: dir * (sp.y - 4) },
+            { x: sp.x - 8 * sp.s,  y: dir * (sp.y + 18 * sp.s) },
+            { x: sp.x - 14 * sp.s, y: dir * (sp.y - 4) }
+          ],
+          4.0,
+          theme.hornFill,
+          theme.D,
+          4.4
+        );
+      }
+    }
+  } else {
+    // 5. Rồng Cầu Vồng: Vây đuôi bầu dục bo tròn mang sắc Lục -> Lam -> Tím với Border Trắng #FFFFFF
+    const rainbowTailFins = [
+      { x: -64,  y: 14, rx: 15, ry: 7.0, ang: 0.50, col: RAINBOW_BANDS[3].fill },
+      { x: -106, y: 10, rx: 17, ry: 7.5, ang: 0.44, col: RAINBOW_BANDS[4].fill },
+      { x: -142, y:  6, rx: 19, ry: 8.2, ang: 0.36, col: RAINBOW_BANDS[5].fill }
+    ];
+    for (const rf of rainbowTailFins) {
+      for (const dir of [-1, 1]) {
+        c.save();
+        c.translate(rf.x, dir * rf.y);
+        c.rotate(dir * rf.ang);
+        c.beginPath();
+        c.ellipse(-rf.rx * 0.4, 0, rf.rx, rf.ry, 0, 0, Math.PI * 2);
+        c.fillStyle = rf.col;
+        c.fill();
+        c.lineWidth = 4.6;
+        c.strokeStyle = theme.D; // #FFFFFF
+        c.stroke();
+        c.restore();
+      }
+    }
+  }
+
+  // --- B. CHÓP ĐUÔI BO TRÒN ĐẦU NHỌN CÓ VIỀN TẠI (-156, 0) ---
+  c.save();
+  c.translate(-156, 0);
+  if (theme.element === 'ice') {
+    fillAndStrokeRoundedPart(
+      c,
+      [
+        { x: 14, y: 0 },
+        { x: -4, y: -8 },
+        { x: -28, y: 0 },
+        { x: -4, y: 8 }
+      ],
+      3.5,
+      '#FFFFFF',
+      theme.D,
+      4.5
+    );
+  } else if (theme.element === 'lightning') {
+    fillAndStrokeRoundedPart(
+      c,
+      [
+        { x: 16, y: 0 },
+        { x: -2, y: -19 },
+        { x: -7, y: -8 },
+        { x: -38, y: 0 },
+        { x: -7, y: 8 },
+        { x: -2, y: 19 }
+      ],
+      3.2,
+      '#FFFFFF',
+      theme.D,
+      4.5
+    );
+  } else if (theme.element === 'earth') {
+    fillAndStrokeRoundedPart(
+      c,
+      [
+        { x: 18, y: -11 },
+        { x: -2, y: -19 },
+        { x: -24, y: -16 },
+        { x: -34, y: 0 },
+        { x: -24, y: 16 },
+        { x: -2, y: 19 },
+        { x: 18, y: 11 }
+      ],
+      4.5,
+      '#C29D6B',
+      theme.D,
+      4.6
+    );
+  } else if (theme.element === 'fusion') {
+    // Chóp đuôi Vàng Kim (#FFE65D) bo tròn bên trong Border Trắng (#FFFFFF)
+    fillAndStrokeRoundedPart(
+      c,
+      [
+        { x: 14, y: 0 },
+        { x: -5, y: -10 },
+        { x: -32, y: 0 },
+        { x: -5, y: 10 }
+      ],
+      4.0,
+      '#FFE65D',
+      theme.D, // #FFFFFF
+      4.6
+    );
+  }
+  c.restore();
+
+  // --- C. THÂN ĐUÔI CHÍNH & DẢI SỐNG ĐUÔI KÉO SÂU VÀO GẦM THÂN (`x = 92`) ---
+  traceTailHullPath(c);
+  c.fillStyle = theme.L;
+  c.fill();
+
+  c.save();
+  traceTailHullPath(c);
+  c.clip();
+
+  if (theme.element === 'fusion') {
+    fillCurvedRainbowScales(c, -162, 96, 40, [5, 4, 3]);
+  } else if (state.showSlot) {
+    drawCrescents(c, 52, -135, tailHalfWidth, 0.76, theme.M, 9);
+  }
+
+  if (state.showSlot) {
+    c.beginPath();
+    c.moveTo(92, -12.5);
+    c.quadraticCurveTo(-30, -9.5, -160, -3.2);
+    c.lineTo(-160, 3.2);
+    c.quadraticCurveTo(-30, 9.5, 92, 12.5);
+    c.closePath();
+    c.fillStyle = theme.ridge;
+    c.fill();
+  }
+
+  if (state.showSlot && theme.element === 'fire') {
+    const fireTailRidgeSpikes = [
+      { x:  48, y: 10.5, s: 0.90 },
+      { x:  18, y:  9.8, s: 0.82 },
+      { x: -12, y:  9.0, s: 0.74 },
+      { x: -42, y:  8.0, s: 0.64 },
+      { x: -72, y:  6.8, s: 0.54 },
+      { x: -98, y:  5.5, s: 0.45 }
+    ];
+    for (const rs of fireTailRidgeSpikes) {
+      for (const dir of [-1, 1]) {
+        traceRoundedPolygon(
+          c,
+          [
+            { x: rs.x + 7 * rs.s, y: dir * (rs.y - 2) },
+            { x: rs.x - 9 * rs.s, y: dir * (rs.y + 10 * rs.s) },
+            { x: rs.x - 5 * rs.s, y: dir * (rs.y - 2) }
+          ],
+          2.2
+        );
+        c.fillStyle = '#B3AFAF';
+        c.fill();
+      }
+    }
+  }
+  c.restore();
+
+  // Viền ngoài thân đuôi sắc nét (Rồng Cầu Vồng = #FFFFFF)
+  traceTailHullPath(c);
+  c.lineWidth = 5.4;
+  c.strokeStyle = theme.D;
+  c.stroke();
+
+  const tailSpines = [
+    { x:  36, l: 8.6, w: 4.1 },
+    { x:  10, l: 7.8, w: 3.8 },
+    { x: -16, l: 7.0, w: 3.4 },
+    { x: -42, l: 6.2, w: 3.0 },
+    { x: -68, l: 5.5, w: 2.6 },
+    { x: -94, l: 4.8, w: 2.3 }
+  ];
+  for (let i = 0; i < tailSpines.length; i++) {
+    const s = tailSpines[i];
+    drawDorsalScute(c, s.x, 0, s.l, s.w, theme, i + 2);
+  }
+
+  c.restore();
+}
+
+// ==============================================================================
+// 2. CHÂN SAU RỒNG & MÓNG CHÂN BO TRÒN CÓ VIỀN
+// ==============================================================================
+function drawDragonHindLeg(c, theme, dir, w) {
+  const stepX = state.animate ? dir * 12 * Math.sin(w) : 0;
+  const stepRot = state.animate ? dir * 0.06 * Math.sin(w) : 0;
+
+  c.save();
+  c.translate(-46 + stepX, dir * 36);
+  c.scale(1, dir);
+  c.rotate(stepRot);
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+
+  const legFill = theme.element === 'fusion' ? RAINBOW_BANDS[3].fill : theme.L;
+
+  const footClaws = [
+    { x: 22, y: 20, ang: 0.22, len: 10, w: 3.5 },
+    { x: 20, y: 27, ang: 0.38, len: 10, w: 3.5 },
+    { x: 15, y: 33, ang: 0.52, len:  9, w: 3.2 }
+  ];
+  for (const fc of footClaws) {
+    c.save();
+    c.translate(fc.x, fc.y);
+    c.rotate(fc.ang);
+    fillAndStrokeRoundedPart(
+      c,
+      [
+        { x: -2, y: -fc.w },
+        { x: fc.len, y: 0 },
+        { x: -2, y: fc.w }
+      ],
+      2.4,
+      theme.clawFill,
+      theme.D,
+      3.8
+    );
+    c.restore();
+  }
+
+  c.beginPath();
+  c.ellipse(-6, 12, 24, 16, 0.35, 0, Math.PI * 2);
+  c.fillStyle = legFill;
+  c.fill();
+  c.lineWidth = 5.2;
+  c.strokeStyle = theme.D;
+  c.stroke();
+
+  c.restore();
+}
+
+// ==============================================================================
+// 3. ĐÔI CÁNH-TAY RỒNG WYVERN
+// ==============================================================================
+function drawWingHandClaws(c, wristX, wristY, dir, theme) {
+  c.save();
+  c.translate(wristX, wristY);
+  c.scale(1, dir);
+
+  const claws = [
+    { x: 3, y: -3, ang: 0.12, len: 20, w: 5.2 },
+    { x: 1, y:  6, ang: 0.52, len: 16, w: 4.5 }
+  ];
+  for (const cl of claws) {
+    c.save();
+    c.translate(cl.x, cl.y);
+    c.rotate(cl.ang);
+    fillAndStrokeRoundedPart(
+      c,
+      [
+        { x: -3, y: -cl.w },
+        { x: cl.len, y: 0 },
+        { x: -3, y: cl.w }
+      ],
+      3.0,
+      theme.clawFill,
+      theme.hornStroke,
+      4.2
+    );
+    c.restore();
+  }
+
+  c.restore();
+}
+
+function drawWyvernWingArms(c, theme, flap, styleMode) {
+  for (const dir of [-1, 1]) {
+    c.save();
+    c.translate(30, dir * 22);
+    c.rotate(dir * flap);
+    c.translate(-30, -dir * 22);
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+
+    const root   = { x: 30,   y: dir * 22 };
+    const elbow  = { x: -4,   y: dir * 68 };
+    const wrist  = styleMode === 1 ? { x: 48, y: dir * 134 } : { x: 28, y: dir * 136 };
+    const tipOut = styleMode === 1 ? { x: -150, y: dir * 148 } : { x: -146, y: dir * 144 };
+    const tipMid = styleMode === 1 ? { x: -160, y: dir * 104 } : { x: -152, y: dir * 96 };
+    const tipIn  = styleMode === 1 ? { x: -136, y: dir * 62 }  : { x: -130, y: dir * 56 };
+    const flank  = { x: -94,  y: dir * 24 };
+
+    function traceWingSilhouette() {
+      c.beginPath();
+      c.moveTo(root.x, root.y);
+      if (styleMode === 1) {
+        c.lineTo(elbow.x, elbow.y);
+        c.quadraticCurveTo(20, dir * 104, wrist.x, wrist.y);
+        c.bezierCurveTo(6, dir * 150, -76, dir * 156, tipOut.x, tipOut.y);
+      } else {
+        c.quadraticCurveTo(48, dir * 82, wrist.x, wrist.y);
+        c.bezierCurveTo(-12, dir * 148, -82, dir * 150, tipOut.x, tipOut.y);
+      }
+
+      if (theme.element === 'ice') {
+        c.lineTo(-132, dir * 124);
+        c.lineTo(tipMid.x, tipMid.y);
+        c.lineTo(-124, dir * 82);
+        c.lineTo(tipIn.x, tipIn.y);
+        c.lineTo(-106, dir * 44);
+        c.lineTo(flank.x, flank.y);
+      } else if (theme.element === 'lightning') {
+        c.lineTo(-126, dir * 128);
+        c.lineTo(-164, dir * 116);
+        c.lineTo(-128, dir * 98);
+        c.lineTo(tipMid.x, tipMid.y);
+        c.lineTo(-120, dir * 80);
+        c.lineTo(tipIn.x, tipIn.y);
+        c.lineTo(-104, dir * 42);
+        c.lineTo(flank.x, flank.y);
+      } else {
+        c.quadraticCurveTo(-134, dir * 120, tipMid.x, tipMid.y);
+        c.quadraticCurveTo(-126, dir * 78,  tipIn.x,  tipIn.y);
+        c.quadraticCurveTo(-108, dir * 42,  flank.x,  flank.y);
+      }
+      c.closePath();
+    }
+
+    // 1. Nền màng cánh chính
+    traceWingSilhouette();
+    c.fillStyle = theme.element === 'fusion' ? RAINBOW_BANDS[0].fill : theme.wingMembrane;
+    c.fill();
+
+    // 2. Phân khoang màng cánh theo giải phẫu xương ngón cánh
+    c.save();
+    traceWingSilhouette();
+    c.clip();
+
+    if (theme.element === 'fusion') {
+      // Khoang giữa: Lục Ngọc #7EEF6D
+      c.beginPath();
+      c.moveTo(wrist.x, wrist.y);
+      c.quadraticCurveTo(-52, dir * 124, tipMid.x, tipMid.y);
+      c.lineTo(-170, dir * 50);
+      c.lineTo(flank.x, flank.y);
+      c.lineTo(root.x, root.y);
+      c.closePath();
+      c.fillStyle = RAINBOW_BANDS[3].fill;
+      c.fill();
+
+      // Khoang ngoài: Cam Hổ Phách #FFA94D
+      c.beginPath();
+      c.moveTo(wrist.x, wrist.y);
+      c.bezierCurveTo(-10, dir * 140, -80, dir * 140, tipOut.x, tipOut.y);
+      c.lineTo(tipMid.x, tipMid.y);
+      c.quadraticCurveTo(-52, dir * 124, wrist.x, wrist.y);
+      c.closePath();
+      c.fillStyle = RAINBOW_BANDS[1].fill;
+      c.fill();
+
+      // Khoang trong cùng: Lam Băng #4DD9E8
+      c.beginPath();
+      c.moveTo(root.x, root.y);
+      c.lineTo(elbow.x, elbow.y);
+      c.lineTo(wrist.x, wrist.y);
+      c.quadraticCurveTo(-45, dir * 94, tipIn.x, tipIn.y);
+      c.lineTo(flank.x, flank.y);
+      c.closePath();
+      c.fillStyle = RAINBOW_BANDS[4].fill;
+      c.fill();
+    } else {
+      c.beginPath();
+      c.moveTo(root.x, root.y);
+      c.lineTo(elbow.x, elbow.y);
+      c.lineTo(wrist.x, wrist.y);
+      c.quadraticCurveTo(-45, dir * 94, tipIn.x, tipIn.y);
+      c.lineTo(flank.x, flank.y);
+      c.closePath();
+      c.fillStyle = theme.wingInner;
+      c.fill();
+    }
+    c.restore();
+
+    // 3. Viền ngoài màng cánh (Rồng Cầu Vồng = Trắng #FFFFFF)
+    traceWingSilhouette();
+    c.lineWidth = 5.6;
+    c.strokeStyle = theme.D;
+    c.stroke();
+
+    // 4. Hai nan xương ngón cánh uốn cong
+    c.save();
+    traceWingSilhouette();
+    c.clip();
+    for (const strut of [
+      { cx: -52, cy: dir * 124, tx: tipMid.x, ty: tipMid.y, wOut: 7.6, wIn: 3.8 },
+      { cx: -45, cy: dir * 94,  tx: tipIn.x,  ty: tipIn.y,  wOut: 7.0, wIn: 3.4 }
+    ]) {
+      c.beginPath();
+      c.moveTo(wrist.x, wrist.y);
+      c.quadraticCurveTo(strut.cx, strut.cy, strut.tx, strut.ty);
+      c.lineWidth = strut.wOut;
+      c.strokeStyle = theme.D; // #FFFFFF cho Rồng Cầu Vồng
+      c.stroke();
+      c.lineWidth = strut.wIn;
+      c.strokeStyle = theme.wingBone; // #FFE65D vàng kim bên trong viền trắng
+      c.stroke();
+    }
+    c.restore();
+
+    // 5. Khung xương cánh-tay chính phía trước
+    c.beginPath();
+    c.moveTo(root.x, root.y);
+    if (styleMode === 1) {
+      c.lineTo(elbow.x, elbow.y);
+      c.quadraticCurveTo(20, dir * 104, wrist.x, wrist.y);
+    } else {
+      c.quadraticCurveTo(48, dir * 82, wrist.x, wrist.y);
+    }
+    c.lineWidth = 11.5;
+    c.strokeStyle = theme.D; // #FFFFFF cho Rồng Cầu Vồng
+    c.stroke();
+    c.lineWidth = 6.0;
+    c.strokeStyle = theme.element === 'fusion' ? RAINBOW_BANDS[2].fill : theme.L;
+    c.stroke();
+
+    // 6. Móng vuốt cổ tay cánh (có border #FFFFFF + bo tròn đầu nhọn)
+    drawWingHandClaws(c, wrist.x, wrist.y, dir, theme);
+
+    c.restore();
+  }
+}
+
+function drawDragonWings(c, theme, w) {
+  const flap = state.animate ? Math.sin(w * 0.85) * 0.055 : 0;
+  drawWyvernWingArms(c, theme, flap, state.wingStyle);
+}
+
+// ==============================================================================
+// 4. THÂN & CỔ RỒNG CÓ BORDER RÕ NÉT (RỒNG CẦU VỒNG = VIỀN TRẮNG #FFFFFF)
+// ==============================================================================
+function traceTorsoPath(c, pad = 0) {
+  c.beginPath();
+  c.ellipse(-27, 0, 91 + pad, 48 + pad, 0, 0, Math.PI * 2);
+}
+
+function traceNeckPath(c, pad = 0) {
+  const rLeft = 27 + pad;
+  const rRight = 24 + pad;
+  c.beginPath();
+  c.moveTo(22, -rLeft);
+  c.lineTo(94, -rRight);
+  c.arc(94, 0, rRight, -Math.PI * 0.5, Math.PI * 0.5, false);
+  c.lineTo(22, rLeft);
+  c.arc(22, 0, rLeft, Math.PI * 0.5, -Math.PI * 0.5, false);
+  c.closePath();
+}
+
+function drawDragonBodyAndNeck(c, theme) {
+  c.save();
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+
+  if (state.showSlot && theme.element === 'earth') {
+    const flankSpikes = [
+      { x:  12, y: 40, s: 1.00 },
+      { x: -16, y: 45, s: 1.08 },
+      { x: -46, y: 45, s: 1.05 },
+      { x: -74, y: 38, s: 0.92 }
+    ];
+    for (const sp of flankSpikes) {
+      for (const dir of [-1, 1]) {
+        fillAndStrokeRoundedPart(
+          c,
+          [
+            { x: sp.x + 11 * sp.s, y: dir * (sp.y - 4) },
+            { x: sp.x - 4 * sp.s,  y: dir * (sp.y + 19 * sp.s) },
+            { x: sp.x - 13 * sp.s, y: dir * (sp.y - 4) }
+          ],
+          4.2,
+          theme.hornFill,
+          theme.D,
+          4.4
+        );
+      }
+    }
+  }
+
+  // Viền ngoài của Body & Cổ (Rồng Cầu Vồng = #FFFFFF)
+  traceTorsoPath(c, 5.2);
+  c.fillStyle = theme.D;
+  c.fill();
+
+  traceNeckPath(c, 5.2);
+  c.fillStyle = theme.D;
+  c.fill();
+
+  // 1. Lõi Body
+  traceTorsoPath(c, 0);
+  c.fillStyle = theme.L;
+  c.fill();
+
+  c.save();
+  traceTorsoPath(c, 0);
+  c.clip();
+  if (theme.element === 'fusion') {
+    fillCurvedRainbowScales(c, -122, 68, 52, [4, 3, 2, 1]);
+  } else if (state.showSlot) {
+    drawCrescents(c, 36, -106, torsoHalfWidth, 0.78, theme.M, 9);
+  }
+  c.restore();
+
+  // 2. Lõi Cổ
+  traceNeckPath(c, 0);
+  c.fillStyle = theme.L;
+  c.fill();
+
+  c.save();
+  traceNeckPath(c, 0);
+  c.clip();
+  if (theme.element === 'fusion') {
+    fillCurvedRainbowScales(c, 16, 120, 30, [2, 1, 0]);
+  } else if (state.showSlot) {
+    drawCrescents(c, 106, 30, neckHalfWidth, 0.76, theme.M, 7);
+  }
+  c.restore();
+
+  // Dải sống lưng vuốt tròn kéo kịch về cuối thân (-122)
+  if (state.showSlot) {
+    c.save();
+    c.beginPath();
+    c.ellipse(-27, 0, 91, 48, 0, 0, Math.PI * 2);
+    c.rect(20, -27, 98, 54);
+    c.clip();
+
+    c.beginPath();
+    c.moveTo(-122, -11.5);
+    c.quadraticCurveTo(-10, -16.5, 102, -10.0);
+    c.arc(102, 0, 10.0, -Math.PI * 0.5, Math.PI * 0.5, false);
+    c.quadraticCurveTo(-10, 16.5, -122, 11.5);
+    c.closePath();
+    c.fillStyle = theme.ridge;
+    c.fill();
+    c.restore();
+  }
+
+  if (state.showSlot && theme.element === 'fire') {
+    const ridgeSpikes = [
+      { x:  66, y: 12.0, s: 0.88 },
+      { x:  38, y: 14.0, s: 0.96 },
+      { x:  10, y: 15.2, s: 1.04 },
+      { x: -18, y: 15.2, s: 1.02 },
+      { x: -46, y: 14.0, s: 0.92 },
+      { x: -74, y: 12.5, s: 0.84 },
+      { x: -100, y: 11.0, s: 0.74 }
+    ];
+    for (const rs of ridgeSpikes) {
+      for (const dir of [-1, 1]) {
+        traceRoundedPolygon(
+          c,
+          [
+            { x: rs.x + 8 * rs.s,  y: dir * (rs.y - 2) },
+            { x: rs.x - 10 * rs.s, y: dir * (rs.y + 11 * rs.s) },
+            { x: rs.x - 6 * rs.s,  y: dir * (rs.y - 2) }
+          ],
+          2.4
+        );
+        c.fillStyle = '#B3AFAF';
+        c.fill();
+      }
+    }
+  }
+
+  const dorsalSpines = [
+    { x:   84, l: 8.4,  w: 3.9 },
+    { x:   58, l: 9.0,  w: 4.2 },
+    { x:   30, l: 9.8,  w: 4.5 },
+    { x:    0, l: 10.5, w: 4.8 },
+    { x:  -30, l: 10.5, w: 4.8 },
+    { x:  -58, l: 9.6,  w: 4.4 },
+    { x:  -84, l: 8.8,  w: 4.1 },
+    { x: -108, l: 8.0,  w: 3.8 }
+  ];
+  for (let i = 0; i < dorsalSpines.length; i++) {
+    const s = dorsalSpines[i];
+    drawDorsalScute(c, s.x, 0, s.l, s.w, theme, i);
+  }
+
+  c.restore();
+}
+
+// ==============================================================================
+// 5. ĐẦU RỒNG & CẶP ĐẠI SỪNG (VIỀN TRẮNG #FFFFFF TRÊN RỒNG CẦU VỒNG)
+// ==============================================================================
+function traceSkullPath(c, pad = 0) {
+  c.beginPath();
+  c.moveTo(76 + pad, 0);
+  c.bezierCurveTo(76 + pad, -(9 + pad * 0.6), 72 + pad, -(14 + pad * 0.8), 64 + pad * 0.6, -(16 + pad));
+  c.bezierCurveTo(48, -(18 + pad), 28, -(19 + pad), 12, -(30 + pad));
+  c.bezierCurveTo(2, -(35 + pad), -10, -(37 + pad), -24, -(35 + pad));
+  c.lineTo(-42 - pad * 0.7, -(25 + pad * 0.8));
+  c.quadraticCurveTo(-34 - pad * 0.6, -14, -34 - pad * 0.6, 0);
+  c.quadraticCurveTo(-34 - pad * 0.6, 14, -42 - pad * 0.7, 25 + pad * 0.8);
+  c.lineTo(-24, 35 + pad);
+  c.bezierCurveTo(-10, 37 + pad, 2, 35 + pad, 12, 30 + pad);
+  c.bezierCurveTo(28, 19 + pad, 48, 18 + pad, 64 + pad * 0.6, 16 + pad);
+  c.bezierCurveTo(72 + pad, 14 + pad * 0.8, 76 + pad, 9 + pad * 0.6, 76 + pad, 0);
+  c.closePath();
+}
+
+function drawRoundedMainHorn(c, dir, fillCol, strokeCol) {
+  c.save();
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+  c.beginPath();
+  c.moveTo(-10, dir * 18);
+  c.bezierCurveTo(-34, dir * 42, -68, dir * 52, -96, dir * 46);
+  c.quadraticCurveTo(-106, dir * 43, -100, dir * 36);
+  c.bezierCurveTo(-76, dir * 28, -48, dir * 21, -28, dir * 8);
+  c.closePath();
+  c.fillStyle = fillCol;
+  c.fill();
+  c.lineWidth = 5.0;
+  c.strokeStyle = strokeCol;
+  c.stroke();
+  c.restore();
+}
+
+function drawDragonHead(c, theme, w) {
+  const headNod = state.animate ? 0.06 * Math.sin(w * 0.5 + 0.8) : 0;
+
+  c.save();
+  c.translate(98, 0);
+  c.rotate(headNod);
+  c.translate(36, 0);
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+
+  // --- 1. CẶP ĐẠI SỪNG RỒNG & SỪNG PHỤ GÒ MÁ ---
+  for (const dir of [-1, 1]) {
+    if (theme.element === 'ice') {
+      fillAndStrokeRoundedPart(
+        c,
+        [
+          { x: -12, y: dir * 24 },
+          { x: -42, y: dir * 46 },
+          { x: -34, y: dir * 27 },
+          { x: -64, y: dir * 44 },
+          { x: -30, y: dir * 16 }
+        ],
+        3.6,
+        '#FFFFFF',
+        theme.D,
+        4.6
+      );
+      drawRoundedMainHorn(c, dir, theme.hornFill, theme.D);
+
+    } else if (theme.element === 'fire') {
+      fillAndStrokeRoundedPart(
+        c,
+        [
+          { x: -12, y: dir * 24 },
+          { x: -35, y: dir * 54 },
+          { x: -48, y: dir * 24 }
+        ],
+        4.2,
+        '#B3AFAF',
+        theme.D,
+        4.6
+      );
+      drawRoundedMainHorn(c, dir, '#B3AFAF', theme.D);
+
+    } else if (theme.element === 'lightning') {
+      fillAndStrokeRoundedPart(
+        c,
+        [
+          { x: -14, y: dir * 25 },
+          { x: -38, y: dir * 47 },
+          { x: -34, y: dir * 32 },
+          { x: -62, y: dir * 46 },
+          { x: -28, y: dir * 18 }
+        ],
+        3.5,
+        '#FFFFFF',
+        theme.D,
+        4.6
+      );
+      drawRoundedMainHorn(c, dir, '#FFFFFF', theme.D);
+
+    } else if (theme.element === 'earth') {
+      fillAndStrokeRoundedPart(
+        c,
+        [
+          { x: 26, y: dir * 18 },
+          { x: 16, y: dir * 35 },
+          { x:  2, y: dir * 25 }
+        ],
+        3.8,
+        theme.hornFill,
+        theme.D,
+        4.6
+      );
+      fillAndStrokeRoundedPart(
+        c,
+        [
+          { x: -8,  y: dir * 20 },
+          { x: -26, y: dir * 48 },
+          { x: -74, y: dir * 52 },
+          { x: -90, y: dir * 36 },
+          { x: -58, y: dir * 18 },
+          { x: -26, y: dir * 8 }
+        ],
+        4.8,
+        theme.hornFill,
+        theme.D,
+        4.8
+      );
+
+    } else {
+      // 5. RỒNG CẦU VỒNG: Sừng phụ Lam Băng (#4DD9E8) & Đại sừng Vàng Kim (#FFE65D) với Border Trắng (#FFFFFF)!
+      fillAndStrokeRoundedPart(
+        c,
+        [
+          { x: -12, y: dir * 24 },
+          { x: -36, y: dir * 50 },
+          { x: -48, y: dir * 22 }
+        ],
+        4.2,
+        RAINBOW_BANDS[4].fill,
+        theme.D, // #FFFFFF
+        4.6
+      );
+      drawRoundedMainHorn(c, dir, theme.hornFill, theme.D); // Lõi #FFE65D, Border #FFFFFF
+    }
+  }
+
+  // --- 2. HỘP SỌ RỒNG (VIỀN NGOÀI #FFFFFF CHO RỒNG CẦU VỒNG + LÕI TRONG) ---
+  traceSkullPath(c, 5.2);
+  c.fillStyle = theme.D;
+  c.fill();
+
+  traceSkullPath(c, 0);
+  c.fillStyle = theme.L;
+  c.fill();
+
+  c.save();
+  traceSkullPath(c, 0);
+  c.clip();
+
+  if (theme.element === 'fusion') {
+    fillCurvedRainbowScales(c, -44, 80, 40, [2, 1, 0]);
+  }
+
+  // --- 3. CHI TIẾT MẶT RỒNG ---
+  if (state.showSlot) {
+    if (theme.element === 'ice') {
+      c.beginPath();
+      c.moveTo(46, 0);
+      c.quadraticCurveTo(32, -10, 20, 0);
+      c.quadraticCurveTo(32, 10, 46, 0);
+      c.closePath();
+      c.fillStyle = '#FFFFFF';
+      c.fill();
+    } else if (theme.element === 'lightning' || theme.element === 'fusion') {
+      c.save();
+      c.translate(-16, 0);
+      traceStarPolygon(c, 8, 11.5, 5.2, 0);
+      c.fillStyle = '#FFFFFF';
+      c.fill();
+      c.restore();
+    } else {
+      c.fillStyle = theme.M;
+      c.beginPath();
+      c.ellipse(-14, 0, 5.0, 12, 0, 0, Math.PI * 2);
+      c.fill();
+    }
+  }
+
+  // Đôi mắt Rồng + Con ngươi trắng + Lỗ mũi
+  for (const dir of [-1, 1]) {
+    c.save();
+    c.scale(1, dir);
+
+    c.beginPath();
+    c.moveTo(-4, 24);
+    c.quadraticCurveTo(6, 15, 20, 19);
+    c.quadraticCurveTo(10, 28, -4, 24);
+    c.closePath();
+    c.fillStyle = theme.eyeFill;
+    c.fill();
+
+    if (theme.eyePupil) {
+      c.beginPath();
+      c.arc(8, 20, 3.2, 0, Math.PI * 2);
+      c.fillStyle = theme.eyePupil;
+      c.fill();
+    }
+
+    c.beginPath();
+    c.ellipse(58, 8.5, 4.2, 2.3, 0.28, 0, Math.PI * 2);
+    c.fillStyle = theme.element === 'fusion' ? '#B83B3B' : theme.D;
+    c.fill();
+
+    c.restore();
+  }
+
+  c.restore();
+  c.restore();
+}
+
+function drawFullDragon(c, themeId, cx, cy, sc, t) {
+  const theme = THEMES[themeId];
+  const w = t * 3.6;
+
+  c.save();
+  c.translate(cx, cy);
+  c.scale(sc, sc);
+  c.translate(38, 0);
+
+  // Layer 1: Đuôi Rồng
+  drawDragonTail(c, theme, w);
+
+  // Layer 2: Chân sau
+  drawDragonHindLeg(c, theme, 1, w);
+  drawDragonHindLeg(c, theme, -1, w);
+
+  // Layer 3: Đôi Cánh-Tay Wyvern
+  drawDragonWings(c, theme, w);
+
+  // Layer 4: Thân & Cổ
+  drawDragonBodyAndNeck(c, theme);
+
+  // Layer 5: Đầu Rồng
+  drawDragonHead(c, theme, w);
+
+  c.restore();
+}
+
+function drawTitleTag(c, text, tagColor, x, y, fontSize = 16) {
+  c.save();
+  c.font = `800 ${fontSize}px "Ubuntu", system-ui, -apple-system, sans-serif`;
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.lineJoin = 'round';
+  c.lineCap = 'round';
+
+  c.lineWidth = 5.0;
+  c.strokeStyle = '#0e120e';
+  c.strokeText(text, x, y);
+
+  c.fillStyle = tagColor;
+  c.fillText(text, x, y);
+  c.restore();
+}
+
+function render(transparentExport = false) {
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  if (state.viewMode === 'petals') {
+    const cells = [
+      { id: 1, x: w * 0.22, y: h * 0.28 },
+      { id: 2, x: w * 0.50, y: h * 0.28 },
+      { id: 3, x: w * 0.78, y: h * 0.28 },
+      { id: 4, x: w * 0.34, y: h * 0.74 },
+      { id: 5, x: w * 0.66, y: h * 0.74 }
+    ];
+    for (const cell of cells) {
+      drawElementalPetalCard(ctx, cell.id, cell.x, cell.y - 10, 1.42, state.time);
+      if (!transparentExport) {
+        const th = THEMES[cell.id];
+        drawTitleTag(ctx, th.shortTitle, th.tagColor, cell.x, cell.y + 152, 16);
+      }
+    }
+    return;
+  }
+
+  if (state.viewMode === 'all' || state.viewMode === 'dragons') {
+    const cells = [
+      { id: 1, dx: w * 0.22, dy: h * 0.19, px: w * 0.43, py: h * 0.19, dScale: 0.62, pScale: 0.60, labelX: w * 0.26, labelY: h * 0.34 },
+      { id: 2, dx: w * 0.70, dy: h * 0.19, px: w * 0.91, py: h * 0.19, dScale: 0.62, pScale: 0.60, labelX: w * 0.74, labelY: h * 0.34 },
+      { id: 3, dx: w * 0.22, dy: h * 0.53, px: w * 0.43, py: h * 0.53, dScale: 0.62, pScale: 0.60, labelX: w * 0.26, labelY: h * 0.68 },
+      { id: 4, dx: w * 0.70, dy: h * 0.53, px: w * 0.91, py: h * 0.53, dScale: 0.62, pScale: 0.60, labelX: w * 0.74, labelY: h * 0.68 },
+      { id: 5, dx: w * 0.42, dy: h * 0.84, px: w * 0.69, py: h * 0.84, dScale: 0.68, pScale: 0.68, labelX: w * 0.50, labelY: h * 0.975 }
+    ];
+
+    for (const cell of cells) {
+      const dragonX = state.viewMode === 'dragons'
+        ? (cell.id === 5 ? w * 0.50 : (cell.id % 2 === 1 ? w * 0.26 : w * 0.74))
+        : cell.dx;
+      const dragonScale = state.viewMode === 'dragons' ? cell.dScale * 1.12 : cell.dScale;
+
+      drawFullDragon(ctx, cell.id, dragonX, cell.dy, dragonScale, state.time);
+
+      if (state.viewMode === 'all') {
+        drawElementalPetalCard(ctx, cell.id, cell.px, cell.py, cell.pScale, state.time);
+      }
+
+      if (!transparentExport) {
+        const th = THEMES[cell.id];
+        drawTitleTag(ctx, th.shortTitle, th.tagColor, cell.labelX, cell.labelY, 15);
+      }
+    }
+    return;
+  }
+
+  const id = state.elementId;
+  drawFullDragon(ctx, id, w * 0.39, h * 0.48, 1.24, state.time);
+  drawElementalPetalCard(ctx, id, w * 0.83, h * 0.48, 1.48, state.time);
+
+  if (!transparentExport) {
+    const th = THEMES[id];
+    drawTitleTag(ctx, th.name, th.tagColor, w * 0.50, h - 30, 17);
+  }
+}
+
+function loop(ts) {
+  if (!state.animate) return;
+  state.time = ts * 0.001;
+  render(false);
+  animFrameId = requestAnimationFrame(loop);
+}
+
+function updateToolbarButtons() {
+  document.getElementById('btnModeAll').classList.toggle('active', state.viewMode === 'all');
+  document.getElementById('btnModePetals').classList.toggle('active', state.viewMode === 'petals');
+  document.getElementById('btnModeDragons').classList.toggle('active', state.viewMode === 'dragons');
+  for (let i = 1; i <= 5; i++) {
+    document.getElementById('btnT' + i).classList.toggle('active', state.viewMode === 'single' && state.elementId === i);
+  }
+}
+
+function selectViewMode(mode) {
+  state.viewMode = mode;
+  updateToolbarButtons();
+  if (!state.animate) render(false);
+}
+
+function selectElement(id) {
+  state.viewMode = 'single';
+  state.elementId = id;
+  updateToolbarButtons();
+  if (!state.animate) render(false);
+}
+
+function changeRarity() {
+  state.rarityMode = parseInt(document.getElementById('selRarity').value, 10);
+  if (!state.animate) render(false);
+}
+
+function toggleWingStyle() {
+  state.wingStyle = state.wingStyle === 1 ? 2 : 1;
+  const btn = document.getElementById('btnWing');
+  btn.textContent = state.wingStyle === 1
+    ? 'Cánh-Tay: Gập Khớp (W)'
+    : 'Cánh-Tay: Khép Mượt (W)';
+  if (!state.animate) render(false);
+}
+
+function toggleSlot() {
+  state.showSlot = !state.showSlot;
+  const btn = document.getElementById('btnSlot');
+  btn.classList.toggle('active', state.showSlot);
+  btn.textContent = state.showSlot ? 'Hoa Văn & Khung: BẬT (S)' : 'Hoa Văn & Khung: TẮT (S)';
+  if (!state.animate) render(false);
+}
+
+function toggleLabel() {
+  state.showLabel = !state.showLabel;
+  const btn = document.getElementById('btnLabel');
+  btn.classList.toggle('active', state.showLabel);
+  btn.textContent = state.showLabel ? 'Tên Petal: BẬT (T)' : 'Tên Petal: TẮT (T)';
+  if (!state.animate) render(false);
+}
+
+function toggleAnim() {
+  state.animate = !state.animate;
+  const btn = document.getElementById('btnAnim');
+  btn.classList.toggle('active', state.animate);
+  btn.textContent = state.animate ? 'Animation: BẬT (Space)' : 'Animation: TẮT (Space)';
+  if (state.animate) {
+    if (animFrameId) cancelAnimationFrame(animFrameId);
+    animFrameId = requestAnimationFrame(loop);
+  } else {
+    if (animFrameId) cancelAnimationFrame(animFrameId);
+    state.time = 0;
+    render(false);
+  }
+}
+
+function exportPNG() {
+  const prevAnim = state.animate;
+  state.animate = false;
+  state.time = 0;
+  render(true);
+
+  const a = document.createElement('a');
+  a.href = canvas.toDataURL('image/png');
+  const suffix = state.viewMode === 'single' ? ('element_' + state.elementId) : state.viewMode;
+  a.download = 'florr_5_dragons_and_5_petals_' + suffix + '.png';
+  a.click();
+
+  state.animate = prevAnim;
+  if (state.animate) {
+    if (animFrameId) cancelAnimationFrame(animFrameId);
+    animFrameId = requestAnimationFrame(loop);
+  } else {
+    render(false);
+  }
+}
+
+window.addEventListener('keydown', (e) => {
+  if (e.key === '0') selectViewMode('all');
+  else if (e.key === '1') selectElement(1);
+  else if (e.key === '2') selectElement(2);
+  else if (e.key === '3') selectElement(3);
+  else if (e.key === '4') selectElement(4);
+  else if (e.key === '5') selectElement(5);
+  else if (e.key.toLowerCase() === 'p') selectViewMode('petals');
+  else if (e.key.toLowerCase() === 'd') selectViewMode('dragons');
+  else if (e.key.toLowerCase() === 'w') toggleWingStyle();
+  else if (e.key.toLowerCase() === 's') toggleSlot();
+  else if (e.key.toLowerCase() === 't') toggleLabel();
+  else if (e.code === 'Space') { e.preventDefault(); toggleAnim(); }
+  else if (e.key.toLowerCase() === 'e') exportPNG();
+});
+
+window.onload = () => {
+  if (state.animate) {
+    animFrameId = requestAnimationFrame(loop);
+  } else {
+    render(false);
+  }
+};
+</script>
+</body>
+</html>

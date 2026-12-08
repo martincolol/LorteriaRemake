@@ -1,0 +1,25 @@
+CMakeFiles/rrolf-client.dir/Assets/Mob/Boulder.c.o: \
+  /mnt/d/Roff.io/biggRoff.ioV2/Client/Assets/Mob/Boulder.c \
+  /mnt/d/Roff.io/biggRoff.ioV2/Client/../Client/Assets/Render.h \
+  /usr/lib/llvm-19/lib/clang/19/include/stdint.h \
+  /usr/share/emscripten/cache/sysroot/include/stdint.h \
+  /usr/share/emscripten/cache/sysroot/include/bits/alltypes.h \
+  /usr/share/emscripten/cache/sysroot/include/bits/stdint.h \
+  /usr/share/emscripten/cache/sysroot/include/compat/math.h \
+  /usr/share/emscripten/cache/sysroot/include/math.h \
+  /usr/share/emscripten/cache/sysroot/include/features.h \
+  /mnt/d/Roff.io/biggRoff.ioV2/Client/../Client/Renderer/Renderer.h \
+  /usr/share/emscripten/cache/sysroot/include/emscripten.h \
+  /usr/share/emscripten/cache/sysroot/include/emscripten/emscripten.h \
+  /usr/share/emscripten/cache/sysroot/include/emscripten/em_asm.h \
+  /usr/share/emscripten/cache/sysroot/include/emscripten/em_macros.h \
+  /usr/share/emscripten/cache/sysroot/include/emscripten/em_types.h \
+  /usr/lib/llvm-19/lib/clang/19/include/stdbool.h \
+  /usr/share/emscripten/cache/sysroot/include/stdbool.h \
+  /usr/share/emscripten/cache/sysroot/include/emscripten/em_js.h \
+  /usr/share/emscripten/cache/sysroot/include/emscripten/promise.h \
+  /usr/share/emscripten/cache/sysroot/include/compat/stdlib.h \
+  /usr/share/emscripten/cache/sysroot/include/stdlib.h \
+  /usr/share/emscripten/cache/sysroot/include/alloca.h \
+  /usr/share/emscripten/cache/sysroot/include/emscripten/wget.h \
+  /usr/share/emscripten/cache/sysroot/include/emscripten/version.h

@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dinosaur Mob - Florr.io Mob Renderer</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 16px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; overflow: auto;
+    background-color: #121520;
+    background-image:
+      linear-gradient(45deg, #181c2b 25%, transparent 25%),
+      linear-gradient(-45deg, #181c2b 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #181c2b 75%),
+      linear-gradient(-45deg, transparent 75%, #181c2b 75%);
+    background-size: 24px 24px;
+    background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+  }
+  body.theme-transparent { background: transparent; }
+  body.theme-dark { background: #090c15; }
+  body.theme-game {
+    background-color: #1ea761;
+    background-image:
+      linear-gradient(rgba(0,0,0,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,0,0,0.06) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+  #vp { max-width: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  canvas { display: block; max-width: 95vw; max-height: 78vh; object-fit: contain; }
+  .mob-badge {
+    margin-top: 10px; font-size: 14px; color: #ffd36b; background: rgba(18, 22, 36, 0.85);
+    padding: 6px 18px; border-radius: 20px; border: 1px solid #4a5c8a; font-weight: bold;
+  }
+  .toolbar { margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .btn {
+    background: rgba(22, 28, 48, 0.85); color: #ffd36b; border: 1px solid #4a5c8a;
+    padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: bold;
+    backdrop-filter: blur(8px); transition: all 0.2s ease;
+  }
+  .btn:hover { background: #2a3860; color: #fff; border-color: #ffd36b; transform: translateY(-1px); }
+  .btn-switch { background: #5a2e1d; color: #ffbe76; border-color: #a34e26; }
+  .btn-switch:hover { background: #783a22; color: #fff; border-color: #ffd36b; }
+  .btn-export { background: #235238; color: #79f5a3; border-color: #388a59; }
+  .btn-export:hover { background: #2f6f4c; color: #fff; border-color: #79f5a3; }
+</style>
+</head>
+<body>
+
+<div id="vp">
+  <canvas id="c" width="1200" height="650"></canvas>
+  <div class="mob-badge" id="mobInfo">Đang xem: T-Rex Mob</div>
+</div>
+
+<div class="toolbar">
+  <button class="btn btn-switch" id="btnSwitch">🔄 Đổi Mob: Tarbosaurus (Phím Tab)</button>
+  <button class="btn btn-export" id="btnExport">💾 Tải ảnh PNG trong suốt</button>
+  <button class="btn" id="btnAnim">Hoạt ảnh: Bật (Phím A)</button>
+  <button class="btn" id="btnPat">Hoa văn: Bật (Phím S)</button>
+  <button class="btn" id="btnSpike">Gai sống lưng: Bật (Phím G)</button>
+  <button class="btn" id="btnBg">Đổi nền xem thử</button>
+</div>
+
+<script>
+const cv = document.getElementById("c"), ctx = cv.getContext("2d");
+
+// Cấu hình chuẩn 2 bộ màu gốc và thông số
+const DINO_CFG = {
+  trex: {
+    name: "T-Rex Mob",
+    L: "#9a7c55",
+    D: "#826948",
+    M: "#8e724c",
+    gap: 8,
+    headSX: 1.0,
+    headSY: 1.0, // Kích thước đầu chuẩn gốc
+    neckScaleY: 1.0, // Cổ T-Rex to khỏe nguyên bản
+    armLen: 22,
+    exportName: "trex_mob_florr.png"
+  },
+  tarbosaurus: {
+    name: "Tarbosaurus Mob",
+    L: "#c4493d",
+    D: "#9b372e",
+    M: "#b04036",
+    gap: 6,
+    headSX: 1.1,
+    headSY: 0.9, // Kích thước đầu chuẩn gốc
+    neckScaleY: 0.86, // Cổ thu nhỏ lại ăn khớp với đầu hẹp
+    armLen: 15,
+    exportName: "tarbosaurus_mob_florr.png"
+  }
+};
+
+let currentMob = "trex";
+let CUR = DINO_CFG[currentMob];
+let T = 0, ANIM = true, PATTERN = true, SHOW_SPIKES = true, tAcc = 0, lastMs = 0;
+
+const P = (tag, d) => [tag, new Path2D(d)];
+
+// ========================================================
+// 1. THÂN & CỔ CHUẨN NGUYÊN BẢN (KHÔNG TÁCH RỜI, KHÔNG BỊ NGẤN CẮT)
+// ========================================================
+// Thân & cổ của T-Rex
+const BODY_TREX = [
+  P("L", "M-26.71 -61.57C25.76 -61.57 68.29 -34.01 68.29 -0.01C68.29 16.32 58.28 31.98 40.47 43.53C22.65 55.07 -1.51 61.56 -26.71 61.56C-79.17 61.56 -121.7 34 -121.7 -0.01C-121.7 -34.01 -79.17 -61.57 -26.71 -61.57"),
+  P("D", "M-26.72 -69.86C32.83 -69.86 81.09 -38.58 81.09 0C81.09 18.53 69.74 36.3 49.52 49.4C29.3 62.51 1.88 69.87 -26.72 69.87C-86.26 69.87 -134.52 38.59 -134.52 0C-134.52 -38.58 -86.26 -69.86 -26.72 -69.86M-26.72 -54.01C-77.5 -54.01 -118.67 -29.83 -118.67 0C-118.67 29.83 -77.5 54.01 -26.72 54.01C24.07 54.01 65.24 29.83 65.24 0C65.24 -29.83 24.07 -54.01 -26.72 -54.01"),
+  P("D", "M84.69 -49.86C112.21 -49.86 134.52 -27.55 134.52 -0.03C134.52 13.18 129.27 25.86 119.93 35.2C110.58 44.55 97.91 49.8 84.69 49.8L52.47 49.8C24.94 49.8 2.63 27.49 2.63 -0.03C2.63 -27.55 24.94 -49.86 52.47 -49.86"),
+  P("L", "M83.84 -35.85C103.62 -35.85 119.65 -19.81 119.65 -0.03C119.65 9.46 115.88 18.57 109.16 25.29C102.45 32.01 93.34 35.78 83.84 35.78L23.57 35.78C3.8 35.78 -12.24 19.75 -12.24 -0.03C-12.24 -19.81 3.8 -35.85 23.57 -35.85"),
+  P("D", "M60.64 -6.65C64.31 -6.65 67.27 -3.68 67.27 -0.02C67.27 1.74 66.58 3.43 65.33 4.67C64.09 5.92 62.4 6.61 60.64 6.61L6.31 6.61C2.65 6.61 -0.32 3.65 -0.32 -0.02C-0.32 -3.68 2.65 -6.65 6.31 -6.65"),
+  P("D", "M7.96 -6.65C11.63 -6.65 14.59 -3.68 14.59 -0.02C14.59 1.74 13.9 3.43 12.65 4.67C11.41 5.92 9.72 6.61 7.96 6.61L-97.01 6.61C-100.67 6.61 -103.64 3.65 -103.64 -0.02C-103.64 -3.68 -100.67 -6.65 -97.01 -6.65")
+];
+
+// Thân & cổ của Tarbosaurus (Phần cổ được tính toán thu hẹp Y = 0.86 liền mạch với thân, không lộ vết nối)
+const BODY_TARBO = [
+  P("L", "M-26.71 -61.57C25.76 -61.57 68.29 -34.01 68.29 -0.01C68.29 16.32 58.28 31.98 40.47 43.53C22.65 55.07 -1.51 61.56 -26.71 61.56C-79.17 61.56 -121.7 34 -121.7 -0.01C-121.7 -34.01 -79.17 -61.57 -26.71 -61.57"),
+  P("D", "M-26.72 -69.86C32.83 -69.86 81.09 -38.58 81.09 0C81.09 18.53 69.74 36.3 49.52 49.4C29.3 62.51 1.88 69.87 -26.72 69.87C-86.26 69.87 -134.52 38.59 -134.52 0C-134.52 -38.58 -86.26 -69.86 -26.72 -69.86M-26.72 -54.01C-77.5 -54.01 -118.67 -29.83 -118.67 0C-118.67 29.83 -77.5 54.01 -26.72 54.01C24.07 54.01 65.24 29.83 65.24 0C65.24 -29.83 24.07 -54.01 -26.72 -54.01"),
+  // Cổ ngoài D thon nhỏ:
+  P("D", "M84.69 -42.88C112.21 -42.88 134.52 -23.69 134.52 -0.03C134.52 11.33 129.27 22.24 119.93 30.27C110.58 38.31 97.91 42.83 84.69 42.83L42 42.83C18 42.83 -2 23.69 -2 -0.03C-2 -23.69 18 -42.88 42 -42.88"),
+  // Cổ trong L thon nhỏ:
+  P("L", "M83.84 -30.83C103.62 -30.83 119.65 -17.04 119.65 -0.03C119.65 8.14 115.88 15.97 109.16 21.75C102.45 27.53 93.34 30.77 83.84 30.77L15 30.77C-2 30.77 -16 17.04 -16 -0.03C-16 -17.04 -2 -30.83 15 -30.83"),
+  P("D", "M60.64 -6.65C64.31 -6.65 67.27 -3.68 67.27 -0.02C67.27 1.74 66.58 3.43 65.33 4.67C64.09 5.92 62.4 6.61 60.64 6.61L6.31 6.61C2.65 6.61 -0.32 3.65 -0.32 -0.02C-0.32 -3.68 2.65 -6.65 6.31 -6.65"),
+  P("D", "M7.96 -6.65C11.63 -6.65 14.59 -3.68 14.59 -0.02C14.59 1.74 13.9 3.43 12.65 4.67C11.41 5.92 9.72 6.61 7.96 6.61L-97.01 6.61C-100.67 6.61 -103.64 3.65 -103.64 -0.02C-103.64 -3.68 -100.67 -6.65 -97.01 -6.65")
+];
+
+// 2. KHUNG ĐẦU
+const HEAD = [
+  P("D", "M43.46 -38.24C64.57 -38.24 81.69 -21.12 81.69 0C81.69 10.14 77.66 19.87 70.49 27.04C63.32 34.21 53.6 38.24 43.46 38.24L18.73 38.24C-2.39 38.24 -19.51 21.12 -19.51 0C-19.51 -21.12 -2.39 -38.24 18.73 -38.24"),
+  P("L", "M-22.97 -50.75C5.6 -50.75 28.77 -28.03 28.77 -0.01C28.77 13.45 23.32 26.36 13.61 35.88C3.91 45.39 -9.25 50.74 -22.97 50.74C-51.55 50.74 -74.71 28.02 -74.71 -0.01C-74.71 -28.03 -51.55 -50.75 -22.97 -50.75"),
+  P("D", "M-22.98 -57.59C9.45 -57.59 35.74 -31.81 35.74 0C35.74 15.27 29.55 29.92 18.54 40.72C7.53 51.52 -7.4 57.59 -22.98 57.59C-55.4 57.59 -81.69 31.81 -81.69 0C-81.69 -31.81 -55.4 -57.59 -22.98 -57.59M-22.98 -41.61C-46.58 -41.61 -65.71 -22.98 -65.71 0C-65.71 22.98 -46.58 41.61 -22.98 41.61C0.62 41.61 19.76 22.98 19.76 0C19.76 -22.98 0.62 -41.61 -22.98 -41.61"),
+  P("L", "M44.84 -22.78C57.42 -22.78 67.61 -12.58 67.61 0C67.61 6.04 65.21 11.83 60.94 16.1C56.67 20.38 50.88 22.78 44.84 22.78L3.26 22.78C-9.31 22.78 -19.51 12.58 -19.51 0C-19.51 -12.58 -9.31 -22.78 3.26 -22.78")
+];
+
+// 3. MẮT VÀ MŨI: GIỮ NGUYÊN BẢN 100% GỐC (TUYỆT ĐỐI KHÔNG SỬA)
+const HEAD_HALF = [
+  P("L", "M3.25 32.84C-1.55 26.59 2.46 19.27 12.21 16.48C21.97 13.7 33.77 16.51 38.58 22.75C24.58 21.96 11.21 25.78 3.25 32.84"),
+  P("D", "M11.61 46.48C7.66 41.35 10.96 35.33 18.98 33.04C27 30.75 36.71 33.05 40.66 38.18C29.16 37.58 18.2 40.71 11.61 46.48"),
+  P("D", "M-24.95 21.11C-16.46 11.31 -4.15 5.68 8.8 5.65L8.83 19C-0.26 19.02 -8.9 22.98 -14.86 29.85"),
+  P("D", "M8.89 5.59C12.56 5.59 15.53 8.56 15.53 12.22C15.53 13.98 14.83 15.67 13.58 16.92C12.34 18.16 10.65 18.86 8.89 18.86C5.22 18.86 2.25 15.89 2.25 12.22C2.25 8.56 5.22 5.59 8.89 5.59"),
+  P("D", "M-19.86 18.86C-16.2 18.86 -13.23 21.83 -13.23 25.5C-13.23 27.26 -13.93 28.95 -15.17 30.19C-16.42 31.44 -18.1 32.14 -19.86 32.14C-23.53 32.14 -26.5 29.16 -26.5 25.5C-26.5 21.83 -23.53 18.86 -19.86 18.86")
+];
+
+// 4. CHÂN SAU
+const LEG = [
+  P("D", "M23.81 -69.44C27.6 -71.16 32.01 -71.88 38.38 -72.46C44.74 -73.04 54.91 -73.65 61.99 -72.94C69.07 -72.23 79.1 -69.47 80.88 -68.21C82.66 -66.94 74.47 -66.09 72.67 -65.34C70.87 -64.58 70.11 -64.19 70.07 -63.65C70.03 -63.11 70.31 -63.17 72.42 -62.09C74.53 -61.02 83.11 -58.53 82.73 -57.19C82.34 -55.86 75.93 -55.69 70.12 -54.08C64.31 -52.47 54.53 -49.98 47.88 -47.52C41.23 -45.07 34.44 -41.55 30.24 -39.37C26.04 -37.2 25.18 -32.92 22.67 -34.48C20.16 -36.04 16.37 -44.12 15.19 -48.73C14.02 -53.34 14.2 -58.7 15.64 -62.15C17.07 -65.6 20.02 -67.72 23.81 -69.44"),
+  P("L", "M26.64 -65.18C29.82 -66.58 34.37 -67.5 39.64 -68.22C44.91 -68.94 53.51 -69.49 58.26 -69.5C63 -69.5 66.82 -68.84 68.1 -68.24C69.38 -67.64 66.34 -66.85 65.94 -65.91C65.55 -64.97 65.29 -63.56 65.73 -62.62C66.18 -61.68 67.86 -60.92 68.62 -60.25C69.38 -59.57 71.16 -59.09 70.28 -58.55C69.41 -58.01 66.99 -57.88 63.36 -57C59.73 -56.11 53.56 -54.92 48.49 -53.22C43.42 -51.52 37.07 -48.57 32.93 -46.79C28.79 -45.01 25.77 -41.91 23.66 -42.53C21.54 -43.15 20.75 -47.61 20.24 -50.49C19.73 -53.36 19.51 -57.36 20.58 -59.8C21.64 -62.25 23.47 -63.77 26.64 -65.18"),
+  P("L", "M-42.66 9.34C-21.94 9.34 -5.14 25.81 -5.14 46.14C-5.14 55.9 -9.09 65.26 -16.13 72.16C-23.16 79.06 -32.71 82.94 -42.66 82.94C-63.38 82.94 -80.18 66.46 -80.18 46.14C-80.18 25.81 -63.38 9.34 -42.66 9.34"),
+  P("D", "M-42.66 4.38C-19.14 4.38 -0.08 23.07 -0.08 46.14C-0.08 57.22 -4.57 67.84 -12.55 75.67C-20.54 83.51 -31.37 87.91 -42.66 87.91C-66.18 87.91 -85.25 69.21 -85.25 46.14C-85.25 23.07 -66.18 4.38 -42.66 4.38M-42.66 15.97C-59.78 15.97 -73.66 29.48 -73.66 46.14C-73.66 62.81 -59.78 76.32 -42.66 76.32C-25.55 76.32 -11.67 62.81 -11.67 46.14C-11.67 29.48 -25.55 15.97 -42.66 15.97")
+];
+
+// 5. ĐUÔI BO TRÒN D NGUYÊN KHỐI (Không lem chóp)
+const TAIL_MID = "M74.57 -37.18C98.25 -37.18 117.45 -20.54 117.45 -0.01C117.45 9.85 112.93 19.3 104.89 26.27C96.85 33.24 85.94 37.16 74.57 37.16C50.88 37.16 31.68 20.51 31.68 -0.01C31.68 -20.54 50.88 -37.18 74.57 -37.18";
+const TAIL_TRI = "M63.12 35.81L-120.06 -0.01L63.12 -35.82";
+const TAIL = [
+  P("D", "M61.13 52.17L-120.35 16.27L-120.35 -16.27L61.13 -52.17"),
+  P("D", "M74.55 -53.7C108.77 -53.7 136.51 -29.66 136.51 0C136.51 14.24 129.98 27.9 118.36 37.97C106.74 48.04 90.98 53.7 74.55 53.7C40.33 53.7 12.59 29.66 12.59 0C12.59 -29.66 40.33 -53.7 74.55 -53.7"),
+  P("D", TAIL_MID),
+  P("D", TAIL_TRI),
+  P("L", TAIL_MID),
+  P("L", TAIL_TRI),
+  // Khối D bọc trọn chóp đuôi đè lên sau cùng:
+  P("D", "M-112 -16.41C-102 -16.41 -95 -9.06 -95 -0.01C-95 9.06 -102 16.41 -112 16.41C-125 16.41 -136.5 9.05 -136.5 -0.01C-136.5 -9.06 -125 -16.41 -112 -16.41Z"),
+  P("D", "M76.13 -6.62C79.79 -6.62 82.76 -3.65 82.76 0.01C82.76 1.77 82.06 3.46 80.81 4.7C79.57 5.94 77.88 6.64 76.13 6.64L-115 6.64C-118.66 6.64 -121.63 3.67 -121.63 0.01C-121.63 -3.65 -118.66 -6.62 -115 -6.62Z")
+];
+
+function fillParts(c, parts) {
+  for (const [tag, p] of parts) {
+    c.fillStyle = CUR[tag];
+    c.fill(p, "evenodd");
+  }
+}
+
+// Hoa văn sọc vằn lưng
+function crescents(c, xHi, xLo, halfFn, k) {
+  c.fillStyle = CUR.M;
+  let xc = xHi;
+  while (xc > xLo) {
+    const A = halfFn(xc) * k - 1.5;
+    if (A < 3) break;
+    const Bf = A * 0.4, Tk = Math.max(3, A * 0.3), N = 14;
+    const pt = (u, inner) => { const q = 1 - u * u; return [xc + Bf * q - (inner ? Tk * q : 0), u * A]; };
+    c.beginPath();
+    for (let i = 0; i <= N; i++) { const [x, y] = pt(-1 + 2 * i / N, false); if (i) c.lineTo(x, y); else c.moveTo(x, y); }
+    for (let i = N; i >= 0; i--) { const [x, y] = pt(-1 + 2 * i / N, true); c.lineTo(x, y); }
+    c.closePath(); c.fill();
+    xc -= Tk * 2.2 + CUR.gap;
+  }
+}
+
+const torsoHalf = x => { const t = (x + 26.7) / 92; return Math.abs(t) < 1 ? 54 * Math.sqrt(1 - t * t) : 0; };
+const neckHalf  = x => x < -12.24 ? 0 : x <= 83.84 ? (35.8 * CUR.neckScaleY) : x < 119.65 ? (35.8 * CUR.neckScaleY) * Math.sqrt(1 - Math.pow((x - 83.84) / 35.81, 2)) : 0;
+const tailHalf  = x => {
+  const u = (x - 74.57) / 42.9;
+  const e = Math.abs(u) < 1 ? 37.2 * Math.sqrt(1 - u * u) : 0;
+  const t = x > -120 && x < 63 ? 35.8 * (x + 120) / 183 : 0;
+  return Math.max(e, t);
+};
+
+// Chân sau
+function drawLeg(c, d, ph) {
+  c.save();
+  c.translate(LEG_X + d * 15 * Math.sin(ph), 0);
+  c.scale(1, d);
+  c.rotate(d * 0.07 * Math.sin(ph));
+  fillParts(c, LEG);
+  c.strokeStyle = CUR.D; c.lineCap = "round"; c.lineWidth = 6;
+  c.beginPath(); c.arc(-42.66, 46.14, 22, Math.PI * 0.85, Math.PI * 1.5); c.stroke();
+  c.lineWidth = 4.5;
+  c.beginPath(); c.arc(-42.66, 46.14, 10, Math.PI * 1.0, Math.PI * 1.4); c.stroke();
+  c.restore();
+}
+
+// Chi trước
+function drawArm(c, d, ph) {
+  c.save();
+  c.translate(26, d * 29);
+  c.scale(1, d);
+  const armSwing = Math.sin(ph + 1.2) * 0.15;
+  c.rotate(0.36 + armSwing);
+
+  const L_arm = CUR.armLen;
+  c.strokeStyle = CUR.D; c.lineCap = "round"; c.lineJoin = "round"; c.lineWidth = 8;
+  c.beginPath();
+  c.moveTo(0, 0); c.lineTo(L_arm * 0.55, 5); c.lineTo(L_arm, 1.5);
+  c.stroke();
+
+  c.strokeStyle = CUR.L; c.lineWidth = 4.5;
+  c.beginPath();
+  c.moveTo(0, 0); c.lineTo(L_arm * 0.55, 5); c.lineTo(L_arm, 1.5);
+  c.stroke();
+
+  const clawL = currentMob === "trex" ? 6 : 4;
+  c.strokeStyle = CUR.D; c.lineWidth = 2.8;
+  c.beginPath();
+  c.moveTo(L_arm, 1.5); c.lineTo(L_arm + clawL, -1.5);
+  c.moveTo(L_arm, 1.5); c.lineTo(L_arm + clawL * 0.9, clawL);
+  c.stroke();
+
+  c.restore();
+}
+
+// ========================================================
+// TRANG TRÍ ĐẦU: GIÁP ĐẦU BÒ SÁT (KHÔNG CÓ RĂNG, KHÔNG SỬA MẮT)
+// ========================================================
+function drawHeadDecor(c) {
+  c.save();
+
+  // 1. Chóp phiến sừng bọc đầu mõm
+  c.fillStyle = CUR.D;
+  c.beginPath();
+  c.ellipse(58, 0, 5.5, 9.5, 0, 0, Math.PI * 2);
+  c.fill();
+  c.fillStyle = CUR.M;
+  c.beginPath();
+  c.ellipse(56, 0, 3.2, 6.5, 0, 0, Math.PI * 2);
+  c.fill();
+
+  // 2. Sống gờ mũi trung tâm & phiến vảy sừng mõm
+  c.strokeStyle = CUR.D;
+  c.lineWidth = 4.5;
+  c.lineCap = "round";
+  c.beginPath();
+  c.moveTo(-2, 0);
+  c.lineTo(54, 0);
+  c.stroke();
+
+  const snoutScutes = [
+    { x: 12, rx: 6.5, ry: 2.8 },
+    { x: 28, rx: 7.5, ry: 3.2 },
+    { x: 42, rx: 6.0, ry: 2.5 }
+  ];
+  for (const s of snoutScutes) {
+    c.fillStyle = CUR.D;
+    c.beginPath();
+    c.ellipse(s.x, 0, s.rx, s.ry, 0, 0, Math.PI * 2);
+    c.fill();
+
+    c.fillStyle = CUR.M;
+    c.beginPath();
+    c.ellipse(s.x, 0, s.rx - 1.6, s.ry - 0.9, 0, 0, Math.PI * 2);
+    c.fill();
+  }
+
+  // 3. Gờ sừng thái dương sau sọ (ngoài vùng mắt)
+  const hornlets = [
+    { x: -30, y: 39, rx: 9.0, ry: 4.5, rot: 0.45 },
+    { x: -44, y: 35, rx: 7.5, ry: 4.0, rot: 0.35 }
+  ];
+  for (const h of hornlets) {
+    for (const sign of [1, -1]) {
+      c.save();
+      c.translate(h.x, sign * h.y);
+      c.rotate(sign * h.rot);
+
+      c.fillStyle = CUR.D;
+      c.beginPath();
+      c.ellipse(0, 0, h.rx, h.ry, 0, 0, Math.PI * 2);
+      c.fill();
+
+      c.fillStyle = CUR.M;
+      c.beginPath();
+      c.ellipse(0, 0, h.rx - 2.0, h.ry - 1.2, 0, 0, Math.PI * 2);
+      c.fill();
+
+      c.restore();
+    }
+  }
+
+  // 4. Riêng Tarbosaurus: Cặp gờ sừng trước mắt (Lacrimal Crests)
+  if (currentMob === "tarbosaurus") {
+    for (const sign of [1, -1]) {
+      c.save();
+      c.translate(14, sign * 26);
+      c.rotate(sign * -0.22);
+      c.fillStyle = CUR.D;
+      c.beginPath();
+      c.ellipse(0, 0, 7.5, 3.8, 0, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = CUR.M;
+      c.beginPath();
+      c.ellipse(0, 0, 5.0, 2.2, 0, 0, Math.PI * 2);
+      c.fill();
+      c.restore();
+    }
+  }
+
+  // 5. Hoa văn đỉnh trán sau gáy
+  if (PATTERN) {
+    c.fillStyle = CUR.M;
+    c.beginPath();
+    c.ellipse(-16, 0, 4.5, 11, 0, 0, Math.PI * 2);
+    c.fill();
+    c.beginPath();
+    c.ellipse(-32, 0, 5.5, 14, 0, 0, Math.PI * 2);
+    c.fill();
+  }
+
+  c.restore();
+}
+
+// Gai sống lưng bo tròn với viền đậm phẳng
+function drawSimpleScute(c, x, y, len, w) {
+  c.beginPath();
+  c.ellipse(x, y, len, w, 0, 0, Math.PI * 2);
+  c.fillStyle = CUR.D;
+  c.fill();
+}
+
+function drawDorsalSpines(c) {
+  if (!SHOW_SPIKES) return;
+  // Gai sống lưng chạy chuẩn trên sống lưng, liền mạch không bị che
+  const scutes = [
+    { x: 50,  l: 8.5, w: 4.0 },
+    { x: 26,  l: 9.5, w: 4.4 },
+    { x: 0,   l: 10.5,w: 4.8 },
+    { x: -26, l: 10.5,w: 4.8 },
+    { x: -52, l: 9.5, w: 4.4 },
+    { x: -78, l: 8.0, w: 3.8 },
+    { x: -98, l: 6.5, w: 3.2 }
+  ];
+  for (const s of scutes) drawSimpleScute(c, s.x, 0, s.l, s.w);
+}
+
+function drawTailSpines(c) {
+  if (!SHOW_SPIKES) return;
+  const tailScutes = [
+    { x: 50,  l: 8.5, w: 4.2 },
+    { x: 22,  l: 8.0, w: 3.9 },
+    { x: -6,  l: 7.5, w: 3.6 },
+    { x: -34, l: 7.0, w: 3.3 },
+    { x: -62, l: 6.2, w: 2.9 },
+    { x: -84, l: 5.5, w: 2.5 }
+  ];
+  for (const s of tailScutes) drawSimpleScute(c, s.x, 0, s.l, s.w);
+}
+
+// ========================================================
+// VẼ CON VẬT HOÀN CHỈNH (RENDER LIỀN MẠCH)
+// ========================================================
+const TAIL_PIVOT = -116, HEAD_PIVOT = 100, HEAD_OFF = 50, LEG_X = -26;
+
+function drawCreature(c, x, y, sc) {
+  c.save();
+  c.translate(x, y);
+  c.scale(sc, sc);
+  const w = T * 3.4;
+
+  // 1. ĐUÔI
+  c.save();
+  c.translate(TAIL_PIVOT, 0);
+  c.rotate(0.18 * Math.sin(w * 0.5 - 1));
+  c.translate(-74, 0);
+  fillParts(c, TAIL.slice(0, 6));
+  if (PATTERN) crescents(c, 100, -100, tailHalf, 0.72);
+  fillParts(c, TAIL.slice(6));
+  drawTailSpines(c);
+  c.restore();
+
+  // 2. CHÂN SAU
+  drawLeg(c, 1, w);
+  drawLeg(c, -1, w);
+
+  // 3. CHI TRƯỚC
+  drawArm(c, 1, w);
+  drawArm(c, -1, w);
+
+  // 4. THÂN & CỔ: RENDER NGUYÊN KHỐI LIỀN MẠCH CHUẨN FLORR.IO
+  const activeBody = (currentMob === "tarbosaurus") ? BODY_TARBO : BODY_TREX;
+  fillParts(c, activeBody.slice(0, 4)); // Vẽ 4 lớp vỏ thân & cổ cùng nhau
+  if (PATTERN) {
+    crescents(c, 108, 8, neckHalf, 0.72);      // Vằn cổ
+    crescents(c, -14, -112, torsoHalf, 0.74);  // Vằn thân
+  }
+  fillParts(c, activeBody.slice(4));           // Sống lưng đè lên vằn
+  drawDorsalSpines(c);                         // Gai sống lưng đè trên sống lưng chuẩn xác
+
+  // 5. ĐẦU (KÍCH THƯỚC NHƯ CŨ, MẮT & MŨI NGUYÊN BẢN 100%)
+  c.save();
+  c.translate(HEAD_PIVOT, 0);
+  c.rotate(0.07 * Math.sin(w * 0.5 + 0.8));
+  c.translate(HEAD_OFF, 0);
+  c.scale(CUR.headSX, CUR.headSY);
+
+  // Khung đầu gốc
+  fillParts(c, HEAD);
+
+  // Giáp sọ trang trí mới
+  drawHeadDecor(c);
+
+  // Mắt và mũi: GIỮ NGUYÊN BẢN 100% GỐC
+  fillParts(c, HEAD_HALF);
+  c.scale(1, -1);
+  fillParts(c, HEAD_HALF);
+
+  c.restore();
+
+  c.restore();
+}
+
+function render() {
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  const SC = 1.45;
+  drawCreature(ctx, cv.width / 2 + 55 * SC, cv.height / 2, SC);
+}
+
+function frame(ms) {
+  if (ANIM) tAcc += (ms - lastMs) / 1000;
+  lastMs = ms;
+  T = tAcc;
+  render();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(ms => { lastMs = ms; frame(ms); });
+
+// ========================================================
+// TƯƠNG TÁC
+// ========================================================
+const btnSwitch = document.getElementById("btnSwitch");
+const btnAnim   = document.getElementById("btnAnim");
+const btnBg     = document.getElementById("btnBg");
+const btnPat    = document.getElementById("btnPat");
+const btnSpike  = document.getElementById("btnSpike");
+const btnExport = document.getElementById("btnExport");
+const mobInfo   = document.getElementById("mobInfo");
+
+function switchMob() {
+  currentMob = (currentMob === "trex") ? "tarbosaurus" : "trex";
+  CUR = DINO_CFG[currentMob];
+  mobInfo.textContent = "Đang xem: " + CUR.name;
+  btnSwitch.textContent = "🔄 Đổi Mob: " + (currentMob === "trex" ? "Tarbosaurus" : "T-Rex") + " (Phím Tab)";
+  render();
+}
+btnSwitch.addEventListener("click", switchMob);
+
+function updateButtonLabels() {
+  btnAnim.textContent = "Hoạt ảnh: " + (ANIM ? "Bật" : "Tắt") + " (Phím A)";
+  btnPat.textContent = "Hoa văn: " + (PATTERN ? "Bật" : "Tắt") + " (Phím S)";
+  btnSpike.textContent = "Gai sống lưng: " + (SHOW_SPIKES ? "Bật" : "Tắt") + " (Phím G)";
+}
+btnAnim.addEventListener("click", () => { ANIM = !ANIM; updateButtonLabels(); });
+btnPat.addEventListener("click", () => { PATTERN = !PATTERN; updateButtonLabels(); });
+btnSpike.addEventListener("click", () => { SHOW_SPIKES = !SHOW_SPIKES; updateButtonLabels(); render(); });
+
+const BG_THEMES = ["", "theme-dark", "theme-game", "theme-transparent"];
+let bgIdx = 0;
+btnBg.addEventListener("click", () => {
+  bgIdx = (bgIdx + 1) % BG_THEMES.length;
+  document.body.className = BG_THEMES[bgIdx];
+});
+
+btnExport.addEventListener("click", () => {
+  const link = document.createElement("a");
+  link.download = CUR.exportName;
+  link.href = cv.toDataURL("image/png");
+  link.click();
+});
+
+addEventListener("keydown", e => {
+  if (e.key === "Tab" || e.key.toLowerCase() === "c") {
+    e.preventDefault();
+    switchMob();
+  }
+  if (e.key.toLowerCase() === "a") { ANIM = !ANIM; updateButtonLabels(); }
+  if (e.key.toLowerCase() === "s") { PATTERN = !PATTERN; updateButtonLabels(); }
+  if (e.key.toLowerCase() === "g") { SHOW_SPIKES = !SHOW_SPIKES; updateButtonLabels(); render(); }
+});
+</script>
+</body>
+</html>

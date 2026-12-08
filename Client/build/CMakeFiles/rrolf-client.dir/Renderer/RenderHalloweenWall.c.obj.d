@@ -1,0 +1,32 @@
+CMakeFiles/rrolf-client.dir/Renderer/RenderHalloweenWall.c.obj: \
+  /mnt/d/Roff.io/biggRoff.ioV2/Client/Renderer/RenderHalloweenWall.c \
+  /mnt/d/Roff.io/biggRoff.ioV2/Client/../Client/Renderer/RenderHalloweenWall.h \
+  /mnt/d/Roff.io/biggRoff.ioV2/Client/../Client/Renderer/Renderer.h \
+  /root/emsdk/upstream/lib/clang/24/include/stdint.h \
+  /root/emsdk/upstream/emscripten/cache/sysroot/include/stdint.h \
+  /root/emsdk/upstream/emscripten/cache/sysroot/include/bits/alltypes.h \
+  /root/emsdk/upstream/emscripten/cache/sysroot/include/emscripten.h \
+  /root/emsdk/upstream/emscripten/cache/sysroot/include/emscripten/emscripten.h \
+  /root/emsdk/upstream/emscripten/cache/sysroot/include/emscripten/em_asm.h \
+  /root/emsdk/upstream/emscripten/cache/sysroot/include/emscripten/em_js.h \
+  /root/emsdk/upstream/emscripten/cache/sysroot/include/emscripten/em_macros.h \
+  /root/emsdk/upstream/lib/clang/24/include/stdbool.h \
+  /root/emsdk/upstream/emscripten/cache/sysroot/include/stdbool.h \
+  /root/emsdk/upstream/emscripten/cache/sysroot/include/emscripten/em_types.h \
+  /root/emsdk/upstream/emscripten/cache/sysroot/include/emscripten/promise.h \
+  /root/emsdk/upstream/emscripten/cache/sysroot/include/compat/stdlib.h \
+  /root/emsdk/upstream/emscripten/cache/sysroot/include/stdlib.h \
+  /root/emsdk/upstream/emscripten/cache/sysroot/include/features.h \
+  /root/emsdk/upstream/emscripten/cache/sysroot/include/alloca.h \
+  /root/emsdk/upstream/emscripten/cache/sysroot/include/emscripten/version.h \
+  /root/emsdk/upstream/emscripten/cache/sysroot/include/emscripten/wget.h \
+  /mnt/d/Roff.io/biggRoff.ioV2/Client/../Shared/StaticData.h \
+  /mnt/d/Roff.io/biggRoff.ioV2/Client/../Shared/Entity.h \
+  /mnt/d/Roff.io/biggRoff.ioV2/Client/../Client/Renderer/RenderHellCreekWall.h \
+  /mnt/d/Roff.io/biggRoff.ioV2/Client/../Client/Assets/Mob/Pumpkin.h \
+  /mnt/d/Roff.io/biggRoff.ioV2/Client/../Client/Assets/Mob/PumpkinCandyBucket.h \
+  /mnt/d/Roff.io/biggRoff.ioV2/Client/../Client/Assets/RenderFunctions.h \
+  /mnt/d/Roff.io/biggRoff.ioV2/Client/../Shared/Crypto.h \
+  /mnt/d/Roff.io/biggRoff.ioV2/Client/../Shared/HellCreekWall.h \
+  /root/emsdk/upstream/emscripten/cache/sysroot/include/compat/math.h \
+  /root/emsdk/upstream/emscripten/cache/sysroot/include/math.h

@@ -1,0 +1,24 @@
+CMakeFiles/rrolf-client.dir/mnt/d/Roff.io/biggRoff.ioV2/Shared/Component/Nest.c.o: \
+  /mnt/d/Roff.io/biggRoff.ioV2/Shared/Component/Nest.c \
+  /mnt/d/Roff.io/biggRoff.ioV2/Client/../Shared/Component/Nest.h \
+  /mnt/d/Roff.io/biggRoff.ioV2/Client/../Shared/Entity.h \
+  /usr/lib/llvm-19/lib/clang/19/include/stdint.h \
+  /usr/share/emscripten/cache/sysroot/include/stdint.h \
+  /usr/share/emscripten/cache/sysroot/include/bits/alltypes.h \
+  /usr/share/emscripten/cache/sysroot/include/bits/stdint.h \
+  /mnt/d/Roff.io/biggRoff.ioV2/Client/../Shared/Utilities.h \
+  /usr/share/emscripten/cache/sysroot/include/stdio.h \
+  /usr/share/emscripten/cache/sysroot/include/wasi/api.h \
+  /usr/lib/llvm-19/lib/clang/19/include/stddef.h \
+  /usr/share/emscripten/cache/sysroot/include/stddef.h \
+  /usr/lib/llvm-19/lib/clang/19/include/__stddef_header_macro.h \
+  /usr/lib/llvm-19/lib/clang/19/include/__stddef_ptrdiff_t.h \
+  /usr/lib/llvm-19/lib/clang/19/include/__stddef_size_t.h \
+  /usr/lib/llvm-19/lib/clang/19/include/__stddef_wchar_t.h \
+  /usr/lib/llvm-19/lib/clang/19/include/__stddef_null.h \
+  /usr/lib/llvm-19/lib/clang/19/include/__stddef_max_align_t.h \
+  /usr/lib/llvm-19/lib/clang/19/include/__stddef_offsetof.h \
+  /usr/share/emscripten/cache/sysroot/include/features.h \
+  /usr/share/emscripten/cache/sysroot/include/compat/string.h \
+  /usr/share/emscripten/cache/sysroot/include/string.h \
+  /usr/share/emscripten/cache/sysroot/include/strings.h

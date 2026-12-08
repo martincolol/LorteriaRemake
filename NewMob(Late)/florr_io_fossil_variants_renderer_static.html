@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Florr.io Fossil Variants Renderer (Static)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #181c17;
+    color: #eef5ec;
+    font-family: system-ui, -apple-system, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 14px;
+    gap: 12px;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    background: #232922;
+    border: 1px solid #394437;
+    padding: 7px 12px;
+    border-radius: 8px;
+  }
+  button {
+    background: #2f382d;
+    color: #eef5ec;
+    border: 1px solid #4a5947;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  button:hover { border-color: #7eef6d; }
+  button.active {
+    background: #7eef6d;
+    color: #162614;
+    border-color: #a6f799;
+  }
+  .divider {
+    width: 1px;
+    height: 22px;
+    background: #3e4a3c;
+    margin: 0 2px;
+  }
+  canvas {
+    max-width: 100%;
+    height: auto;
+    border-radius: 10px;
+    border: 1px solid #394437;
+    background-image:
+      linear-gradient(45deg, #20261f 25%, transparent 25%),
+      linear-gradient(-45deg, #20261f 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #20261f 75%),
+      linear-gradient(-45deg, transparent 75%, #20261f 75%);
+    background-size: 24px 24px;
+    background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <button id="btnAll" class="active" onclick="selectVariant(0)">Tất cả 5 mẫu (0)</button>
+  <button id="btnV1" onclick="selectVariant(1)">Mẫu 1: Sọ Bạo Chúa (1)</button>
+  <button id="btnV2" onclick="selectVariant(2)">Mẫu 2: Sọ 3 Sừng (2)</button>
+  <button id="btnV3" onclick="selectVariant(3)">Mẫu 3: Ốc Ammonite (3)</button>
+  <button id="btnV4" onclick="selectVariant(4)">Mẫu 4: Bộ Xương (4)</button>
+  <button id="btnV5" onclick="selectVariant(5)">Mẫu 5: Mosasaurus (5)</button>
+  <div class="divider"></div>
+  <button id="btnSlot" class="active" onclick="toggleSlot()">Khung Nền: BẬT (B)</button>
+  <button onclick="exportPNG()">Tải PNG (E)</button>
+</div>
+
+<canvas id="fossilCanvas" width="1200" height="820"></canvas>
+
+<script>
+const canvas = document.getElementById('fossilCanvas');
+const ctx = canvas.getContext('2d');
+
+const COLORS = {
+  slotBorder:  '#65BF57',
+  slotBevel:   '#71D762',
+  slotFill:    '#7EEF6D',
+  boneFill:    '#CCCCCC',
+  boneStroke:  '#AAAAAA',
+  socketFill:  '#A3A3A3',
+  // Tông màu đá vôi ấm nhẹ riêng cho Mẫu 3 (Ốc Ammonite)
+  shellFill:   '#D7CEC0',
+  shellStroke: '#B2A898',
+  shellDark:   '#A09686'
+};
+
+const state = {
+  variant: 0,
+  showSlot: true
+};
+
+function drawPetalSlot(c) {
+  if (!state.showSlot) return;
+
+  c.save();
+  c.beginPath();
+  c.roundRect(-100, -100, 200, 200, 14);
+  c.fillStyle = COLORS.slotBorder;
+  c.fill();
+
+  c.beginPath();
+  c.roundRect(-88, -88, 176, 176, 5);
+  c.fillStyle = COLORS.slotBevel;
+  c.fill();
+
+  c.beginPath();
+  c.roundRect(-87, -87, 174, 174, 4);
+  c.fillStyle = COLORS.slotFill;
+  c.fill();
+  c.restore();
+}
+
+function drawTooth(c, x, y, angle, w, h, strokeW = 4.2) {
+  c.save();
+  c.translate(x, y);
+  c.rotate(angle);
+  c.beginPath();
+  c.moveTo(-w * 0.5, 0);
+  c.quadraticCurveTo(0, h * 1.15, w * 0.5, 0);
+  c.closePath();
+  c.fillStyle = COLORS.boneFill;
+  c.fill();
+  c.lineWidth = strokeW;
+  c.strokeStyle = COLORS.boneStroke;
+  c.lineJoin = 'round';
+  c.lineCap = 'round';
+  c.stroke();
+  c.restore();
+}
+
+// ============================================================================
+// MẪU 1: HỘP SỌ KHỦNG LONG BẠO CHÚA NÂNG CẤP (Apex Theropod Skull)
+// ============================================================================
+function drawVariant1(c) {
+  c.save();
+  c.rotate(-0.62);
+
+  drawTooth(c,  43, -1,  0.12, 11.5, 16.5, 4.2);
+  drawTooth(c,  24,  1,  0.08, 12.5, 18.5, 4.2);
+  drawTooth(c,   5,  3,  0.05, 11.5, 16.0, 4.2);
+  drawTooth(c, -13,  4,  0.02, 10.0, 13.5, 4.0);
+
+  function traceUpperCranium() {
+    c.beginPath();
+    c.moveTo(-58, 6);
+    c.bezierCurveTo(-64, -14, -48, -36, -24, -36);
+    c.bezierCurveTo(-8, -36, 12, -29, 34, -24);
+    c.bezierCurveTo(52, -20, 58, -8, 52, -1);
+    c.bezierCurveTo(32, 2, 4, 4, -22, 6);
+    c.bezierCurveTo(-40, 8, -52, 12, -58, 6);
+    c.closePath();
+  }
+
+  traceUpperCranium();
+  c.fillStyle = COLORS.boneFill;
+  c.fill();
+
+  c.save();
+  traceUpperCranium();
+  c.clip();
+
+  c.beginPath();
+  c.ellipse(-44, -10, 6.2, 9.0, 0.25, 0, Math.PI * 2);
+  c.fillStyle = COLORS.socketFill;
+  c.fill();
+
+  c.beginPath();
+  c.arc(-21, -14, 12.2, 0, Math.PI * 2);
+  c.fillStyle = COLORS.socketFill;
+  c.fill();
+
+  c.beginPath();
+  c.moveTo(0, -18);
+  c.quadraticCurveTo(10, -22, 16, -13);
+  c.quadraticCurveTo(8, -7, -1, -10);
+  c.closePath();
+  c.fillStyle = COLORS.socketFill;
+  c.fill();
+
+  c.beginPath();
+  c.ellipse(33, -13, 6.5, 5.0, 0.2, 0, Math.PI * 2);
+  c.fillStyle = COLORS.socketFill;
+  c.fill();
+
+  c.beginPath();
+  c.moveTo(-9, -35);
+  c.lineTo(-13, -28);
+  c.lineTo(-8, -24);
+  c.strokeStyle = COLORS.boneStroke;
+  c.lineWidth = 3.2;
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+  c.stroke();
+
+  c.restore();
+
+  traceUpperCranium();
+  c.lineWidth = 6.5;
+  c.strokeStyle = COLORS.boneStroke;
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+  c.stroke();
+
+  c.save();
+  c.translate(-34, 16);
+  c.rotate(0.46);
+  c.translate(34, -16);
+
+  drawTooth(c, 44, 12, -0.10, 10.5, -15.5, 4.0);
+  drawTooth(c, 26, 12, -0.05, 11.5, -17.0, 4.2);
+  drawTooth(c,  8, 12,  0.00, 10.5, -14.5, 4.0);
+
+  function traceMandible() {
+    c.beginPath();
+    c.moveTo(-48, 20);
+    c.bezierCurveTo(-48, 5, -24, 3, -6, 10);
+    c.bezierCurveTo(14, 13, 36, 11, 52, 11);
+    c.bezierCurveTo(60, 11, 61, 22, 50, 27);
+    c.bezierCurveTo(28, 34, -8, 38, -32, 36);
+    c.bezierCurveTo(-45, 35, -49, 28, -48, 20);
+    c.closePath();
+  }
+
+  traceMandible();
+  c.fillStyle = COLORS.boneFill;
+  c.fill();
+
+  c.save();
+  traceMandible();
+  c.clip();
+  c.beginPath();
+  c.ellipse(-18, 22, 9.5, 5.2, -0.12, 0, Math.PI * 2);
+  c.fillStyle = COLORS.socketFill;
+  c.fill();
+  c.restore();
+
+  traceMandible();
+  c.lineWidth = 6.5;
+  c.strokeStyle = COLORS.boneStroke;
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+  c.stroke();
+
+  c.restore();
+  c.restore();
+}
+
+// ============================================================================
+// MẪU 2: HỘP SỌ KHỦNG LONG 3 SỪNG (Triceratops / Ceratopsian Horned Skull)
+// ============================================================================
+function drawVariant2(c) {
+  c.save();
+  c.translate(2, 0);
+  c.rotate(-0.56);
+
+  c.beginPath();
+  c.moveTo(-8, -22);
+  c.quadraticCurveTo(18, -48, 48, -44);
+  c.quadraticCurveTo(28, -28, 2, -14);
+  c.closePath();
+  c.fillStyle = COLORS.boneFill;
+  c.fill();
+  c.lineWidth = 6.2;
+  c.strokeStyle = COLORS.boneStroke;
+  c.lineJoin = 'round';
+  c.stroke();
+
+  c.save();
+  c.translate(-14, 20);
+  c.rotate(0.32);
+  c.translate(14, -20);
+
+  c.beginPath();
+  c.moveTo(-22, 20);
+  c.bezierCurveTo(-10, 12, 16, 13, 40, 13);
+  c.quadraticCurveTo(49, 13, 46, 22);
+  c.bezierCurveTo(34, 32, 4, 34, -16, 31);
+  c.quadraticCurveTo(-24, 29, -22, 20);
+  c.closePath();
+  c.fillStyle = COLORS.boneFill;
+  c.fill();
+  c.lineWidth = 6.2;
+  c.strokeStyle = COLORS.boneStroke;
+  c.lineJoin = 'round';
+  c.stroke();
+  c.restore();
+
+  function traceCeratopsianSkull() {
+    c.beginPath();
+    c.moveTo(-38, 18);
+    c.bezierCurveTo(-64, 14, -70, -14, -54, -36);
+    c.bezierCurveTo(-38, -54, -12, -46, -4, -24);
+    c.lineTo(16, -16);
+    c.quadraticCurveTo(26, -33, 33, -29);
+    c.quadraticCurveTo(35, -20, 31, -12);
+    c.bezierCurveTo(46, -8, 56, 3, 50, 12);
+    c.quadraticCurveTo(42, 13, 34, 6);
+    c.bezierCurveTo(16, 8, -2, 10, -14, 20);
+    c.quadraticCurveTo(-22, 27, -28, 18);
+    c.quadraticCurveTo(-33, 19, -38, 18);
+    c.closePath();
+  }
+
+  traceCeratopsianSkull();
+  c.fillStyle = COLORS.boneFill;
+  c.fill();
+
+  c.save();
+  traceCeratopsianSkull();
+  c.clip();
+
+  c.beginPath();
+  c.ellipse(-38, -24, 12.0, 7.2, -0.35, 0, Math.PI * 2);
+  c.fillStyle = COLORS.socketFill;
+  c.fill();
+
+  c.beginPath();
+  c.ellipse(-44, -2, 10.5, 6.5, -0.15, 0, Math.PI * 2);
+  c.fillStyle = COLORS.socketFill;
+  c.fill();
+
+  c.beginPath();
+  c.arc(-6, -8, 9.0, 0, Math.PI * 2);
+  c.fillStyle = COLORS.socketFill;
+  c.fill();
+
+  c.beginPath();
+  c.ellipse(21, -3, 8.2, 5.5, 0.15, 0, Math.PI * 2);
+  c.fillStyle = COLORS.socketFill;
+  c.fill();
+
+  c.restore();
+
+  traceCeratopsianSkull();
+  c.lineWidth = 6.5;
+  c.strokeStyle = COLORS.boneStroke;
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+  c.stroke();
+
+  c.beginPath();
+  c.moveTo(-10, -16);
+  c.bezierCurveTo(10, -34, 34, -38, 52, -31);
+  c.bezierCurveTo(34, -19, 14, -14, -4, -6);
+  c.closePath();
+  c.fillStyle = COLORS.boneFill;
+  c.fill();
+  c.lineWidth = 6.2;
+  c.strokeStyle = COLORS.boneStroke;
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+  c.stroke();
+
+  c.restore();
+}
+
+// ============================================================================
+// MẪU 3: HÓA THẠCH ỐC XOẮN AMMONITE CŨ (Giữ mẫu xoắn ốc cũ + Màu ấm lệch nhẹ)
+// ============================================================================
+function drawVariant3(c) {
+  c.save();
+  c.translate(10, -4);
+  c.scale(1.30, 1.30);
+  c.rotate(-0.45);
+
+  const outerPts = [];
+  const innerPts = [];
+  const totalTheta = Math.PI * 3.55;
+  const steps = 64;
+
+  for (let i = 0; i <= steps; i++) {
+    const u = i / steps;
+    const th = u * totalTheta;
+    const rOut = 6.2 * Math.exp(0.195 * th);
+    const rIn  = rOut * 0.45;
+    outerPts.push({ x: Math.cos(th) * rOut, y: Math.sin(th) * rOut, th, rOut, rIn });
+    innerPts.push({ x: Math.cos(th) * rIn,  y: Math.sin(th) * rIn });
+  }
+
+  const lastOut = outerPts[outerPts.length - 1];
+  const lastIn  = innerPts[innerPts.length - 1];
+  const midX = (lastOut.x + lastIn.x) * 0.5 - Math.sin(lastOut.th) * 7.5;
+  const midY = (lastOut.y + lastIn.y) * 0.5 + Math.cos(lastOut.th) * 7.5;
+
+  function traceAmmoniteBody() {
+    c.beginPath();
+    c.moveTo(outerPts[0].x, outerPts[0].y);
+    for (let i = 1; i < outerPts.length; i++) {
+      c.lineTo(outerPts[i].x, outerPts[i].y);
+    }
+    c.quadraticCurveTo(midX, midY, lastIn.x, lastIn.y);
+    for (let i = innerPts.length - 2; i >= 0; i--) {
+      c.lineTo(innerPts[i].x, innerPts[i].y);
+    }
+    c.closePath();
+  }
+
+  // 1. Nền vỏ xoắn màu đá vôi ấm (#D7CEC0)
+  traceAmmoniteBody();
+  c.fillStyle = COLORS.shellFill;
+  c.fill();
+
+  // 2. Hõm rốn ốc trung tâm (#A09686)
+  c.beginPath();
+  c.arc(1, 1, 14.5, 0, Math.PI * 2);
+  c.fillStyle = COLORS.shellDark;
+  c.fill();
+
+  // 3. Các vách ngăn buồng khí & hốc lõm bên trong vỏ
+  c.save();
+  traceAmmoniteBody();
+  c.clip();
+
+  const numChambers = 12;
+  for (let k = 2; k < numChambers; k++) {
+    const u = k / numChambers;
+    const th = u * totalTheta;
+    const rOut = 6.2 * Math.exp(0.195 * th);
+    const rMid = rOut * 0.72;
+    const cx = Math.cos(th) * rMid;
+    const cy = Math.sin(th) * rMid;
+
+    c.save();
+    c.translate(cx, cy);
+    c.rotate(th);
+    c.beginPath();
+    c.ellipse(0, 0, rOut * 0.14, rOut * 0.08, 0, 0, Math.PI * 2);
+    c.fillStyle = COLORS.shellDark;
+    c.fill();
+    c.restore();
+  }
+
+  for (let k = 1; k <= numChambers; k++) {
+    const u = (k - 0.5) / numChambers;
+    const th = u * totalTheta;
+    const rOut = 6.2 * Math.exp(0.195 * th);
+    const rIn  = rOut * 0.43;
+
+    const x1 = Math.cos(th) * rIn;
+    const y1 = Math.sin(th) * rIn;
+    const x2 = Math.cos(th) * (rOut + 2);
+    const y2 = Math.sin(th) * (rOut + 2);
+    const ctrlTh = th - 0.15;
+    const ctrlR  = (rIn + rOut) * 0.52;
+
+    c.beginPath();
+    c.moveTo(x1, y1);
+    c.quadraticCurveTo(Math.cos(ctrlTh) * ctrlR, Math.sin(ctrlTh) * ctrlR, x2, y2);
+    c.strokeStyle = COLORS.shellStroke;
+    c.lineWidth = Math.max(3.6, rOut * 0.095);
+    c.lineCap = 'round';
+    c.stroke();
+  }
+
+  c.restore();
+
+  // 4. Viền ngoài vỏ xoắn (#B2A898)
+  c.beginPath();
+  c.moveTo(outerPts[0].x, outerPts[0].y);
+  for (let i = 1; i < outerPts.length; i++) {
+    c.lineTo(outerPts[i].x, outerPts[i].y);
+  }
+  c.quadraticCurveTo(midX, midY, lastIn.x, lastIn.y);
+  for (let i = innerPts.length - 2; i >= 0; i--) {
+    c.lineTo(innerPts[i].x, innerPts[i].y);
+  }
+  c.lineWidth = 5.2;
+  c.strokeStyle = COLORS.shellStroke;
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+  c.stroke();
+
+  // Nút xoắn tâm
+  c.beginPath();
+  c.arc(0, 0, 5.0, 0, Math.PI * 2);
+  c.fillStyle = COLORS.shellFill;
+  c.fill();
+  c.lineWidth = 4.2;
+  c.strokeStyle = COLORS.shellStroke;
+  c.stroke();
+
+  c.restore();
+}
+
+// ============================================================================
+// MẪU 4: HÓA THẠCH BỘ XƯƠNG CỔ SINH (Articulated Skeleton: Skull + Spine + Ribs)
+// ============================================================================
+function drawVariant4(c) {
+  c.save();
+  c.translate(-2, 0);
+  c.rotate(-0.60);
+  c.scale(1.12, 1.12);
+
+  const spineNodes = [
+    { x: -55, y: 11, scale: 0.74 },
+    { x: -40, y:  5, scale: 0.88 },
+    { x: -25, y:  1, scale: 1.00 },
+    { x:  -9, y: -2, scale: 1.04 },
+    { x:   6, y: -3, scale: 0.96 }
+  ];
+
+  for (let i = 1; i <= 4; i++) {
+    const node = spineNodes[i];
+    const ribLen = 29 * node.scale;
+    const ribCurve = -10 * node.scale;
+
+    for (const dir of [-1, 1]) {
+      c.save();
+      c.translate(node.x, node.y);
+      c.rotate(dir * 0.12);
+
+      c.beginPath();
+      c.moveTo(0, dir * 5);
+      c.quadraticCurveTo(ribCurve, dir * (ribLen * 0.68), ribCurve - 4, dir * ribLen);
+      c.lineCap = 'round';
+      c.lineWidth = 11.2 * node.scale;
+      c.strokeStyle = COLORS.boneStroke;
+      c.stroke();
+
+      c.lineWidth = 5.2 * node.scale;
+      c.strokeStyle = COLORS.boneFill;
+      c.stroke();
+      c.restore();
+    }
+  }
+
+  for (let i = 0; i < spineNodes.length; i++) {
+    const n = spineNodes[i];
+    const rx = 8.0 * n.scale;
+    const ry = 9.5 * n.scale;
+
+    c.save();
+    c.translate(n.x, n.y);
+    c.beginPath();
+    c.roundRect(-rx, -ry, rx * 2, ry * 2, 4.5 * n.scale);
+    c.fillStyle = COLORS.boneFill;
+    c.fill();
+    c.lineWidth = 5.2;
+    c.strokeStyle = COLORS.boneStroke;
+    c.stroke();
+
+    c.beginPath();
+    c.arc(0, 0, 2.9 * n.scale, 0, Math.PI * 2);
+    c.fillStyle = COLORS.socketFill;
+    c.fill();
+    c.restore();
+  }
+
+  c.save();
+  c.translate(14, -3);
+
+  drawTooth(c, 35, -11, -0.35, 8.5, -13.0, 3.8);
+  drawTooth(c, 22, -15, -0.25, 9.0, -14.0, 3.8);
+  drawTooth(c, 35,  11,  0.35, 8.5,  13.0, 3.8);
+  drawTooth(c, 22,  15,  0.25, 9.0,  14.0, 3.8);
+
+  function tracePredatorSkull() {
+    c.beginPath();
+    c.moveTo(-2, 0);
+    c.bezierCurveTo(-2, -16, 10, -22, 22, -17);
+    c.bezierCurveTo(34, -12, 48, -8, 50, 0);
+    c.bezierCurveTo(48,  8, 34, 12, 22, 17);
+    c.bezierCurveTo(10, 22, -2, 16, -2, 0);
+    c.closePath();
+  }
+
+  tracePredatorSkull();
+  c.fillStyle = COLORS.boneFill;
+  c.fill();
+
+  c.save();
+  tracePredatorSkull();
+  c.clip();
+  for (const dir of [-1, 1]) {
+    c.beginPath();
+    c.ellipse(15, dir * 8.2, 6.2, 4.4, dir * 0.28, 0, Math.PI * 2);
+    c.fillStyle = COLORS.socketFill;
+    c.fill();
+  }
+  c.beginPath();
+  c.ellipse(35, 0, 5.5, 3.2, 0, 0, Math.PI * 2);
+  c.fillStyle = COLORS.socketFill;
+  c.fill();
+  c.restore();
+
+  tracePredatorSkull();
+  c.lineWidth = 6.0;
+  c.strokeStyle = COLORS.boneStroke;
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+  c.stroke();
+
+  c.restore();
+  c.restore();
+}
+
+// ============================================================================
+// MẪU 5: HÓA THẠCH MOSASAURUS (Simple Mosasaurus Marine Reptile Fossil)
+// - Hộp sọ thuôn nhọn đặc trưng của Mosasaurus (hàm cá sấu biển răng sắc + 2 hốc mắt #A3A3A3)
+// - Đôi vây chèo lớn phía trước (Paddle flippers) + đôi vây nhỏ phía sau + sống lưng & vây đuôi
+// ============================================================================
+function drawVariant5(c) {
+  c.save();
+  c.translate(-2, 2);
+  c.rotate(-0.62);
+
+  // 1. ĐÔI VÂY CHÈO TRƯỚC LỚN (Front Hydrofoil Paddle Flippers - đặc trưng của Mosasaurus)
+  for (const dir of [-1, 1]) {
+    c.save();
+    c.translate(2, dir * 13);
+    c.rotate(dir * 0.58);
+
+    c.beginPath();
+    c.moveTo(-7, 0);
+    c.bezierCurveTo(-11, dir * 16, -6, dir * 34, 4, dir * 40);
+    c.bezierCurveTo(11, dir * 36, 12, dir * 18, 7, 0);
+    c.closePath();
+    c.fillStyle = COLORS.boneFill;
+    c.fill();
+
+    // Rãnh xương ngón vây chèo (#A3A3A3) đơn giản bên trong vây
+    c.save();
+    c.clip();
+    c.beginPath();
+    c.ellipse(0, dir * 18, 3.2, 11.0, dir * 0.12, 0, Math.PI * 2);
+    c.fillStyle = COLORS.socketFill;
+    c.fill();
+    c.restore();
+
+    c.lineWidth = 6.0;
+    c.strokeStyle = COLORS.boneStroke;
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    c.stroke();
+    c.restore();
+  }
+
+  // 2. ĐÔI VÂY CHÈO SAU NHỎ HƠN (Rear Flippers)
+  for (const dir of [-1, 1]) {
+    c.save();
+    c.translate(-30, dir * 9);
+    c.rotate(dir * 0.68);
+
+    c.beginPath();
+    c.moveTo(-5, 0);
+    c.bezierCurveTo(-8, dir * 10, -4, dir * 22, 3, dir * 25);
+    c.bezierCurveTo(8, dir * 22, 8, dir * 11, 5, 0);
+    c.closePath();
+    c.fillStyle = COLORS.boneFill;
+    c.fill();
+    c.lineWidth = 5.6;
+    c.strokeStyle = COLORS.boneStroke;
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    c.stroke();
+    c.restore();
+  }
+
+  // 3. THÂN XƯƠNG SỐNG & ĐUÔI LƯỠI LIỀM (Streamlined Spine & Crescent Caudal Tail)
+  function traceMosasaurSpine() {
+    c.beginPath();
+    // Khớp cổ (x = 12) thuôn dần về chóp đuôi (x = -66)
+    c.moveTo(14, -11);
+    c.bezierCurveTo(-6, -13, -28, -9, -46, -5);
+    // Thùy vây đuôi trên nhô lên (Crescent fluke)
+    c.bezierCurveTo(-56, -12, -66, -14, -68, -6);
+    c.bezierCurveTo(-66,  0, -58,  4, -46,  5);
+    c.bezierCurveTo(-28,  9,  -6, 13,  14, 11);
+    c.closePath();
+  }
+
+  traceMosasaurSpine();
+  c.fillStyle = COLORS.boneFill;
+  c.fill();
+
+  c.save();
+  traceMosasaurSpine();
+  c.clip();
+
+  // Các vạch đốt sống đơn giản dọc thân Mosasaurus (#AAAAAA) và hõm đốt sống (#A3A3A3)
+  for (const vx of [2, -11, -24, -37, -49]) {
+    c.beginPath();
+    c.moveTo(vx, -15);
+    c.lineTo(vx,  15);
+    c.strokeStyle = COLORS.boneStroke;
+    c.lineWidth = 4.8;
+    c.stroke();
+  }
+  for (const sx of [8, -4.5, -17.5, -30.5]) {
+    c.beginPath();
+    c.arc(sx, 0, 2.8, 0, Math.PI * 2);
+    c.fillStyle = COLORS.socketFill;
+    c.fill();
+  }
+  c.restore();
+
+  traceMosasaurSpine();
+  c.lineWidth = 6.2;
+  c.strokeStyle = COLORS.boneStroke;
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+  c.stroke();
+
+  // 4. HỘP SỌ MOSASAURUS THUÔN DÀI RĂNG NHỌN (Elongated Crocodile-like Mosasaur Skull)
+  c.save();
+  c.translate(10, 0);
+
+  // Răng nanh nhọn mọc dọc hai bên hàm thuôn dài
+  drawTooth(c, 44, -6.5, -0.25, 6.8, -9.5, 3.6);
+  drawTooth(c, 31, -9.5, -0.22, 7.5, -10.5, 3.6);
+  drawTooth(c, 44,  6.5,  0.25, 6.8,  9.5, 3.6);
+  drawTooth(c, 31,  9.5,  0.22, 7.5,  10.5, 3.6);
+
+  function traceMosasaurSkull() {
+    c.beginPath();
+    c.moveTo(-2, 0);
+    // Hộp sọ sau rộng vừa phải, thuôn dài thành mõm tam giác nhọn phía trước (x = 58)
+    c.bezierCurveTo(-2, -16, 10, -18, 24, -13);
+    c.bezierCurveTo(38,  -9, 56,  -5, 58,   0);
+    c.bezierCurveTo(56,   5, 38,   9, 24,  13);
+    c.bezierCurveTo(10,  18, -2,  16, -2,   0);
+    c.closePath();
+  }
+
+  traceMosasaurSkull();
+  c.fillStyle = COLORS.boneFill;
+  c.fill();
+
+  c.save();
+  traceMosasaurSkull();
+  c.clip();
+
+  // Hai hốc mắt đối xứng (#A3A3A3) + rãnh mũi thuôn dài chính giữa
+  for (const dir of [-1, 1]) {
+    c.beginPath();
+    c.ellipse(13, dir * 7.8, 6.2, 4.0, dir * 0.22, 0, Math.PI * 2);
+    c.fillStyle = COLORS.socketFill;
+    c.fill();
+  }
+  c.beginPath();
+  c.ellipse(34, 0, 7.5, 2.8, 0, 0, Math.PI * 2);
+  c.fillStyle = COLORS.socketFill;
+  c.fill();
+  c.restore();
+
+  traceMosasaurSkull();
+  c.lineWidth = 6.4;
+  c.strokeStyle = COLORS.boneStroke;
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+  c.stroke();
+
+  c.restore();
+  c.restore();
+}
+
+function drawSingleSlotVariant(c, variantIndex, cx, cy, scale) {
+  c.save();
+  c.translate(cx, cy);
+  c.scale(scale, scale);
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+
+  drawPetalSlot(c);
+
+  if (variantIndex === 1) drawVariant1(c);
+  else if (variantIndex === 2) drawVariant2(c);
+  else if (variantIndex === 3) drawVariant3(c);
+  else if (variantIndex === 4) drawVariant4(c);
+  else if (variantIndex === 5) drawVariant5(c);
+
+  c.restore();
+}
+
+function render() {
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  if (state.variant === 0) {
+    const positions = [
+      { idx: 1, x: w * 0.20, y: h * 0.28 },
+      { idx: 2, x: w * 0.50, y: h * 0.28 },
+      { idx: 3, x: w * 0.80, y: h * 0.28 },
+      { idx: 4, x: w * 0.35, y: h * 0.74 },
+      { idx: 5, x: w * 0.65, y: h * 0.74 }
+    ];
+    for (const pos of positions) {
+      drawSingleSlotVariant(ctx, pos.idx, pos.x, pos.y, 1.68);
+    }
+  } else {
+    drawSingleSlotVariant(ctx, state.variant, w * 0.5, h * 0.5, 3.4);
+  }
+}
+
+function selectVariant(v) {
+  state.variant = v;
+  document.getElementById('btnAll').classList.toggle('active', v === 0);
+  document.getElementById('btnV1').classList.toggle('active', v === 1);
+  document.getElementById('btnV2').classList.toggle('active', v === 2);
+  document.getElementById('btnV3').classList.toggle('active', v === 3);
+  document.getElementById('btnV4').classList.toggle('active', v === 4);
+  document.getElementById('btnV5').classList.toggle('active', v === 5);
+  render();
+}
+
+function toggleSlot() {
+  state.showSlot = !state.showSlot;
+  const btn = document.getElementById('btnSlot');
+  btn.classList.toggle('active', state.showSlot);
+  btn.textContent = state.showSlot ? 'Khung Nền: BẬT (B)' : 'Khung Nền: TẮT (B)';
+  render();
+}
+
+function exportPNG() {
+  render();
+  const a = document.createElement('a');
+  a.href = canvas.toDataURL('image/png');
+  const suffix = state.variant === 0 ? 'all_5' : ('variant_' + state.variant);
+  a.download = 'florr_fossil_' + suffix + '.png';
+  a.click();
+}
+
+window.addEventListener('keydown', (e) => {
+  if (e.key === '0') selectVariant(0);
+  else if (e.key === '1') selectVariant(1);
+  else if (e.key === '2') selectVariant(2);
+  else if (e.key === '3') selectVariant(3);
+  else if (e.key === '4') selectVariant(4);
+  else if (e.key === '5') selectVariant(5);
+  else if (e.key.toLowerCase() === 'b') toggleSlot();
+  else if (e.key.toLowerCase() === 'e') exportPNG();
+});
+
+render();
+</script>
+</body>
+</html>

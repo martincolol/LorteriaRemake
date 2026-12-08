@@ -1,0 +1,22 @@
+CMakeFiles/rrolf-client.dir/mnt/d/Roff.io/biggRoff.ioV2/Shared/StaticData.c.obj: \
+  /mnt/d/Roff.io/biggRoff.ioV2/Shared/StaticData.c \
+  /mnt/d/Roff.io/biggRoff.ioV2/Client/../Shared/StaticData.h \
+  /root/emsdk/upstream/lib/clang/24/include/stdint.h \
+  /root/emsdk/upstream/emscripten/cache/sysroot/include/stdint.h \
+  /root/emsdk/upstream/emscripten/cache/sysroot/include/bits/alltypes.h \
+  /mnt/d/Roff.io/biggRoff.ioV2/Client/../Shared/Entity.h \
+  /root/emsdk/upstream/emscripten/cache/sysroot/include/compat/math.h \
+  /root/emsdk/upstream/emscripten/cache/sysroot/include/math.h \
+  /root/emsdk/upstream/emscripten/cache/sysroot/include/features.h \
+  /root/emsdk/upstream/emscripten/cache/sysroot/include/stdio.h \
+  /root/emsdk/upstream/emscripten/cache/sysroot/include/wasi/api.h \
+  /root/emsdk/upstream/lib/clang/24/include/stddef.h \
+  /root/emsdk/upstream/emscripten/cache/sysroot/include/stddef.h \
+  /root/emsdk/upstream/lib/clang/24/include/__stddef_header_macro.h \
+  /root/emsdk/upstream/lib/clang/24/include/__stddef_ptrdiff_t.h \
+  /root/emsdk/upstream/lib/clang/24/include/__stddef_size_t.h \
+  /root/emsdk/upstream/lib/clang/24/include/__stddef_wchar_t.h \
+  /root/emsdk/upstream/lib/clang/24/include/__stddef_null.h \
+  /root/emsdk/upstream/lib/clang/24/include/__stddef_max_align_t.h \
+  /root/emsdk/upstream/lib/clang/24/include/__stddef_offsetof.h \
+  /mnt/d/Roff.io/biggRoff.ioV2/Client/../Shared/Utilities.h

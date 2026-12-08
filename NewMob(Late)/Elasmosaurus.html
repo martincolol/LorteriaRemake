@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Elasmosaurus Mob - Florr.io Mob</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    font-family: Arial, sans-serif;
+    background-color: #121520;
+    background-image:
+      linear-gradient(45deg, #181c2b 25%, transparent 25%),
+      linear-gradient(-45deg, #181c2b 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #181c2b 75%),
+      linear-gradient(-45deg, transparent 75%, #181c2b 75%);
+    background-size: 24px 24px;
+    background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+    overflow: auto;
+  }
+  body.theme-transparent { background: transparent; }
+  body.theme-dark { background: #090c15; }
+  body.theme-game {
+    background-color: #1ea761;
+    background-image:
+      linear-gradient(rgba(0,0,0,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,0,0,0.06) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+  #vp {
+    max-width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  canvas {
+    display: block;
+    max-width: 95vw;
+    max-height: 80vh;
+    object-fit: contain;
+  }
+  .toolbar {
+    margin-top: 16px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .btn {
+    background: rgba(22, 28, 48, 0.85);
+    color: #ffd36b;
+    border: 1px solid #4a5c8a;
+    padding: 7px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: bold;
+    backdrop-filter: blur(8px);
+    transition: all 0.2s ease;
+  }
+  .btn:hover {
+    background: #2a3860;
+    color: #ffffff;
+    border-color: #ffd36b;
+    transform: translateY(-1px);
+  }
+  .btn-export {
+    background: #235238;
+    color: #79f5a3;
+    border-color: #388a59;
+  }
+  .btn-export:hover {
+    background: #2f6f4c;
+    color: #ffffff;
+    border-color: #79f5a3;
+  }
+</style>
+</head>
+<body>
+
+<div id="vp">
+  <canvas id="c" width="1200" height="650"></canvas>
+</div>
+
+<div class="toolbar">
+  <button class="btn btn-export" id="btnExport">💾 Tải ảnh PNG trong suốt</button>
+  <button class="btn" id="btnStripe">Hoa văn lưng</button>
+  <button class="btn" id="btnVein">Gân vây: Bật (Phím V)</button>
+  <button class="btn" id="btnBg">Đổi nền xem thử</button>
+</div>
+
+<script>
+const cv = document.getElementById("c"), ctx = cv.getContext("2d");
+
+// BẢNG MÀU GỐC CỦA MOB (FLORR.IO)
+const PAL = {
+  FILL: "#5860AE",
+  BORDER: "#3E4485",
+  EYE: "#A79647",
+  DARK: "#474E94"
+};
+
+let SHOW_VEIN = true;
+let STRIPE_STYLE = 0;
+let T = 0;
+
+const STRIPE_NAMES = [
+  "Vây lưỡi liềm (2 mũi bằng nhau)",
+  "Xương cá: sống lưng + vằn chéo",
+  "Vằn ngang hình lá",
+  "3 sọc dọc thân",
+  "Vằn ngang mảnh dày",
+  "Cung tròn (bản cũ)"
+];
+
+// RANH GIỚI KHỚP GÁY: Điểm nối giữa cổ uốn mềm và đầu cứng
+const HEAD_START_X = 464;
+
+// ĐƯỜNG CONG THÂN VÀ CỔ: Cổ ngắn lại 10%, đầu to lên 30%
+const START = [581, 0];
+const SEGS = [
+  [581, 10,   565, 17,  539, 18],     // 1 Mõm bo tròn (to hơn 30%)
+  [513, 20,   506, 29,  490, 29],     // 2 Hộp sọ đầu (to hơn 30%)
+  [474, 29,   474, 22,  464, 22],     // 3 Gáy thắt (to hơn 30%)
+  [428, 22,   302, 19,  248, 25],     // 4 Cổ dày (ngắn lại 10%)
+  [194, 31,   162, 43,  135, 55],     // 5 Gốc cổ loe (ngắn lại 10%)
+  [105, 68,   95, 84,   55, 93],      // 6 Vai
+  [15, 103,   -40, 99,  -90, 93],     // 7 Thân oval
+  [-140, 87,  -175, 61, -205, 45],    // 8 Hông thu vào
+  [-260, 27,  -330, 17, -400, 8],     // 9 Đuôi thuôn
+  [-412, 12,  -425, 10, -432, 0]      // 10 Chóp đuôi vây đứng
+];
+
+const clamp01 = v => Math.min(1, Math.max(0, v));
+
+// Sóng uốn của cột sống
+function rawBend(x) {
+  const w = T * 1.6;
+  const s = clamp01((x - 100) / 481);
+  const u = clamp01((-150 - x) / 282);
+  return 36 * Math.pow(s, 1.6) * Math.sin(w - 2.0 * s)
+       + 40 * Math.pow(u, 1.5) * Math.sin(w + 0.6 + 2.2 * u);
+}
+
+// Góc tiếp tuyến của cột sống tại toạ độ x
+function getSpineAngle(x) {
+  const dx = 2;
+  const dy = rawBend(x + dx) - rawBend(x - dx);
+  return Math.atan2(dy, 2 * dx);
+}
+
+// Biến lưu trạng thái khung xoay của đầu trong mỗi frame
+let HEAD_ANGLE = 0, HEAD_JY = 0, HEAD_COS = 1, HEAD_SIN = 0;
+
+function updateSpineFrame() {
+  HEAD_ANGLE = getSpineAngle(HEAD_START_X);
+  HEAD_JY = rawBend(HEAD_START_X);
+  HEAD_COS = Math.cos(HEAD_ANGLE);
+  HEAD_SIN = Math.sin(HEAD_ANGLE);
+}
+
+// HÀM BIẾN ĐỔI TOẠ ĐỘ:
+// - Thân và cổ: uốn cong theo cột sống
+// - Đầu (x >= 464): KHÓA CỨNG HOÀN TOÀN (Rigid Isometry), không co dãn dù chỉ 1 pixel
+function skin(x, y) {
+  if (x >= HEAD_START_X) {
+    const dx = x - HEAD_START_X;
+    return [
+      HEAD_START_X + dx * HEAD_COS - y * HEAD_SIN,
+      HEAD_JY + dx * HEAD_SIN + y * HEAD_COS
+    ];
+  }
+  const phi = getSpineAngle(x);
+  return [
+    x - y * Math.sin(phi),
+    rawBend(x) + y * Math.cos(phi)
+  ];
+}
+
+const OUTLINE = (() => {
+  const pts = [];
+  let px = START[0], py = -START[1];
+  pts.push([px, py]);
+  const addBez = (x1, y1, x2, y2, x3, y3) => {
+    const x0 = px, y0 = py;
+    for (let k = 1; k <= 24; k++) {
+      const t = k / 24, u = 1 - t;
+      pts.push([
+        u*u*u*x0 + 3*u*u*t*x1 + 3*u*t*t*x2 + t*t*t*x3,
+        u*u*u*y0 + 3*u*u*t*y1 + 3*u*t*t*y2 + t*t*t*y3
+      ]);
+    }
+    px = x3; py = y3;
+  };
+  for (const s of SEGS) addBez(s[0], -s[1], s[2], -s[3], s[4], -s[5]);
+  for (let i = SEGS.length - 1; i >= 0; i--) {
+    const s = SEGS[i], p = i ? SEGS[i - 1] : [0, 0, 0, 0, START[0], START[1]];
+    addBez(s[2], s[3], s[0], s[1], p[4], p[5]);
+  }
+  return pts;
+})();
+
+function bodyPath(c) {
+  c.beginPath();
+  OUTLINE.forEach(([x, y], i) => {
+    const [wx, wy] = skin(x, y);
+    if (i) c.lineTo(wx, wy); else c.moveTo(wx, wy);
+  });
+  c.closePath();
+}
+
+const HW_MIN = -440, HW_MAX = 600, HW_STEP = 2;
+const HALF_W = (() => {
+  const arr = new Float32Array(Math.ceil((HW_MAX - HW_MIN) / HW_STEP) + 1);
+  for (let i = 0; i < OUTLINE.length - 1; i++) {
+    const [xa, ya] = OUTLINE[i], [xb, yb] = OUTLINE[i + 1];
+    const ia = Math.round((xa - HW_MIN) / HW_STEP);
+    const ib = Math.round((xb - HW_MIN) / HW_STEP);
+    const lo = Math.min(ia, ib), hi = Math.max(ia, ib);
+    for (let k = lo; k <= hi; k++) {
+      const t = ib === ia ? 0 : (k - ia) / (ib - ia);
+      const y = Math.abs(ya + (yb - ya) * t);
+      if (y > arr[k]) arr[k] = y;
+    }
+  }
+  return arr;
+})();
+
+function halfW(x) {
+  const k = Math.round((x - HW_MIN) / HW_STEP);
+  return HALF_W[Math.max(0, Math.min(HALF_W.length - 1, k))];
+}
+
+function innerW(x) { return Math.max(0, halfW(x) * 0.84 - 6); }
+
+const FLIPPERS = [
+  { x: 73,  y: 34, a: 0.337, s: 0.84 },
+  { x: -79, y: 14, a: 0.401, s: 0.71 }
+];
+
+function frontFlipperPath(c) {
+  c.beginPath();
+  c.moveTo(14, 0);
+  c.bezierCurveTo(7, 66, 54, 64, 11, 161);
+  c.bezierCurveTo(-15, 224, -85, 356, -58, 244);
+  c.bezierCurveTo(-54, 167, -24, 96, -79, 26);
+  c.closePath();
+}
+
+function rearFlipperPath(c) {
+  c.beginPath();
+  c.moveTo(20, 25);
+  c.bezierCurveTo(26, 65, 26, 137, 7, 192);
+  c.bezierCurveTo(-113, 371, -114, 304, -46, 161);
+  c.bezierCurveTo(-48, 122, -32, 80, -28, 31);
+  c.closePath();
+}
+
+function drawFlipper(c, f, d, isFront, vein, da) {
+  c.save();
+  const [fx, fy] = skin(f.x, d * f.y);
+  c.translate(fx, fy);
+  c.scale(1, d);
+  const phi = getSpineAngle(f.x);
+  c.rotate(f.a + da + d * phi);
+  c.scale(f.s, f.s);
+
+  c.fillStyle = PAL.FILL;
+  c.strokeStyle = PAL.BORDER;
+  c.lineWidth = 9;
+
+  if (isFront) frontFlipperPath(c);
+  else rearFlipperPath(c);
+
+  c.fill();
+  c.stroke();
+
+  if (vein) {
+    c.strokeStyle = "rgba(255,255,255,0.3)";
+    c.lineWidth = 3;
+    c.beginPath();
+    c.moveTo(0, 40);
+    c.quadraticCurveTo(10, 120, -50, 230);
+    c.stroke();
+  }
+  c.restore();
+}
+
+function drawRibbon(c, center, half, X0 = 445, X1 = -430) {
+  const STEP = 5;
+  const edge = (x, sign) => {
+    const taper = clamp01((X0 - x) / 40) * clamp01((x - X1) / 40);
+    const wob = 1 + 0.14 * Math.sin(x * 0.075);
+    const y = (center + sign * half * wob * taper) * innerW(x);
+    return skin(x, y);
+  };
+  c.beginPath();
+  let [sx, sy] = edge(X0, -1);
+  c.moveTo(sx, sy);
+  for (let x = X0 - STEP; x >= X1; x -= STEP) {
+    const [wx, wy] = edge(x, -1);
+    c.lineTo(wx, wy);
+  }
+  for (let x = X1; x <= X0; x += STEP) {
+    const [wx, wy] = edge(x, +1);
+    c.lineTo(wx, wy);
+  }
+  c.closePath();
+  c.fill();
+}
+
+function drawLeafBands(c, thick = 0.24, gap = 0.28) {
+  let xc = 445;
+  while (xc > -420) {
+    const hw = innerW(xc);
+    if (hw < 2) break;
+    const t = Math.max(4, hw * thick);
+    const pt = (u, side) => {
+      const q = 1 - u * u;
+      const ht = (t / 2) * (0.3 + 0.7 * Math.sqrt(q));
+      const x = xc - hw * 0.22 * q + side * ht;
+      return skin(x, u * hw);
+    };
+    const N = 14;
+    c.beginPath();
+    for (let i = 0; i <= N; i++) {
+      const [wx, wy] = pt(-0.94 + 1.88 * i / N, -1);
+      if (i) c.lineTo(wx, wy); else c.moveTo(wx, wy);
+    }
+    for (let i = N; i >= 0; i--) {
+      const [wx, wy] = pt(-0.94 + 1.88 * i / N, +1);
+      c.lineTo(wx, wy);
+    }
+    c.closePath();
+    c.fill();
+    xc -= t + 8 + hw * gap;
+  }
+}
+
+const DORSAL_STRIPES = [
+  { x:  446, w:  15.0, lw: 4.2 }, { x:  415, w:  15.5, lw: 4.2 },
+  { x:  384, w:  16.2, lw: 4.2 }, { x:  353, w:  17.2, lw: 4.2 },
+  { x:  322, w:  18.5, lw: 4.2 }, { x:  291, w:  20.0, lw: 4.2 },
+  { x:  260, w:  22.0, lw: 4.2 }, { x:  229, w:  25.0, lw: 4.2 },
+  { x:  198, w:  29.5, lw: 5.4 }, { x:  167, w:  36.6, lw: 5.6 },
+  { x:  136, w:  46.6, lw: 5.9 }, { x:  106, w:  59.7, lw: 6.3 },
+  { x:   72, w:  74.2, lw: 6.7 }, { x:   38, w:  82.3, lw: 6.9 },
+  { x:    4, w:  85.0, lw: 7.0 }, { x:  -30, w:  84.4, lw: 7.0 },
+  { x:  -64, w:  81.8, lw: 6.9 }, { x:  -98, w:  77.9, lw: 6.8 },
+  { x: -132, w:  69.5, lw: 6.6 }, { x: -166, w:  56.3, lw: 6.2 },
+  { x: -200, w:  40.1, lw: 3.8 }, { x: -234, w:  30.7, lw: 3.8 },
+  { x: -268, w:  24.1, lw: 3.8 }, { x: -302, w:  18.7, lw: 3.8 },
+  { x: -336, w:  13.3, lw: 3.8 }, { x: -370, w:   8.4, lw: 3.8 },
+  { x: -404, w:   5.6, lw: 3.8 }
+];
+
+function strokeQuad(c, x0, y0, cx, cy, x1, y1) {
+  c.beginPath();
+  for (let k = 0; k <= 12; k++) {
+    const t = k / 12, u = 1 - t;
+    const x = u*u*x0 + 2*u*t*cx + t*t*x1;
+    const y = u*u*y0 + 2*u*t*cy + t*t*y1;
+    const [wx, wy] = skin(x, y);
+    if (k) c.lineTo(wx, wy); else c.moveTo(wx, wy);
+  }
+  c.stroke();
+}
+
+function drawArcStripes(c) {
+  c.lineCap = "round";
+  c.lineJoin = "round";
+  c.strokeStyle = PAL.BORDER;
+  for (const s of DORSAL_STRIPES) {
+    c.lineWidth = s.lw;
+    const offset = s.w * 0.16;
+    strokeQuad(c, s.x - offset, -s.w, s.x + offset * 1.5, 0, s.x - offset, s.w);
+  }
+}
+
+function drawCrescents(c) {
+  let xc = 445;
+  while (xc > -420) {
+    const A = innerW(xc);
+    if (A < 3) break;
+    const B = A * 0.38;
+    const T = Math.max(3, A * 0.24);
+    const N = 18;
+    const pt = (u, inner) => {
+      const q = 1 - u * u;
+      const x = xc + B * q - (inner ? T * q : 0);
+      return skin(x, u * A);
+    };
+    c.beginPath();
+    for (let i = 0; i <= N; i++) {
+      const [wx, wy] = pt(-1 + 2 * i / N, false);
+      if (i) c.lineTo(wx, wy); else c.moveTo(wx, wy);
+    }
+    for (let i = N; i >= 0; i--) {
+      const [wx, wy] = pt(-1 + 2 * i / N, true);
+      c.lineTo(wx, wy);
+    }
+    c.closePath();
+    c.fill();
+    xc -= T * 2.2 + 8;
+  }
+}
+
+function drawFishbone(c) {
+  c.lineCap = "round";
+  c.lineJoin = "round";
+  c.strokeStyle = PAL.DARK;
+  let xc = 445;
+  while (xc > -420) {
+    const hw = innerW(xc);
+    if (hw < 2) break;
+    c.lineWidth = Math.max(2.4, hw * 0.11);
+    for (const d of [-1, 1]) {
+      strokeQuad(c, xc, d * hw * 0.12, xc - hw * 0.12, d * hw * 0.55, xc - hw * 0.42, d * hw * 1.0);
+    }
+    xc -= Math.max(11, hw * 0.34);
+  }
+}
+
+function drawBackPattern(c) {
+  c.save();
+  bodyPath(c);
+  c.clip();
+  c.fillStyle = PAL.DARK;
+  switch (STRIPE_STYLE) {
+    case 0:
+      drawCrescents(c);
+      break;
+    case 1:
+      drawRibbon(c, 0, 0.13);
+      drawFishbone(c);
+      break;
+    case 2:
+      drawLeafBands(c);
+      break;
+    case 3:
+      drawRibbon(c, 0, 0.14);
+      drawRibbon(c, -0.58, 0.09);
+      drawRibbon(c, 0.58, 0.09);
+      break;
+    case 4:
+      drawLeafBands(c, 0.11, 0.12);
+      break;
+    default:
+      drawArcStripes(c);
+  }
+
+  if (STRIPE_STYLE !== 5) {
+    c.strokeStyle = PAL.FILL;
+    c.lineWidth = 20;
+    c.lineJoin = "round";
+    bodyPath(c);
+    c.stroke();
+  }
+  c.restore();
+}
+
+function drawCreature(c, x, y, sc, ang, vein) {
+  c.save();
+  c.translate(x, y);
+  c.rotate(ang);
+  c.scale(sc, sc);
+  c.lineCap = "round";
+  c.lineJoin = "round";
+
+  // Cập nhật khung toạ độ xoay của đầu cho frame này
+  updateSpineFrame();
+
+  // 1. Mái chèo
+  const flapF = 0.22 * Math.sin(T * 2.4), flapR = 0.18 * Math.sin(T * 2.4 - 1.3);
+  for (const d of [-1, 1]) {
+    drawFlipper(c, FLIPPERS[0], d, true, vein, flapF);
+    drawFlipper(c, FLIPPERS[1], d, false, vein, flapR);
+  }
+
+  // 2. Thân + Cổ + Đầu + Đuôi
+  c.fillStyle = PAL.FILL;
+  c.strokeStyle = PAL.BORDER;
+  c.lineWidth = 9.5;
+  bodyPath(c);
+  c.fill();
+  drawBackPattern(c);
+  bodyPath(c);
+  c.stroke();
+
+  // 3. Mắt: Gắn cố định trên hộp sọ cứng
+  c.fillStyle = PAL.EYE;
+  c.strokeStyle = PAL.BORDER;
+  c.lineWidth = 3.6;
+  const eyeLocalX = 513;
+  const eyeLocalY = 11;
+
+  for (const d of [-1, 1]) {
+    const [ex, ey] = skin(eyeLocalX, d * eyeLocalY);
+    c.beginPath();
+    c.ellipse(ex, ey, 10.4, 5.85, HEAD_ANGLE - d * 0.16, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+  }
+
+  c.restore();
+}
+
+function render() {
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  const centerX = cv.width / 2 - 75;
+  const centerY = cv.height / 2;
+  drawCreature(ctx, centerX, centerY, 1, 0, SHOW_VEIN);
+}
+
+function frame(ms) {
+  T = ms / 1000;
+  render();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// TƯƠNG TÁC
+const btnStripe = document.getElementById("btnStripe");
+const btnVein = document.getElementById("btnVein");
+const btnBg = document.getElementById("btnBg");
+const btnExport = document.getElementById("btnExport");
+
+function updateButtonLabels() {
+  btnVein.textContent = "Gân vây: " + (SHOW_VEIN ? "Bật" : "Tắt") + " (Phím V)";
+  btnStripe.textContent = "Hoa văn: " + STRIPE_NAMES[STRIPE_STYLE] + " (Phím S)";
+}
+updateButtonLabels();
+
+function nextStripe() {
+  STRIPE_STYLE = (STRIPE_STYLE + 1) % STRIPE_NAMES.length;
+  updateButtonLabels();
+}
+
+btnStripe.addEventListener("click", nextStripe);
+btnVein.addEventListener("click", () => {
+  SHOW_VEIN = !SHOW_VEIN;
+  updateButtonLabels();
+});
+
+const BG_THEMES = ["", "theme-dark", "theme-game", "theme-transparent"];
+let bgIdx = 0;
+btnBg.addEventListener("click", () => {
+  bgIdx = (bgIdx + 1) % BG_THEMES.length;
+  document.body.className = BG_THEMES[bgIdx];
+});
+
+btnExport.addEventListener("click", () => {
+  const link = document.createElement("a");
+  link.download = "elasmosaurus_mob_florr.png";
+  link.href = cv.toDataURL("image/png");
+  link.click();
+});
+
+addEventListener("keydown", e => {
+  if (e.key.toLowerCase() === "v") {
+    SHOW_VEIN = !SHOW_VEIN;
+    updateButtonLabels();
+  }
+  if (e.key.toLowerCase() === "s") nextStripe();
+});
+</script>
+</body>
+</html>

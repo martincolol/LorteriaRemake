@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Halloween Pumpkin Candy Bucket — 2 Variants</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #16141f;
+    color: #f5f3f9;
+    font-family: system-ui, -apple-system, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 14px;
+    gap: 12px;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    background: #211e2e;
+    border: 1px solid #38324c;
+    padding: 7px 12px;
+    border-radius: 8px;
+  }
+  button {
+    background: #2c283d;
+    color: #f5f3f9;
+    border: 1px solid #453e5e;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  button:hover { border-color: #fa8136; }
+  button.active {
+    background: #fa8136;
+    color: #fff;
+    border-color: #ba5c21;
+  }
+  .divider {
+    width: 1px;
+    height: 22px;
+    background: #38324c;
+    margin: 0 2px;
+  }
+  canvas {
+    max-width: 100%;
+    height: auto;
+    border-radius: 10px;
+    border: 1px solid #38324c;
+    background-image:
+      linear-gradient(45deg, #1d192b 25%, transparent 25%),
+      linear-gradient(-45deg, #1d192b 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #1d192b 75%),
+      linear-gradient(-45deg, transparent 75%, #1d192b 75%);
+    background-size: 24px 24px;
+    background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <button id="btnAll" class="active" onclick="selectVariant(0)">Cả 2 dạng (0)</button>
+  <button id="btnV1" onclick="selectVariant(1)">Dạng 1: Đèn Lồng Kẹo Ngọt (1)</button>
+  <button id="btnV2" onclick="selectVariant(2)">Dạng 2: Quỷ Bí Kẹo Ma Quái (2)</button>
+  <div class="divider"></div>
+  <button id="btnGlow" onclick="toggleGlow()">Mắt/Miệng: Khắc Tối (G)</button>
+  <button id="btnAnim" class="active" onclick="toggleAnim()">Animation: BẬT (Space)</button>
+  <button onclick="exportPNG()">Tải PNG trong suốt (E)</button>
+</div>
+
+<canvas id="bucketCanvas" width="1100" height="620"></canvas>
+
+<script>
+const canvas = document.getElementById('bucketCanvas');
+const ctx = canvas.getContext('2d');
+
+const PALETTE = {
+  bodyFill:        '#FA8136',
+  bodyStroke:      '#BA5C21',
+  bodyShadow:      '#E06B22',
+  cavityWall:      '#7A3512',
+  cavityDeep:      '#2D1408',
+  stemFill:        '#63B325',
+  stemStroke:      '#42761A',
+  handleFill:      '#4A2E1B',
+  handleStroke:    '#2A180D',
+  carveDark:       '#2D1408',
+  carveGlow:       '#FFE14A',
+  carveGlowStroke: '#8F3F12'
+};
+
+const state = {
+  variant: 0,    // 0 = Cả 2 dạng, 1 = Dạng 1 (Vui nhộn), 2 = Dạng 2 (Ma quái)
+  glow: false,
+  animate: true,
+  time: 0
+};
+
+let animFrameId = null;
+
+// --- CÁC HÀM VẼ KẸO VECTOR PHẲNG (FLAT VECTOR CANDIES) ---
+
+// 1. Kẹo bọc giấy xoắn 2 đầu (Wrapped Twist Candy)
+function drawWrappedCandy(c, x, y, rot, fillCol, strokeCol, stripeCol, scale = 1.0) {
+  c.save();
+  c.translate(x, y);
+  c.rotate(rot);
+  c.scale(scale, scale);
+  c.lineJoin = 'round';
+  c.lineCap = 'round';
+
+  // 2 đầu giấy xoắn hai bên
+  for (const dir of [-1, 1]) {
+    c.beginPath();
+    c.moveTo(dir * 10, 0);
+    c.lineTo(dir * 22, -9);
+    c.quadraticCurveTo(dir * 25, 0, dir * 22, 9);
+    c.closePath();
+    c.fillStyle = fillCol;
+    c.fill();
+    c.lineWidth = 4.2;
+    c.strokeStyle = strokeCol;
+    c.stroke();
+  }
+
+  // Viên kẹo bầu dục ở giữa
+  c.beginPath();
+  c.ellipse(0, 0, 13.5, 9.8, 0, 0, Math.PI * 2);
+  c.fillStyle = fillCol;
+  c.fill();
+
+  // Sọc trang trí trên thân viên kẹo
+  c.save();
+  c.clip();
+  c.strokeStyle = stripeCol;
+  c.lineWidth = 3.6;
+  for (const sx of [-5, 5]) {
+    c.beginPath();
+    c.moveTo(sx - 2, -11);
+    c.quadraticCurveTo(sx + 2, 0, sx - 2, 11);
+    c.stroke();
+  }
+  c.restore();
+
+  c.lineWidth = 4.4;
+  c.strokeStyle = strokeCol;
+  c.stroke();
+  c.restore();
+}
+
+// 2. Kẹo mút tròn xoắn ốc có que cắm (Swirl Lollipop)
+function drawLollipop(c, x, y, rot, baseCol, swirlCol, strokeCol, scale = 1.0) {
+  c.save();
+  c.translate(x, y);
+  c.rotate(rot);
+  c.scale(scale, scale);
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+
+  // Que kẹo mút cắm xuống dưới
+  c.beginPath();
+  c.moveTo(0, 12);
+  c.lineTo(0, 42);
+  c.lineWidth = 7.5;
+  c.strokeStyle = '#9E8C7A';
+  c.stroke();
+  c.lineWidth = 3.8;
+  c.strokeStyle = '#FFFDF7';
+  c.stroke();
+
+  // Đầu kẹo tròn
+  c.beginPath();
+  c.arc(0, 0, 16.5, 0, Math.PI * 2);
+  c.fillStyle = baseCol;
+  c.fill();
+
+  // Đường xoắn ốc bên trong kẹo mút
+  c.save();
+  c.clip();
+  c.beginPath();
+  for (let a = 0; a <= Math.PI * 3.2; a += 0.15) {
+    const r = a * 1.55;
+    const px = Math.cos(a) * r;
+    const py = Math.sin(a) * r;
+    if (a === 0) c.moveTo(px, py);
+    else c.lineTo(px, py);
+  }
+  c.strokeStyle = swirlCol;
+  c.lineWidth = 3.8;
+  c.stroke();
+  c.restore();
+
+  c.beginPath();
+  c.arc(0, 0, 16.5, 0, Math.PI * 2);
+  c.lineWidth = 4.5;
+  c.strokeStyle = strokeCol;
+  c.stroke();
+  c.restore();
+}
+
+// 3. Kẹo bắp Halloween 3 màu (Candy Corn)
+function drawCandyCorn(c, x, y, rot, scale = 1.0) {
+  c.save();
+  c.translate(x, y);
+  c.rotate(rot);
+  c.scale(scale, scale);
+  c.lineJoin = 'round';
+  c.lineCap = 'round';
+
+  function traceTriangle() {
+    c.beginPath();
+    c.moveTo(0, -16);
+    c.quadraticCurveTo(12, 6, 10, 13);
+    c.quadraticCurveTo(0, 17, -10, 13);
+    c.quadraticCurveTo(-12, 6, 0, -16);
+    c.closePath();
+  }
+
+  traceTriangle();
+  c.fillStyle = '#FA8136';
+  c.fill();
+
+  c.save();
+  traceTriangle();
+  c.clip();
+
+  // Chóp trắng phía trên
+  c.fillStyle = '#FFF8EB';
+  c.fillRect(-15, -18, 30, 12);
+
+  // Đáy vàng phía dưới
+  c.fillStyle = '#FFE14A';
+  c.fillRect(-15, 5, 30, 14);
+  c.restore();
+
+  traceTriangle();
+  c.lineWidth = 4.2;
+  c.strokeStyle = '#9E4716';
+  c.stroke();
+  c.restore();
+}
+
+// 4. Kẹo khúc xương trắng (Spooky Bone Candy cho Dạng 2)
+function drawBoneCandy(c, x, y, rot, scale = 1.0) {
+  c.save();
+  c.translate(x, y);
+  c.rotate(rot);
+  c.scale(scale, scale);
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+
+  c.beginPath();
+  c.moveTo(-14, -5);
+  c.lineTo(14, -5);
+  c.arc(16, -6, 6, -Math.PI * 0.7, Math.PI * 0.4);
+  c.arc(16,  6, 6, -Math.PI * 0.4, Math.PI * 0.7);
+  c.lineTo(-14, 5);
+  c.arc(-16,  6, 6, Math.PI * 0.3, Math.PI * 1.4);
+  c.arc(-16, -6, 6, Math.PI * 0.6, Math.PI * 1.7);
+  c.closePath();
+
+  c.fillStyle = '#F5F0E6';
+  c.fill();
+  c.lineWidth = 4.2;
+  c.strokeStyle = '#9E9589';
+  c.stroke();
+  c.restore();
+}
+
+// 5. Kẹo viên tròn / Kẹo nhãn cầu (Round / Eyeball Candy)
+function drawRoundCandy(c, x, y, r, fillCol, strokeCol, innerCol = null) {
+  c.save();
+  c.translate(x, y);
+  c.beginPath();
+  c.arc(0, 0, r, 0, Math.PI * 2);
+  c.fillStyle = fillCol;
+  c.fill();
+  c.lineWidth = 4.2;
+  c.strokeStyle = strokeCol;
+  c.stroke();
+
+  if (innerCol) {
+    c.beginPath();
+    c.arc(0, -1, r * 0.52, 0, Math.PI * 2);
+    c.fillStyle = innerCol;
+    c.fill();
+    c.beginPath();
+    c.arc(0, -1, r * 0.24, 0, Math.PI * 2);
+    c.fillStyle = '#2B1638';
+    c.fill();
+  }
+  c.restore();
+}
+
+// --- VẼ QUAI XÁCH & LÒNG RỔ BÍ NGÔ ---
+
+function drawBucketBackAndCandies(c, variantType, t) {
+  const candyBob = state.animate ? Math.sin(t * 3.8) * 1.8 : 0;
+
+  c.save();
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+
+  // 1. Quai xách vòm phía trên rổ (Arched Bucket Handle)
+  c.beginPath();
+  c.moveTo(-54, -36);
+  c.bezierCurveTo(-60, -108, 60, -108, 54, -36);
+  c.lineWidth = 14.5;
+  c.strokeStyle = PALETTE.handleStroke;
+  c.stroke();
+  c.lineWidth = 7.5;
+  c.strokeStyle = PALETTE.handleFill;
+  c.stroke();
+
+  // Lá bí & tua xoắn xanh nhỏ trang trí bên chân quai trái
+  c.beginPath();
+  c.moveTo(-48, -40);
+  c.bezierCurveTo(-66, -54, -76, -42, -68, -32);
+  c.bezierCurveTo(-62, -26, -54, -32, -60, -39);
+  c.strokeStyle = PALETTE.stemStroke;
+  c.lineWidth = 8.0;
+  c.stroke();
+  c.strokeStyle = PALETTE.stemFill;
+  c.lineWidth = 3.8;
+  c.stroke();
+
+  // 2. Miệng rổ bí khoét mở (Hollowed Pumpkin Rim - Lớp sau)
+  c.beginPath();
+  c.ellipse(0, -40, 49, 15, 0, 0, Math.PI * 2);
+  c.fillStyle = PALETTE.cavityWall;
+  c.fill();
+  c.lineWidth = 6.8;
+  c.strokeStyle = PALETTE.bodyStroke;
+  c.stroke();
+
+  c.beginPath();
+  c.ellipse(0, -38, 43, 11.5, 0, 0, Math.PI * 2);
+  c.fillStyle = PALETTE.cavityDeep;
+  c.fill();
+
+  // 3. CÁC VIÊN KẸO ĐẦY ẮP BÊN TRONG MIỆNG RỔ (Xếp lớp từ sau ra trước)
+  c.save();
+  c.translate(0, candyBob);
+
+  if (variantType === 1) {
+    // DẠNG 1: Kẹo Ngọt Rực Rỡ (Lollipop Đỏ-Vàng, Kẹo Xoắn Hồng & Xanh Ngọc, Kẹo Bắp, Kẹo Viên)
+    drawLollipop(c, -18, -62, -0.28, '#FF5E7E', '#FFE14A', '#AD2E48', 0.95);
+    drawCandyCorn(c, 26, -54, 0.35, 1.0);
+    drawRoundCandy(c, 2, -55, 11.5, '#7EEF6D', '#439936');
+    drawWrappedCandy(c, 16, -42, 0.22, '#47D1FF', '#1F7FA3', '#FFFDF7', 0.92);
+    drawWrappedCandy(c, -22, -40, -0.18, '#FF73B5', '#B0356F', '#FFE14A', 0.95);
+    drawCandyCorn(c, -2, -41, -0.08, 0.95);
+    drawRoundCandy(c, 33, -39, 9.5, '#FFE14A', '#B5891B');
+  } else {
+    // DẠNG 2: Kẹo Ma Quái Halloween (Kẹo Khúc Xương, Lollipop Tím Ma Thuật, Kẹo Nhãn Cầu, Kẹo Tím & Xanh Ma Trơi)
+    drawBoneCandy(c, 18, -58, 0.45, 0.96);
+    drawLollipop(c, -19, -63, -0.25, '#B359FF', '#FFE14A', '#61229E', 0.95);
+    drawCandyCorn(c, -2, -54, 0.08, 0.95);
+    drawWrappedCandy(c, -23, -41, -0.22, '#7EEF6D', '#3B8C2E', '#2D1408', 0.94);
+    drawRoundCandy(c, 4, -42, 12.0, '#F5F0E6', '#8B7D99', '#B359FF'); // Kẹo nhãn cầu tím
+    drawWrappedCandy(c, 24, -40, 0.25, '#FF8533', '#9E3D0E', '#2D1408', 0.90);
+  }
+
+  c.restore();
+  c.restore();
+}
+
+// --- VẼ THÂN RỔ BÍ NGÔ PHÍA TRƯỚC (ĐÈ LÊN CHÂN ĐỐNG KẸO TẠO ĐỘ SÂU LÒNG RỔ) ---
+
+function drawBucketFrontBody(c) {
+  const lw = 7.2;
+  c.save();
+  c.fillStyle = PALETTE.bodyFill;
+  c.strokeStyle = PALETTE.bodyStroke;
+  c.lineWidth = lw;
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+
+  // Đường bao thân rổ bí ngô bầu tròn 3 múi với miệng rổ võng xuống ở mặt trước (-31)
+  function traceBucketFront() {
+    c.beginPath();
+    // Mép trái miệng rổ (-49, -40) uốn võng qua thành trước (0, -29) sang mép phải (49, -40)
+    c.moveTo(-49, -40);
+    c.bezierCurveTo(-28, -28, 28, -28, 49, -40);
+    // Sườn phải phình tròn
+    c.bezierCurveTo(64, -32, 78, -6, 75, 24);
+    c.bezierCurveTo(72, 42, 54, 52, 36, 53);
+    // Đáy rổ 3 múi
+    c.bezierCurveTo(22, 54, 10, 50, 0, 49);
+    c.bezierCurveTo(-10, 50, -22, 54, -36, 53);
+    c.bezierCurveTo(-54, 52, -72, 42, -75, 24);
+    c.bezierCurveTo(-78, -6, -64, -32, -49, -40);
+    c.closePath();
+  }
+
+  traceBucketFront();
+  c.fill();
+  c.stroke();
+
+  // 2 rãnh múi bí cong tự nhiên ở mặt trước
+  for (const dir of [-1, 1]) {
+    c.beginPath();
+    c.moveTo(dir * 25, -31);
+    c.bezierCurveTo(dir * 38, -8, dir * 38, 22, dir * 25, 45);
+    c.stroke();
+  }
+
+  // Hai chốt đinh tán tròn giữ quai xách ở hai bên mép rổ
+  for (const dir of [-1, 1]) {
+    c.beginPath();
+    c.arc(dir * 52, -35, 6.2, 0, Math.PI * 2);
+    c.fillStyle = '#FFE14A';
+    c.fill();
+    c.lineWidth = 4.2;
+    c.strokeStyle = PALETTE.handleStroke;
+    c.stroke();
+  }
+
+  // Lá bí nhỏ vắt bên phải miệng rổ
+  c.save();
+  c.translate(44, -38);
+  c.rotate(0.32);
+  c.beginPath();
+  c.moveTo(0, 0);
+  c.quadraticCurveTo(13, -12, 25, -4);
+  c.quadraticCurveTo(19, 6, 10, 7);
+  c.quadraticCurveTo(4, 6, 0, 0);
+  c.closePath();
+  c.fillStyle = PALETTE.stemFill;
+  c.strokeStyle = PALETTE.stemStroke;
+  c.lineWidth = 5.5;
+  c.fill();
+  c.stroke();
+  c.restore();
+
+  c.restore();
+}
+
+function applyCarveStyle(c, thinStroke = false) {
+  if (state.glow) {
+    c.fillStyle = PALETTE.carveGlow;
+    c.strokeStyle = PALETTE.carveGlowStroke;
+    c.lineWidth = thinStroke ? 3.2 : 4.0;
+    c.fill();
+    c.stroke();
+  } else {
+    c.fillStyle = PALETTE.carveDark;
+    c.strokeStyle = PALETTE.carveDark;
+    c.lineWidth = thinStroke ? 2.2 : 3.2;
+    c.fill();
+    c.stroke();
+  }
+}
+
+// --- VẼ BIỂU CẢM MẶT RỔ BÍ NGÔ CHO 2 DẠNG ---
+
+function drawBucketFace(c, variantType, t) {
+  c.save();
+  c.translate(0, 4); // Hạ nhẹ tâm mặt xuống dưới vành miệng rổ
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+
+  const blinkWave = Math.sin(t * 2.3);
+  const blink = state.animate ? (blinkWave > 0.94 ? Math.max(0.12, (1 - blinkWave) * 14) : 1.0) : 1.0;
+  const lookX = state.animate ? Math.sin(t * 1.9) * 2.0 : 0;
+  const lookY = state.animate ? Math.cos(t * 2.5) * 1.0 : 0;
+
+  if (variantType === 1) {
+    // DẠNG 1: Khuôn mặt Đèn Lồng Vui Nhộn (Classic Cheerful Jack-o'-Lantern)
+    const laughY = state.animate ? Math.sin(t * 4.8) * 1.6 : 0;
+    const mouthScaleY = state.animate ? 1 + 0.14 * Math.sin(t * 4.8) : 1;
+    const mouthScaleX = state.animate ? 1 - 0.04 * Math.sin(t * 4.8) : 1;
+
+    for (const dir of [-1, 1]) {
+      c.save();
+      c.translate(dir * 23 + lookX * 0.8, -10 + lookY);
+      c.scale(1, blink);
+      c.beginPath();
+      c.moveTo(0, -10);
+      c.quadraticCurveTo(dir * 11, 0, dir * 11, 7.5);
+      c.quadraticCurveTo(0, 9.5, -dir * 10, 6.5);
+      c.closePath();
+      applyCarveStyle(c);
+      c.restore();
+    }
+
+    // Mũi nhỏ
+    c.save();
+    c.translate(0, 2 + laughY * 0.35);
+    c.beginPath();
+    c.ellipse(0, 0, 5.2, 4.0, 0, 0, Math.PI * 2);
+    applyCarveStyle(c, true);
+    c.restore();
+
+    // Miệng cười rộng truyền thống
+    c.save();
+    c.translate(0, 23 + laughY * 0.5);
+    c.scale(mouthScaleX, mouthScaleY);
+    c.translate(0, -23);
+    c.beginPath();
+    c.moveTo(-33, 13);
+    c.quadraticCurveTo(-18, 20, -12, 19);
+    c.lineTo(-10, 25);
+    c.lineTo(-3, 25);
+    c.lineTo(-2, 19);
+    c.lineTo(10, 19);
+    c.quadraticCurveTo(22, 19, 33, 13);
+    c.quadraticCurveTo(24, 33, 8, 33);
+    c.lineTo(7, 27);
+    c.lineTo(1, 27);
+    c.lineTo(0, 33);
+    c.quadraticCurveTo(-23, 33, -33, 13);
+    c.closePath();
+    applyCarveStyle(c);
+    c.restore();
+
+  } else {
+    // DẠNG 2: Khuôn mặt Quỷ Bí Nhe Nanh Dữ Dằn (Spooky Fanged Monster)
+    const snarl = state.animate ? Math.sin(t * 5.2) : 0;
+    const browTilt = state.animate ? snarl * 0.08 : 0;
+    const chompY = state.animate ? 1 + 0.18 * snarl : 1;
+
+    for (const dir of [-1, 1]) {
+      c.save();
+      c.translate(dir * 24 + lookX * 0.5, -9 + snarl * 0.9);
+      c.rotate(dir * browTilt);
+      c.scale(1, blink);
+      c.beginPath();
+      c.moveTo(-dir * 12, 4);
+      c.quadraticCurveTo(-dir * 2, -10.5, dir * 13, -7.5);
+      c.quadraticCurveTo(dir * 10, 6.5, -dir * 12, 4);
+      c.closePath();
+      applyCarveStyle(c);
+      c.restore();
+    }
+
+    // Mũi tam giác ngược sắc cạnh
+    c.save();
+    c.translate(0, 2);
+    c.beginPath();
+    c.moveTo(0, -4);
+    c.lineTo(5.5, 4);
+    c.lineTo(-5.5, 4);
+    c.closePath();
+    applyCarveStyle(c, true);
+    c.restore();
+
+    // Miệng nhe răng nanh sắc nhọn
+    c.save();
+    c.translate(0, 23);
+    c.scale(1 + 0.04 * snarl, chompY);
+    c.translate(0, -23);
+    c.beginPath();
+    c.moveTo(-34, 13);
+    c.quadraticCurveTo(-22, 18, -17, 18);
+    c.lineTo(-13, 28);
+    c.lineTo(-8, 18);
+    c.quadraticCurveTo(0, 19, 8, 18);
+    c.lineTo(13, 28);
+    c.lineTo(17, 18);
+    c.quadraticCurveTo(22, 18, 34, 13);
+    c.quadraticCurveTo(22, 34, 0, 34);
+    c.quadraticCurveTo(-22, 34, -34, 13);
+    c.closePath();
+    applyCarveStyle(c);
+    c.restore();
+  }
+
+  c.restore();
+}
+
+function drawCandyBucket(c, cx, cy, scale, variantType, t) {
+  c.save();
+  c.translate(cx, cy);
+  c.scale(scale, scale);
+
+  // 1. Quai xách, lòng rổ mở & các viên kẹo bên trong
+  drawBucketBackAndCandies(c, variantType, t);
+
+  // 2. Thân rổ bí ngô phía trước ôm lấy lòng kẹo
+  drawBucketFrontBody(c);
+
+  // 3. Khuôn mặt khắc trên thân rổ bí
+  drawBucketFace(c, variantType, t);
+
+  c.restore();
+}
+
+function render(transparentExport = false) {
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  if (!transparentExport) {
+    ctx.fillStyle = '#1B162A';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#26203B';
+    for (let i = 0; i < 16; i++) {
+      ctx.beginPath();
+      ctx.arc((i * 197 + 40) % w, (i * 131 + 30) % h, 6 + (i % 8), 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  if (state.variant === 0) {
+    drawCandyBucket(ctx, w * 0.29, h * 0.56, 2.35, 1, state.time);
+    drawCandyBucket(ctx, w * 0.71, h * 0.56, 2.35, 2, state.time + 0.9);
+  } else {
+    drawCandyBucket(ctx, w * 0.50, h * 0.57, 2.75, state.variant, state.time);
+  }
+}
+
+function loop(ts) {
+  if (!state.animate) return;
+  state.time = ts * 0.001;
+  render(false);
+  animFrameId = requestAnimationFrame(loop);
+}
+
+function selectVariant(v) {
+  state.variant = v;
+  document.getElementById('btnAll').classList.toggle('active', v === 0);
+  document.getElementById('btnV1').classList.toggle('active', v === 1);
+  document.getElementById('btnV2').classList.toggle('active', v === 2);
+  if (!state.animate) render(false);
+}
+
+function toggleGlow() {
+  state.glow = !state.glow;
+  const btn = document.getElementById('btnGlow');
+  btn.classList.toggle('active', state.glow);
+  btn.textContent = state.glow ? 'Mắt/Miệng: Phát Sáng (G)' : 'Mắt/Miệng: Khắc Tối (G)';
+  if (!state.animate) render(false);
+}
+
+function toggleAnim() {
+  state.animate = !state.animate;
+  const btn = document.getElementById('btnAnim');
+  btn.classList.toggle('active', state.animate);
+  btn.textContent = state.animate ? 'Animation: BẬT (Space)' : 'Animation: TẮT (Space)';
+  if (state.animate) {
+    animFrameId = requestAnimationFrame(loop);
+  } else {
+    if (animFrameId) cancelAnimationFrame(animFrameId);
+    state.time = 0;
+    render(false);
+  }
+}
+
+function exportPNG() {
+  const prevAnim = state.animate;
+  state.animate = false;
+  state.time = 0;
+  render(true);
+
+  const a = document.createElement('a');
+  a.href = canvas.toDataURL('image/png');
+  const suffix = state.variant === 0 ? 'both_variants' : ('variant_' + state.variant);
+  a.download = 'pumpkin_candy_bucket_' + suffix + '.png';
+  a.click();
+
+  state.animate = prevAnim;
+  if (state.animate) animFrameId = requestAnimationFrame(loop);
+  else render(false);
+}
+
+window.addEventListener('keydown', (e) => {
+  if (e.key === '0') selectVariant(0);
+  else if (e.key === '1') selectVariant(1);
+  else if (e.key === '2') selectVariant(2);
+  else if (e.key.toLowerCase() === 'g') toggleGlow();
+  else if (e.code === 'Space') { e.preventDefault(); toggleAnim(); }
+  else if (e.key.toLowerCase() === 'e') exportPNG();
+});
+
+animFrameId = requestAnimationFrame(loop);
+</script>
+</body>
+</html>
