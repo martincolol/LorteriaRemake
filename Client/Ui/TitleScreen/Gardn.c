@@ -122,7 +122,7 @@ struct rr_ui_element *rr_ui_gardn_toggle_button_init()
 {
     rr_renderer_init(&flower_icon);
     struct rr_ui_element *this = rr_ui_element_init();
-    rr_ui_set_background(this, 0x80888888);
+    rr_ui_set_background(this, 0xff22cc44);
     this->abs_width = this->abs_height = this->width = this->height = 40;
     this->on_event = gardn_toggle_button_on_event;
     this->on_render = gardn_toggle_button_on_render;
